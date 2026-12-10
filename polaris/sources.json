@@ -1,0 +1,313 @@
+[
+  {
+    "id": "S1",
+    "kind": "paper",
+    "title": "Quantum Computing: Lecture Notes",
+    "author": "Ronald de Wolf",
+    "date": "2019-07-19",
+    "url": "https://arxiv.org/abs/1907.09415",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Giáo trình đại học mở, được cập nhật nhiều phiên bản, chứng minh đầy đủ."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S1.md",
+    "notes": "arXiv:1907.09415, bản PDF mới nhất; giáo trình mở dùng ở Đại học Amsterdam."
+  },
+  {
+    "id": "S2",
+    "kind": "paper",
+    "title": "Understanding Quantum Information and Computation",
+    "author": "John Watrous",
+    "date": "2025-07-15",
+    "url": "https://arxiv.org/abs/2507.11536",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tác giả là chuyên gia hàng đầu; cùng nội dung với khóa chính thức của IBM dùng Qiskit."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S2.md",
+    "notes": "Bản PDF của chuỗi khóa IBM Quantum Learning (Basics of quantum information, Fundamentals of quantum algorithms, General formulation, Foundations of QEC)."
+  },
+  {
+    "id": "S5",
+    "kind": "local",
+    "title": "qsim README (khung simulator tự viết)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/README.md",
+    "label": "course",
+    "quality": {
+      "score": 4,
+      "why": "Tài liệu của bài tập qsim trong repo; mô tả các mốc và bảng độ lệch."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S6",
+    "kind": "local",
+    "title": "qsim/test_qsim.py (39 test, 5 mốc)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/test_qsim.py",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Bộ test chấm thật của bài qsim; nguồn sự thật cho định nghĩa các mốc."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S7",
+    "kind": "local",
+    "title": "qsim/qsim.py (khung có TODO 1.1-4.3)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/qsim.py",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "File bài tập thật; docstring mô tả ghép cặp biên độ và quy ước endian."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S8",
+    "kind": "local",
+    "title": "katas/README.md (hệ thống 350 kata chấm tự động)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/katas/README.md",
+    "label": "course",
+    "quality": {
+      "score": 4,
+      "why": "Mô tả cách dùng qk.py và nguồn gốc bộ bài (Qiskit-QuantumKatas, Apache-2.0)."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S3",
+    "kind": "web",
+    "title": "Bit ordering in the Qiskit SDK (mã nguồn trang tài liệu)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/bit-ordering.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức của Qiskit về quy ước thứ tự qubit."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S3.md",
+    "notes": "Bản gốc trên GitHub của trang Bit ordering (trang quantum.cloud.ibm.com chặn trình đọc tự động)."
+  },
+  {
+    "id": "S4",
+    "kind": "web",
+    "title": "Build noise models (mã nguồn trang tài liệu)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/build-noise-models.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức của Qiskit Aer về mô hình nhiễu."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S4.md"
+  },
+  {
+    "id": "S9",
+    "kind": "web",
+    "title": "Transpile with pass managers (mã nguồn trang tài liệu)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/transpile-with-pass-managers.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức về generate_preset_pass_manager."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S9.md"
+  },
+  {
+    "id": "S10",
+    "kind": "web",
+    "title": "RZGate (mã nguồn Qiskit)",
+    "author": "Qiskit",
+    "url": "https://raw.githubusercontent.com/Qiskit/qiskit/main/qiskit/circuit/library/standard_gates/rz.py",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Mã nguồn chính thức, định nghĩa đúng ma trận mà Qiskit dùng."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S10.md",
+    "notes": "Docstring ghi ma trận RZ theo quy ước Qiskit."
+  },
+  {
+    "id": "S11",
+    "kind": "web",
+    "title": "Quantum error correction (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Quantum_error_correction",
+    "label": "extension",
+    "quality": {
+      "score": 3,
+      "why": "Bách khoa mở, đủ cho mã bit-flip, phase-flip, Shor; dùng đối chiếu, không phải nguồn chính."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S11.md"
+  },
+  {
+    "id": "S12",
+    "kind": "web",
+    "title": "Bloch sphere (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/Bloch_sphere",
+    "label": "extension",
+    "quality": {
+      "score": 3,
+      "why": "Bách khoa mở; tham số hóa quả cầu Bloch chuẩn."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S12.md"
+  },
+  {
+    "id": "S13",
+    "kind": "local",
+    "title": "Kata 342 measure_syndrome (đề bài)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/katas/exercises/09-nghich-ly-qec/QEC_BitFlipCode/342-measure_syndrome.py",
+    "label": "course",
+    "quality": {
+      "score": 4,
+      "why": "Đề bài thật quy định thứ tự bit syndrome."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S14",
+    "kind": "local",
+    "title": "Kata 102 send_message (đề bài teleportation)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/katas/exercises/05-giao-thuc/Teleportation/102-send_message.py",
+    "label": "course",
+    "quality": {
+      "score": 4,
+      "why": "Đề bài thật quy định thứ tự hai bit gửi cho Bob."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S15",
+    "kind": "local",
+    "title": "Kata 067 basis_state_measurement (đề bài)",
+    "path": "D:/02_Learning_Knowledge/Quantum_Computing/katas/exercises/04-do-luong/Measurements/067-basis_state_measurement.py",
+    "label": "course",
+    "quality": {
+      "score": 4,
+      "why": "Đề bài thật cho thấy quy ước thứ tự mảng qs[0] trước."
+    },
+    "accessed": "2026-12-10"
+  },
+  {
+    "id": "S16",
+    "kind": "web",
+    "title": "CHSH inequality (Wikipedia)",
+    "url": "https://en.wikipedia.org/wiki/CHSH_inequality",
+    "label": "extension",
+    "quality": {
+      "score": 3,
+      "why": "Đối chiếu con số 75% và cos^2(pi/8)."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S16.md"
+  },
+  {
+    "id": "S17",
+    "kind": "web",
+    "title": "Introduction to primitives (mã nguồn trang tài liệu Qiskit)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/primitives.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức về Sampler và Estimator trong Qiskit 2.x."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S17.md"
+  },
+  {
+    "id": "S18",
+    "kind": "web",
+    "title": "Classical feedforward and control flow (mã nguồn trang tài liệu Qiskit)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/classical-feedforward-and-control-flow.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức về if_test, dùng cho teleportation."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S18.md"
+  },
+  {
+    "id": "S19",
+    "kind": "web",
+    "title": "Operator class (mã nguồn trang tài liệu Qiskit)",
+    "author": "IBM Quantum, Qiskit/documentation",
+    "url": "https://raw.githubusercontent.com/Qiskit/documentation/main/docs/qiskit/operator-class.ipynb",
+    "label": "course",
+    "quality": {
+      "score": 5,
+      "why": "Tài liệu chính thức về Operator và so sánh mạch."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S19.md"
+  },
+  {
+    "id": "S20",
+    "kind": "web",
+    "title": "Quantum computing for the very curious (Quantum Country)",
+    "author": "Andy Matuschak, Michael Nielsen",
+    "url": "https://quantum.country/qcvc",
+    "label": "extension",
+    "quality": {
+      "score": 5,
+      "why": "Bài giảng mở của hai tác giả uy tín (Nielsen là đồng tác giả giáo trình Nielsen & Chuang), có câu hỏi ôn giãn cách chèn trong bài; hợp cho M2-M3."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S20.md"
+  },
+  {
+    "id": "S21",
+    "kind": "web",
+    "title": "How quantum teleportation works (Quantum Country)",
+    "author": "Andy Matuschak, Michael Nielsen",
+    "url": "https://quantum.country/teleportation",
+    "label": "extension",
+    "quality": {
+      "score": 5,
+      "why": "Cùng tác giả, giải thích teleportation và vì sao không truyền tin nhanh hơn ánh sáng; hợp cho M6."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S21.md"
+  },
+  {
+    "id": "S22",
+    "kind": "web",
+    "title": "How the quantum search algorithm works (Quantum Country)",
+    "author": "Andy Matuschak, Michael Nielsen",
+    "url": "https://quantum.country/search",
+    "label": "extension",
+    "quality": {
+      "score": 5,
+      "why": "Cùng tác giả, phân tích Grover bằng hình học phép quay; hợp cho M8."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S22.md"
+  },
+  {
+    "id": "S23",
+    "kind": "video",
+    "title": "Essence of linear algebra (3Blue1Brown)",
+    "author": "Grant Sanderson",
+    "url": "https://www.3blue1brown.com/lessons/vectors",
+    "label": "extension",
+    "quality": {
+      "score": 4,
+      "why": "Chuỗi bài trực quan về vector, ma trận, tích vô hướng, đổi cơ sở; dùng làm trực giác cho M1, không thay cho tính toán."
+    },
+    "accessed": "2026-12-10",
+    "capture": "captures/S23.md"
+  }
+]

@@ -1,0 +1,382 @@
+{
+  "title": "M2a. Qubit, biên độ và quy tắc Born",
+  "subtitle": "Hai số phức quyết định mọi kết quả đo",
+  "lang": "vi",
+  "slides": [
+    {
+      "type": "title",
+      "title": "Qubit: ++biên độ++ trước,\nxác suất sau",
+      "subtitle": "Hai số phức quyết định mọi kết quả đo, và cả những gì phép đo không thấy ngay.",
+      "icon": "ph:atom-duotone",
+      "notes": "Bài này trả lời một câu: một qubit được mô tả bằng gì, và phép đo đọc được gì từ mô tả đó.\n\nĐầu ra của bài:\n- Kiểm tra chuẩn hóa của $\\alpha|0\\rangle + \\beta|1\\rangle$ và tính xác suất đo bằng quy tắc Born.\n- Nói được vì sao đo xong thì trạng thái đổi, và đo lại cho cùng kết quả.\n- Nói được vì sao pha toàn cục không quan sát được còn pha tương đối thì có.\n\nThời lượng khoảng 20 phút. Bài M2b dùng đúng những ý này để giải thích giao thoa và counts."
+    },
+    {
+      "type": "agenda",
+      "title": "Lộ trình 20 phút",
+      "notes": "Hai phần lý thuyết ngắn, mỗi phần kết bằng một câu hỏi hoặc một trang vở, rồi tới phần luyện tập tính tay."
+    },
+    {
+      "type": "flashcards",
+      "eyebrow": "Ôn M1",
+      "title": "Ba công cụ từ M1 dùng ngay hôm nay",
+      "cards": [
+        {
+          "front": "Với $z = a + bi$, $|z|^2$ bằng gì? Tính $|3 + 4i|$.",
+          "back": "$|z|^2 = z\\bar z = a^2 + b^2$, nên $|3 + 4i| = 5$.",
+          "icon": "ph:function-duotone"
+        },
+        {
+          "front": "Tích trong $\\langle u|v\\rangle$ lấy liên hợp vector nào?",
+          "back": "Vector thứ nhất: $\\langle u|v\\rangle = \\sum_k \\bar u_k v_k$. Trong NumPy là `np.vdot(u, v)`.",
+          "icon": "ph:arrows-in-duotone"
+        },
+        {
+          "front": "Ma trận $U$ unitary nghĩa là gì? Vì sao cổng phải unitary?",
+          "back": "$U^\\dagger U = I$. U giữ nguyên chuẩn, nên trạng thái sau cổng vẫn có chuẩn 1.",
+          "icon": "ph:magic-wand-duotone"
+        }
+      ],
+      "source": "Roadmap M1 · Kiến thức cốt lõi; Watrous, Lesson 1 Sec. 1.2, tr. 22-23 (F2, F3); Lesson 3 Sec. 3.2, tr. 77 (F4)",
+      "notes": "Ba công cụ của M1 xuất hiện ngay trong bài này: độ lớn số phức để tính xác suất, tích trong có liên hợp để so hai trạng thái, và unitary để biết trạng thái sau cổng vẫn hợp lệ.\n\nTự trả lời thành tiếng trước khi lật từng thẻ. Sai thẻ nào thì mở lại bài M1a trước khi đi tiếp."
+    },
+    {
+      "type": "section",
+      "title": "Qubit, quy tắc Born và phép đo",
+      "subtitle": "Hai biên độ, một phép đo, một bit",
+      "icon": "ph:atom-duotone"
+    },
+    {
+      "type": "formula",
+      "eyebrow": "Định nghĩa",
+      "title": "Một qubit là một vector biên độ",
+      "formula": "|\\psi\\rangle = \\begin{pmatrix}\\alpha \\\\ \\beta\\end{pmatrix}, \\qquad |\\alpha|^2 + |\\beta|^2 = 1",
+      "legend": [
+        {
+          "symbol": "\\alpha,\\ \\beta",
+          "meaning": "biên độ (amplitude) của $|0\\rangle$ và $|1\\rangle$, là số phức"
+        },
+        {
+          "symbol": "|\\alpha|^2",
+          "meaning": "bình phương độ lớn: $\\alpha\\bar\\alpha$, không phải $\\alpha^2$"
+        },
+        {
+          "symbol": "|0\\rangle,\\ |1\\rangle",
+          "meaning": "hai trạng thái của cơ sở chuẩn (standard basis)"
+        }
+      ],
+      "text": "Viết gọn $|\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle$: vector cột số phức có chuẩn bằng 1.",
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 17 (F1)",
+      "notes": "Watrous định nghĩa vector trạng thái lượng tử là vector cột số phức có chuẩn Euclid bằng 1 (F1). Với một qubit, vector có hai phần tử: $\\alpha$ là biên độ của $|0\\rangle$, $\\beta$ là biên độ của $|1\\rangle$.\n\nĐiều kiện chuẩn hóa dùng bình phương độ lớn, không phải bình phương thường: với $\\beta = i/\\sqrt2$ thì $\\beta^2 = -1/2$ nhưng $|\\beta|^2 = 1/2$.\n\nSo với vector xác suất cổ điển: ở đó các phần tử là số thực không âm và có tổng bằng 1. Ở đây các phần tử là số phức, có thể mang dấu âm hoặc phần ảo. Chính dấu và pha này làm nên giao thoa ở bài M2b.\n\nVí dụ kiểm tra: $(\\tfrac35, \\tfrac{4i}{5})$ có $\\tfrac{9}{25} + \\tfrac{16}{25} = 1$ nên hợp lệ. $(1, 1)$ thì chưa: phải chia cho $\\sqrt2$."
+    },
+    {
+      "type": "split",
+      "eyebrow": "Quy tắc Born",
+      "title": "Xác suất = bình phương độ lớn biên độ",
+      "text": "Đo theo cơ sở chuẩn, mỗi kết quả xuất hiện với xác suất bằng **bình phương độ lớn** biên độ của nó.",
+      "items": [
+        "Trạng thái $\\tfrac35|0\\rangle + \\tfrac{4i}{5}|1\\rangle$",
+        "$P(0) = |\\tfrac35|^2 = \\tfrac{9}{25}$",
+        "$P(1) = |\\tfrac{4i}{5}|^2 = \\tfrac{16}{25}$, không phải $(\\tfrac{4i}{5})^2 = -\\tfrac{16}{25}$",
+        "Tổng bằng 1: đúng điều kiện chuẩn hóa"
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 320' font-family='Be Vietnam Pro, Inter, sans-serif'><line x1='40' y1='260' x2='380' y2='260' stroke='#94a3b8' stroke-opacity='0.6' stroke-width='2'/><rect x='85' y='170' width='100' height='90' rx='10' fill='#38bdf8' fill-opacity='0.55'/><rect x='235' y='100' width='100' height='160' rx='10' fill='#38bdf8' fill-opacity='0.9'/><text x='135' y='155' text-anchor='middle' font-size='26' font-weight='600' fill='#94a3b8'>9/25</text><text x='285' y='85' text-anchor='middle' font-size='26' font-weight='600' fill='#94a3b8'>16/25</text><text x='135' y='298' text-anchor='middle' font-size='24' fill='#94a3b8'>ra 0</text><text x='285' y='298' text-anchor='middle' font-size='24' fill='#94a3b8'>ra 1</text></svg>",
+        "alt": "Hai cột xác suất: ra 0 với 9/25, ra 1 với 16/25",
+        "frame": "none"
+      },
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 21 (F8)",
+      "notes": "Quy tắc Born (Born rule) nối mô tả toán học với thứ ta quan sát được (F8). Mỗi lần đo chỉ cho một bit, 0 hoặc 1; xác suất của từng bit là $|\\alpha|^2$ và $|\\beta|^2$.\n\nLỗi hay gặp nhất là bình phương số phức thay vì bình phương độ lớn: $(4i/5)^2 = -16/25$ là số âm, không thể là xác suất. Cách an toàn: $|z|^2 = z\\bar z$.\n\nĐiều kiện chuẩn hóa chính là đòi hỏi tổng các xác suất bằng 1. Biên độ không quan sát trực tiếp được: ta chỉ thấy tần suất các bit sau nhiều lần đo, và bài M2b sẽ nói tần suất đó dao động bao nhiêu."
+    },
+    {
+      "type": "quiz",
+      "eyebrow": "Kiểm tra nhanh",
+      "question": "Trạng thái $\\tfrac{\\sqrt3}{2}|0\\rangle - \\tfrac{i}{2}|1\\rangle$. Xác suất đo ra 1 là bao nhiêu?",
+      "options": [
+        {
+          "text": "$-\\tfrac14$",
+          "explain": "Đây là $(-i/2)^2$: bình phương số phức mà quên lấy độ lớn. Xác suất không thể âm."
+        },
+        {
+          "text": "$\\tfrac12$",
+          "explain": "Đây là $|-i/2|$: lấy độ lớn nhưng quên bình phương."
+        },
+        {
+          "text": "$\\tfrac14$",
+          "correct": true,
+          "explain": "$|-\\tfrac{i}{2}|^2 = (-\\tfrac{i}{2})(\\tfrac{i}{2}) = \\tfrac14$."
+        },
+        {
+          "text": "$\\tfrac34$",
+          "explain": "Đó là $P(0) = |\\tfrac{\\sqrt3}{2}|^2$, nhầm sang kết quả kia."
+        }
+      ],
+      "explanation": "$P(1) = |-\\tfrac{i}{2}|^2 = \\tfrac14$ và $P(0) = \\tfrac34$. Tổng bằng 1 nên trạng thái đã chuẩn hóa.",
+      "icon": "ph:function-duotone",
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 21 (F8); Roadmap M2 · Tự kiểm tra câu 1",
+      "notes": "Câu này là câu 1 trong phần tự kiểm tra của module M2. Ba phương án sai ứng với ba lỗi thật: quên lấy độ lớn, quên bình phương, và nhầm kết quả. Nếu chọn sai, ghi lỗi đó vào Sổ lỗi."
+    },
+    {
+      "type": "diagram",
+      "eyebrow": "Phép đo",
+      "title": "Đo xong, trạng thái trở thành |a⟩",
+      "code": "flowchart TD\n  P[\"α|0⟩ + β|1⟩\"] -- \"xác suất |α|²\" --> A[\"ra 0, trạng thái thành |0⟩\"]\n  P -- \"xác suất |β|²\" --> B[\"ra 1, trạng thái thành |1⟩\"]\n  A --> A3([\"đo lại: chắc chắn 0\"])\n  B --> B3([\"đo lại: chắc chắn 1\"])",
+      "text": "Đo ra a thì trạng thái **trở thành $|a\\rangle$**. Đo lại ngay cho cùng a. Nhánh kia đã mất, nên không còn gì để giao thoa với nhánh này.",
+      "steps": true,
+      "source": "Watrous, Lesson 2 Sec. 2.2, tr. 53 (F9)",
+      "notes": "Phép đo không chỉ đọc mà còn thay đổi qubit (F9). Trước khi đo, trạng thái có hai biên độ; sau khi đo ra 0, trạng thái là $|0\\rangle$ và biên độ của $|1\\rangle$ bằng 0. Vì vậy đo lại ngay thì chắc chắn ra 0 lần nữa, do $|0\\rangle$ có $P(0) = 1$.\n\nHệ quả quan trọng cho M2b: giao thoa cần hai đường cùng dẫn tới một kết quả. Sau phép đo chỉ còn một nhánh, nên không còn gì để cộng hay triệt tiêu. Đó là lý do mạch 'H, đo, H' cho 50/50 còn 'H, H' trả về $|0\\rangle$.\n\nTrong `phase0/thuc_hanh_tuong_tac.py`, chương 3 mô phỏng đúng ý này: đo một lần, báo trạng thái sau đo, rồi nói lần đo thứ hai cho cùng kết quả (dòng 234-238)."
+    },
+    {
+      "type": "section",
+      "title": "Pha toàn cục và pha tương đối",
+      "subtitle": "Thứ phép đo không thấy ngay, nhưng một cổng H làm lộ ra",
+      "icon": "ph:wave-sine-duotone"
+    },
+    {
+      "type": "compare",
+      "title": "Hai loại pha, hai số phận",
+      "vs": true,
+      "columns": [
+        {
+          "title": "Pha toàn cục",
+          "subtitle": "nhân cả vector với $e^{i\\gamma}$",
+          "icon": "ph:eye-slash-duotone",
+          "items": [
+            "Ví dụ: $|1\\rangle$ và $-|1\\rangle$",
+            "Mọi xác suất giữ nguyên: $|e^{i\\gamma}\\alpha|^2 = |\\alpha|^2$",
+            "Không thí nghiệm nào phân biệt được"
+          ]
+        },
+        {
+          "title": "Pha tương đối",
+          "subtitle": "đổi dấu (hay pha) chỉ một phần tử",
+          "icon": "ph:eye-duotone",
+          "highlight": true,
+          "items": [
+            "Ví dụ: $|+\\rangle$ và $|-\\rangle$",
+            "Đo ngay theo cơ sở chuẩn: cùng 50/50",
+            "Áp H rồi đo: phân biệt chắc chắn"
+          ]
+        }
+      ],
+      "source": "Watrous, Lesson 3 Sec. 3.3, tr. 88-89 (F11); Lesson 1 Sec. 1.2, tr. 22, 25 (F10)",
+      "notes": "Nhân cả vector với một số $e^{i\\gamma}$ trên vòng tròn đơn vị gọi là đổi pha toàn cục (global phase). Mọi xác suất giữ nguyên vì $|e^{i\\gamma}\\alpha|^2 = |\\alpha|^2$. Mọi cổng đều tuyến tính nên thừa số $e^{i\\gamma}$ đi theo trạng thái qua mọi cổng; vì vậy không thí nghiệm nào phân biệt được hai trạng thái chỉ khác pha toàn cục (F11). $|1\\rangle$ và $-|1\\rangle$ là cùng một trạng thái vật lý.\n\nĐổi dấu (hay pha) của chỉ một phần tử thì khác: đó là pha tương đối (relative phase). $|+\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt2$ và $|-\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt2$ có cùng độ lớn biên độ nên đo ngay cho cùng 50/50, nhưng chúng là hai trạng thái khác nhau. Slide sau cho thấy cách tách chúng (F10).\n\nM3 sẽ dùng lại ý này: quả cầu Bloch bỏ pha toàn cục và giữ pha tương đối thành một góc."
+    },
+    {
+      "type": "table",
+      "title": "Cùng 50/50, khác hẳn sau một cổng H",
+      "headers": [
+        "Trạng thái",
+        "Đo ngay: P(0)",
+        "Đo ngay: P(1)",
+        "H rồi đo: P(0)",
+        "H rồi đo: P(1)"
+      ],
+      "rows": [
+        [
+          "|+⟩ = (|0⟩ + |1⟩)/√2",
+          "1/2",
+          "1/2",
+          "1",
+          "0"
+        ],
+        [
+          "|−⟩ = (|0⟩ − |1⟩)/√2",
+          "1/2",
+          "1/2",
+          "0",
+          "1"
+        ],
+        [
+          "|1⟩",
+          "0",
+          "1",
+          "1/2",
+          "1/2"
+        ],
+        [
+          "−|1⟩",
+          "0",
+          "1",
+          "1/2",
+          "1/2"
+        ]
+      ],
+      "highlight": 3,
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 22, 25 (F10); Lesson 3 Sec. 3.3, tr. 88-89 (F11)",
+      "notes": "Tính tay hàng $|-\\rangle$: $H|-\\rangle = \\tfrac{1}{\\sqrt2}(H|0\\rangle - H|1\\rangle) = \\tfrac12[(|0\\rangle + |1\\rangle) - (|0\\rangle - |1\\rangle)] = |1\\rangle$. Hàng $|+\\rangle$ tính tương tự ra $|0\\rangle$ (F10).\n\nHai hàng cuối giống nhau ở mọi cột: $H(-|1\\rangle) = -|-\\rangle$, chỉ khác $|-\\rangle$ một pha toàn cục (F11).\n\nThử trên bàn thí nghiệm: [Phòng luyện tập, bài 2: Đảo pha tạo |−⟩](../../../slides/practice.html#ch-2) và [Quả cầu Bloch](../../../slides/practice.html#bloch). Đặt $|+\\rangle$ rồi $|-\\rangle$: xác suất đo giống nhau, nhưng tọa độ x đổi dấu."
+    },
+    {
+      "type": "palace",
+      "id": "nha-m2a",
+      "title": "Một vòng quanh nhà",
+      "subtitle": "Sáu chỗ quen, sáu ý của bài M2a",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "Qubit = cặp biên độ (α, β)",
+          "hook": "Trên cửa dán hai mũi tên, mỗi mũi tên một độ dài, một hướng riêng",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "|α|² + |β|² = 1",
+          "hook": "Hai chiếc giày xếp vừa khít đúng một hộp, không thừa không thiếu",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "Xác suất = bình phương độ lớn",
+          "hook": "Mỗi mũi tên bị ép thành ô vuông trên nệm; diện tích ô vuông là xác suất",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "TV",
+          "item": "Đo xong: sập về |a⟩",
+          "hook": "Bấm tạm dừng: hình đứng ở một khung, bấm dừng lần nữa vẫn khung đó",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "Pha toàn cục: vô hình",
+          "hook": "Cả nhà xoay bàn ăn nửa vòng: món nào vẫn cạnh món nấy, không ai nhận ra",
+          "icon": "ph:fork-knife-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "Pha tương đối: H làm lộ ra",
+          "hook": "Một chai sữa bị lộn ngược; bật đèn tủ (cổng H) là thấy ngay",
+          "icon": "lucide:refrigerator"
+        }
+      ],
+      "notes": "Đi chậm từ cửa ra vào tới tủ lạnh. Ở mỗi chỗ, nhắm mắt nhìn rõ cảnh trong vài giây rồi mới bấm tiếp.\n\nCuối bài bạn sẽ đi lại đúng con đường này với các ý bị che. Bài M2b cũng mở đầu bằng vòng đi này."
+    },
+    {
+      "type": "notebook",
+      "title": "Qubit, quy tắc Born và pha",
+      "page": "M2a",
+      "lines": [
+        "# Qubit và quy tắc Born",
+        "= |\\psi\\rangle = \\alpha|0\\rangle + \\beta|1\\rangle, \\quad |\\alpha|^2 + |\\beta|^2 = 1",
+        {
+          "term": "Quy tắc Born",
+          "def": "đo theo cơ sở chuẩn: $P(0) = |\\alpha|^2$, $P(1) = |\\beta|^2$"
+        },
+        "Đo ra a thì trạng thái thành $|a\\rangle$: đo lại ngay cho cùng a",
+        "# Pha",
+        "Pha toàn cục $e^{i\\gamma}|\\psi\\rangle$: không thí nghiệm nào phân biệt được",
+        "! |+⟩, |−⟩ cùng 50/50; áp H rồi đo thì |+⟩ ra 0, |−⟩ ra 1",
+        "@ Xoay cả bàn ăn = pha toàn cục; chai sữa lộn ngược = pha tương đối"
+      ],
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 17-25 (F1, F8, F10); Lesson 2 Sec. 2.2, tr. 53 (F9); Lesson 3 Sec. 3.3, tr. 88-89 (F11)",
+      "notes": "Chép tay từng dòng. Dòng có dấu chấm than là điều phải thuộc; dòng neo trí nhớ ghi ở lề vở, cạnh ý nó neo vào."
+    },
+    {
+      "type": "section",
+      "title": "Luyện tập",
+      "subtitle": "Dự đoán trước, tính tay sau, rồi mới mở đáp án",
+      "icon": "ph:pencil-ruler-duotone"
+    },
+    {
+      "type": "predict",
+      "eyebrow": "Dự đoán · Dễ",
+      "title": "Chương 1 với θ = 60°",
+      "question": "Ở chương 1 của `thuc_hanh_tuong_tac.py` bạn nhập θ = 60. Dự đoán α, β, P(0), P(1) mà các dòng này tính ra (nhớ $\\cos 30^\\circ$, $\\sin 30^\\circ$).",
+      "file": "../../../phase0/thuc_hanh_tuong_tac.py",
+      "lines": "102-106",
+      "command": "py phase0/thuc_hanh_tuong_tac.py",
+      "output": "Kỳ vọng tính tay (chưa phải bản chạy thật):\nα = 0.8660 → P(0) = 75.0%\nβ = 0.5000 → P(1) = 25.0%\nTổng xác suất: 0.7500 + 0.2500 = 1.0000",
+      "explain": "$\\theta/2 = 30^\\circ$ nên $\\alpha = \\cos 30^\\circ = \\tfrac{\\sqrt3}{2}$, $\\beta = \\sin 30^\\circ = \\tfrac12$. Theo Born: $P(0) = \\tfrac34$, $P(1) = \\tfrac14$.",
+      "source": "Khóa học · phase0/thuc_hanh_tuong_tac.py dòng 102-106; kết quả tính tay, chưa chạy thật",
+      "notes": "Dòng 102-106 là toàn bộ phép tính: đổi độ sang radian, $\\alpha = \\cos(\\theta/2)$, $\\beta = \\sin(\\theta/2)$, rồi bình phương. Với $\\theta = 60^\\circ$ thì $\\theta/2 = 30^\\circ$, nên $\\alpha = \\sqrt3/2 \\approx 0.8660$ và $\\beta = 1/2$.\n\nỞ đây α, β là số thực nên `alpha ** 2` đúng bằng $|\\alpha|^2$. Với biên độ phức thì phải lấy độ lớn trước: `abs(a) ** 2`.\n\nKết quả trên slide được tính tay theo đúng các dòng code, chưa phải bản chạy thật. Hãy chạy `py phase0/thuc_hanh_tuong_tac.py` (không cần Qiskit), chọn chương 1, nhập 60 và so với dự đoán của bạn. Chương 3 dùng đúng trạng thái này (dòng 198-202) để mô phỏng đo nhiều lần."
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Bài tập · Vừa",
+      "title": "Pha i gặp cổng H",
+      "level": "medium",
+      "problem": "Cho $|\\psi\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle + i|1\\rangle)$. Áp H rồi đo theo cơ sở chuẩn. Tính $P(0)$.",
+      "time": 180,
+      "hints": [
+        "Viết $H|0\\rangle$ và $H|1\\rangle$ ra, rồi dùng tính tuyến tính.",
+        "Gom các số hạng cùng $|0\\rangle$: biên độ của nó là tổng hai đóng góp. Cộng trước, bình phương sau."
+      ],
+      "solution": [
+        "$H|0\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle + |1\\rangle)$, $H|1\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle - |1\\rangle)$",
+        "$H|\\psi\\rangle = \\tfrac12[(1 + i)|0\\rangle + (1 - i)|1\\rangle]$",
+        "$P(0) = \\tfrac{|1 + i|^2}{4} = \\tfrac{2}{4}$"
+      ],
+      "answer": "$P(0) = \\tfrac12$ (và $P(1) = \\tfrac12$)",
+      "source": "Roadmap M2 · Tự kiểm tra câu 4; Watrous, Lesson 1 Sec. 1.2, tr. 21, 26 (F8, F12)",
+      "notes": "Bài này luyện đúng thao tác sẽ dùng ở M2b: tách H thành hai đường, gom các số hạng cùng trạng thái cơ sở rồi mới bình phương độ lớn (F12).\n\nKết quả 1/2 cho thấy pha $i$ khác pha $-1$: với $|-\\rangle$ thì H cho 1 chắc chắn, còn với $(|0\\rangle + i|1\\rangle)/\\sqrt2$ thì H cho 50/50. M3 sẽ giải thích bằng quả cầu Bloch: trạng thái này nằm trên trục y."
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Bài tập · Khó",
+      "title": "H, rồi T, rồi H trên |0⟩",
+      "level": "hard",
+      "problem": "Watrous tính mạch H, T, H áp lên $|0\\rangle$, với $T = \\operatorname{diag}(1, e^{i\\pi/4})$. Tính $P(0)$ khi đo ở cuối.",
+      "time": 300,
+      "hints": [
+        "Sau T: $\\tfrac{1}{\\sqrt2}(|0\\rangle + e^{i\\pi/4}|1\\rangle)$. Áp H, gom số hạng $|0\\rangle$.",
+        "Khai triển $|1 + e^{i\\varphi}|^2 = (1 + e^{i\\varphi})(1 + e^{-i\\varphi})$."
+      ],
+      "solution": [
+        "$TH|0\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle + e^{i\\pi/4}|1\\rangle)$",
+        "$HTH|0\\rangle = \\tfrac12[(1 + e^{i\\pi/4})|0\\rangle + (1 - e^{i\\pi/4})|1\\rangle]$",
+        "$P(0) = \\tfrac14|1 + e^{i\\pi/4}|^2 = \\tfrac14(2 + 2\\cos\\tfrac{\\pi}{4})$"
+      ],
+      "answer": "$P(0) = \\tfrac{2 + \\sqrt2}{4} \\approx 0.854$, $P(1) \\approx 0.146$",
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 26 (F12); cổng T: tr. 23-24 (F13)",
+      "notes": "Đây là ví dụ Watrous tính trong Lesson 1 (F12): các số hạng cùng $|0\\rangle$ được cộng biên độ trước khi bình phương. Hai biên độ $\\tfrac12$ và $\\tfrac12 e^{i\\pi/4}$ lệch pha nhau $\\pi/4$, nên chỉ cộng một phần, không triệt tiêu hết.\n\nTổng quát, với cổng pha $\\operatorname{diag}(1, e^{i\\varphi})$ kẹp giữa hai H, $P(0) = \\tfrac{1 + \\cos\\varphi}{2}$. Không có cổng ở giữa ($\\varphi = 0$) thì $P(0) = 1$: đó là 'H, H' của bài M2b. Đặt cổng Z ($\\varphi = \\pi$) thì $P(0) = 0$."
+    },
+    {
+      "type": "quiz",
+      "eyebrow": "Tự kiểm tra",
+      "question": "$|1\\rangle$ và $-|1\\rangle$ có phân biệt được bằng thí nghiệm nào không?",
+      "options": [
+        {
+          "text": "Có: đo theo cơ sở chuẩn, $-|1\\rangle$ cho xác suất âm",
+          "explain": "Xác suất là $|-1|^2 = 1$, không bao giờ âm."
+        },
+        {
+          "text": "Có: áp H rồi đo, giống cách tách $|+\\rangle$ và $|-\\rangle$",
+          "explain": "$H(-|1\\rangle) = -|-\\rangle$, cho cùng thống kê với $H|1\\rangle = |-\\rangle$. Cách này chỉ tách được pha tương đối."
+        },
+        {
+          "text": "Không: dấu trừ là pha toàn cục, mọi thí nghiệm cho cùng thống kê",
+          "correct": true,
+          "explain": "Đúng (F11). Còn $|+\\rangle$ và $|-\\rangle$ thì tách được: áp H rồi đo."
+        },
+        {
+          "text": "Không, nhưng chỉ vì máy đo hiện nay chưa đủ chính xác",
+          "explain": "Đây là giới hạn nguyên lý, không phải giới hạn kỹ thuật: thừa số $-1$ đi theo trạng thái qua mọi cổng tuyến tính."
+        }
+      ],
+      "explanation": "Hai trạng thái chỉ khác pha toàn cục là không phân biệt được bằng bất kỳ phép toán nào; đổi dấu chỉ một phần tử là pha tương đối và phân biệt được.",
+      "icon": "ph:eye-slash-duotone",
+      "source": "Watrous, Lesson 3 Sec. 3.3, tr. 88-89 (F11); Roadmap M2 · Tự kiểm tra câu 3",
+      "notes": "Câu 3 của phần tự kiểm tra M2. Phương án 'máy đo chưa đủ chính xác' là hiểu lầm hay gặp: người học nghĩ pha toàn cục bị che bởi giới hạn thiết bị. Thật ra không có phép toán nào, kể cả trên giấy, làm lộ nó ra."
+    },
+    {
+      "type": "palace",
+      "from": "nha-m2a",
+      "mode": "recall",
+      "title": "Đi lại một vòng quanh nhà",
+      "subtitle": "Ý bị che: nhớ lại, bấm → để kiểm tra, rồi tự chấm",
+      "notes": "Ở mỗi chỗ, nói thành tiếng ý đã đặt ở đó trước khi bấm. Chỗ nào chưa nhớ thì đọc lại slide lý thuyết tương ứng và chép lại dòng trong vở."
+    },
+    {
+      "type": "summary",
+      "title": "Ghi nhớ",
+      "items": [
+        "Qubit là vector biên độ phức (α, β) với |α|² + |β|² = 1",
+        "Quy tắc Born: P(0) = |α|², P(1) = |β|²",
+        "Đo ra a thì trạng thái thành |a⟩; đo lại cho cùng a",
+        "Pha toàn cục không quan sát được; pha tương đối thì có",
+        "|+⟩ và |−⟩ cùng 50/50, nhưng áp H rồi đo thì tách bạch",
+        "Bài sau (M2b): giao thoa 'H, H' và counts kèm sai số"
+      ],
+      "notes": "Trước khi sang M2b:\n- Chạy `py phase0/thuc_hanh_tuong_tac.py`, chương 1, 3 và 5 (không cần Qiskit).\n- Thử trên bàn thí nghiệm: [bài 1, Chồng chập cơ bản](../../../slides/practice.html#ch-1), [bài 2, Đảo pha tạo |−⟩](../../../slides/practice.html#ch-2), [Quả cầu Bloch](../../../slides/practice.html#bloch).\n- Đọc thêm: Watrous, Lesson 1 Sec. 1.2, tr. 21-26 (quy tắc Born, ví dụ H rồi T rồi H) và Quantum Country, phần 'The state of a qubit'.\n\nCâu hỏi tự kiểm: vì sao $(4i/5)^2$ không phải là xác suất? Vì sao $|1\\rangle$ và $-|1\\rangle$ là cùng một trạng thái vật lý?"
+    }
+  ]
+}

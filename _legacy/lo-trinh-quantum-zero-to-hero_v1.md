@@ -1,5 +1,7 @@
 # Lộ trình Quantum Computing: Zero → Hero (hands-on first)
 
+> **Bản cũ, chỉ để tham khảo.** Đã thay bằng lộ trình v3 tại [Roadmaps/ROADMAP.md](../Roadmaps/ROADMAP.md) (2026-12-11). Lý do: [README.md](README.md).
+
 **Thiết kế riêng cho:** nền Rust systems + AI/ML, môi trường WSL + conda
 **Ngày lập:** 08/08/2026 · **Nhịp giả định:** 6–8h/tuần · **Tổng:** ~18 tuần đến mức "làm được việc"
 

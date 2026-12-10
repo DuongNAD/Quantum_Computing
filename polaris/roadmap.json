@@ -1,0 +1,1815 @@
+{
+  "title": "Quantum Computing từ số 0",
+  "theme": "midnight",
+  "version": "3.0",
+  "updated": "2026-12-11",
+  "goalQuote": "Người biết Python và toán phổ thông, sau khóa học, tính tay được trạng thái và xác suất đo của mạch 1-3 qubit, có simulator state-vector tự viết (qsim) khớp Qiskit, cài đặt và giải thích được superdense coding, teleportation, Deutsch-Jozsa, Bernstein-Vazirani, Grover, QFT, ước lượng pha, làm tay phần cổ điển của Shor cho N = 15, và mô phỏng được nhiễu cùng mã sửa lỗi bit-flip.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "Tính tay trạng thái và xác suất đo của mạch 1-3 qubit (số phức, vector, ma trận, tích tensor, quy tắc Born), rồi kiểm bằng Statevector.",
+      "check": "Đúng ít nhất 8/10 câu tính tay ở buổi ôn xen kẽ, mỗi câu có số liệu khớp Statevector."
+    },
+    {
+      "id": "O2",
+      "text": "Tự viết simulator state-vector qsim bằng NumPy theo cách ghép cặp biên độ, khớp Qiskit trên mạch ngẫu nhiên.",
+      "check": "python -m pytest qsim/test_qsim.py -q báo 39 passed."
+    },
+    {
+      "id": "O3",
+      "text": "Cài bằng Qiskit và giải thích được superdense coding, teleportation, Deutsch-Jozsa, Bernstein-Vazirani, Grover, QFT và ước lượng pha; làm tay phần cổ điển của Shor cho N = 15.",
+      "check": "Các kata lõi của M6-M9 pass trong katas/qk.py, kèm bảng dự đoán và kết quả cho DJ, Grover và QPE, và một trang tính Shor N = 15 làm tay."
+    },
+    {
+      "id": "O4",
+      "text": "Mô phỏng nhiễu bằng Aer, giải thích mã lặp 3 qubit (mã hóa, đo syndrome, sửa, giải mã) và tỉ lệ lỗi logic.",
+      "check": "Bảng nhiễu 3 cấu hình có dự đoán trước khi chạy và các kata lõi QEC của M10 pass."
+    },
+    {
+      "id": "O5",
+      "text": "Chạy trọn quy trình Qiskit: transpile cho backend giả lập, SamplerV2, EstimatorV2, và trình bày một thuật toán từ đầu đến cuối.",
+      "check": "Notebook Dự án 2 chạy lại được từ đầu, có bảng dự đoán và kết quả lý tưởng và có nhiễu, kèm một trang phân tích."
+    }
+  ],
+  "prerequisites": {
+    "summary": "Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos, radian), số nhị phân và phép XOR. Không cần vật lý. Kata 001-004 và test Mốc 1-4 của qsim chỉ cần NumPy; từ kata 005 và ở Mốc 5 cần qiskit và qiskit-aer: cài theo mục \"Cài môi trường\" trong README.md của thư mục này (venv đặt trên ổ C:, không đặt trên SSD exFAT).",
+    "quickSelfTest": [
+      {
+        "q": "$\\cos(\\pi/4)$ bằng bao nhiêu?",
+        "answer": "$\\sqrt2/2 \\approx 0.7071$."
+      },
+      {
+        "q": "Số 6 viết bằng 3 bit là gì? Bit số 1 (đếm từ phải, bắt đầu từ 0) bằng mấy?",
+        "answer": "`110`; bit số 1 bằng 1."
+      },
+      {
+        "q": "$1 \\oplus 1 \\oplus 0$ bằng mấy?",
+        "answer": "0."
+      },
+      {
+        "q": "`np.array([[0, 1], [1, 0]]) @ np.array([1, 0])` cho gì?",
+        "answer": "`array([0, 1])`."
+      },
+      {
+        "q": "$\\log_2 1024$ bằng mấy?",
+        "answer": "10. Sai từ hai câu trở lên thì dành 30 phút ôn lượng giác hoặc NumPy trước M1."
+      }
+    ]
+  },
+  "timeBudget": {
+    "hoursPerWeek": 3,
+    "totalHours": 55,
+    "notes": "11 module (47 giờ), Dự án 2 (3 giờ), 5 buổi ôn xen kẽ (khoảng 4 giờ) và 1 giờ cài môi trường. Khoảng 19-20 tuần nếu học 3 giờ/tuần; học ít giờ hơn thì giãn lịch, không bỏ module. Môn đang tạm dừng nên chưa có lịch theo ngày."
+  },
+  "status": {
+    "current": "Tạm dừng có chủ đích từ 2026-11-29, chưa xếp lịch. Điều kiện mở lại (Roadmaps/MASTER_ROADMAP.md của hub): GCI đã xong và Machine Learning Module 10 xong ít nhất M3, hoặc người học tăng được ngân sách giờ. Lúc dừng: 0/350 kata; qsim chưa bắt đầu (39 test đang chờ); máy chưa cài qiskit; phase0 h_test.py, giao_thoa.py, bell_test.py đã chạy. Khi mở lại: xếp lịch vào khung giờ thật (polaris_schedule), rồi bắt đầu bài slide 01a.",
+    "weeklySchedule": []
+  },
+  "modules": [
+    {
+      "id": "M1",
+      "title": "Toán nền: số phức, vector, ma trận, tích tensor",
+      "hours": 4,
+      "depends": [],
+      "why": "Mọi phép tính trong khóa là nhân một ma trận phức nhỏ với một vector rồi lấy bình phương độ lớn. Thiếu nền này thì kata thành đoán mò.",
+      "outputs": [
+        "[O1] Chuyển $a+bi \\leftrightarrow re^{i\\varphi}$, tính $|z|$, $\\arg z$, $\\bar z$ không cần máy.",
+        "[O1] Tính tích trong có liên hợp, chuẩn hóa vector phức, kiểm tra $U^\\dagger U = I$.",
+        "[O1] Tính tay tích tensor của vector và ma trận 2×2, khớp `np.kron`.",
+        "[O2] Khởi tạo trạng thái $|0\\dots0\\rangle$ trong qsim (TODO 1.5) qua test khoi_tao."
+      ],
+      "core": [
+        {
+          "text": "Mô hình tư duy: trạng thái là vector cột số phức có chuẩn bằng 1; cổng là ma trận unitary, giữ nguyên chuẩn, nên trạng thái sau cổng vẫn là trạng thái hợp lệ.",
+          "facts": [
+            "F1",
+            "F2",
+            "F3"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Số phức: $z = a+bi = re^{i\\varphi}$ với $r = \\sqrt{a^2+b^2}$, $|z|^2 = z\\bar z$, $e^{i\\varphi} = \\cos\\varphi + i\\sin\\varphi$. Nhân với $e^{i\\varphi}$ là quay mà không đổi độ dài: pha không hiện trong xác suất nhưng quyết định giao thoa. Trong Python số ảo viết `1j`.",
+          "facts": [
+            "F1",
+            "F11"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Tích trong lấy liên hợp vector thứ nhất: $\\langle u|v\\rangle = \\sum_k \\bar u_k v_k$. Với $u = (1, i)/\\sqrt2$ và $v = (1, -i)/\\sqrt2$ thì $\\langle u|v\\rangle = 0$ (trực giao); quên liên hợp sẽ ra 1. `np.vdot(u, v)` có liên hợp, `u @ v` thì không.",
+          "facts": [
+            "F4"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Ma trận: mạch \"A rồi B\" là ma trận $BA$ (cổng áp trước đứng bên phải). $U^\\dagger$ là chuyển vị liên hợp; unitary nghĩa là $U^\\dagger U = I$ nên mọi cổng đảo ngược được bằng $U^\\dagger$.",
+          "facts": [
+            "F2",
+            "F30"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Tích tensor ghép hai hệ: $(a, b)\\otimes(c, d) = (ac, ad, bc, bd)$ và $(A\\otimes B)(|u\\rangle\\otimes|v\\rangle) = A|u\\rangle\\otimes B|v\\rangle$. n qubit cần $2^n$ biên độ, đúng là mảng `state` của qsim. $(1, 0, 0, 1)/\\sqrt2$ không viết được thành một tích: đó là mầm của vướng víu.",
+          "facts": [
+            "F5",
+            "F6",
+            "F7",
+            "F22"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Dùng `u @ v` làm tích trong của vector phức.",
+          "why": "Phép `@` không lấy liên hợp, nên $\\langle v|v\\rangle$ có thể ra số âm hoặc số phức.",
+          "fix": "Dùng `np.vdot(u, v)`; kiểm bằng cách tính $\\langle v|v\\rangle$ và xem có ra số thực dương không."
+        },
+        {
+          "wrong": "Mạch \"A rồi B\" có ma trận $AB$.",
+          "why": "Ma trận tác động lên vector từ bên phải sang trái, và hai cổng thường không giao hoán.",
+          "fix": "Viết ma trận tổng theo thứ tự ngược với thứ tự đọc mạch, rồi thử tay trên $|0\\rangle$."
+        },
+        {
+          "wrong": "`np.kron(A, B)` và `np.kron(B, A)` như nhau.",
+          "why": "Thứ tự tích tensor quyết định qubit nào là bit cao, bit thấp.",
+          "fix": "Ghi quy ước thứ tự trước khi tính (docs/ky-hieu-toan.md mục 5) và kiểm bằng một trạng thái bất đối xứng như $|0\\rangle\\otimes|1\\rangle$."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Ký hiệu toán mục 1-5 và thuật ngữ Việt-Anh",
+          "source": "",
+          "path": "docs/ky-hieu-toan.md",
+          "minutes": 25,
+          "note": "Đọc cùng docs/thuat-ngu.md, chỉ phần toán nền"
+        },
+        {
+          "title": "3Blue1Brown, Essence of linear algebra, chương 1-4 và 9",
+          "source": "S23",
+          "url": "https://www.3blue1brown.com/lessons/vectors",
+          "minutes": 60,
+          "note": "Lấy trực giác về vector, ma trận, tích vô hướng; không thay cho tính tay"
+        },
+        {
+          "title": "Watrous, Lesson 1 Single systems, Sec. 1.1-1.2",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 35,
+          "note": "Đọc định nghĩa vector trạng thái và ma trận unitary (trang 17-23)"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Dự đoán trên giấy rồi kiểm bằng Python: $|3+4i|$, $\\arg(i)$, $(1+i)(1-i)$, $e^{i\\pi/2}$, chuẩn hóa $(1, i)$.",
+          "minutes": 20,
+          "dod": "5/5 dự đoán ghi trước và khớp kết quả Python."
+        },
+        "core": {
+          "task": "Kata 001-004 (chỉ cần NumPy) bằng `python katas/qk.py run N`; tính tay $|0\\rangle\\otimes|+\\rangle$ và $H\\otimes I$ rồi so với `np.kron`; điền TODO 1.5 của qsim.",
+          "minutes": 100,
+          "dod": "4 kata pass; `python -m pytest qsim/test_qsim.py -k khoi_tao -q` báo 1 passed; hai phép tính tensor khớp."
+        },
+        "challenge": {
+          "task": "Chứng minh trong vài dòng rằng $\\|Uv\\| = \\|v\\|$ với mọi unitary U.",
+          "minutes": 15,
+          "dod": "Lập luận dùng $U^\\dagger U = I$ và được DeepTutor xác nhận."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "$|1-i|$ và $\\arg(1-i)$ bằng bao nhiêu?",
+          "level": "apply",
+          "answer": "$\\sqrt2$ và $-\\pi/4$."
+        },
+        {
+          "q": "Vì sao tích trong phải liên hợp vector thứ nhất?",
+          "level": "explain",
+          "answer": "Để $\\langle v|v\\rangle = \\sum_k |v_k|^2$ là số thực không âm; không liên hợp thì $(1, i)$ có \"độ dài bình phương\" $1 + i^2 = 0$."
+        },
+        {
+          "q": "Dự đoán `np.kron([1, 0], [0, 1])`.",
+          "level": "predict",
+          "answer": "`[0, 1, 0, 0]`, tức $|01\\rangle$."
+        },
+        {
+          "q": "Đo 1000 lần một trạng thái có $p(0) = 0.5$, ra 530 lần '0': có đáng ngờ không? 600 lần thì sao?",
+          "level": "apply",
+          "answer": "Độ lệch chuẩn khoảng $\\sqrt{1000 \\cdot 0.25} \\approx 16$. 530 lệch 1.9 lần độ lệch chuẩn, bình thường; 600 lệch 6.3 lần, gần như chắc chắn có vấn đề."
+        },
+        {
+          "q": "Mạch A rồi B rồi C có ma trận tổng là gì?",
+          "level": "remember",
+          "answer": "$CBA$."
+        }
+      ],
+      "checkpoint": [
+        "Kata 001-004 và qsim `-k khoi_tao` pass; hai phép tính tensor tay khớp `np.kron`.",
+        "Đúng ít nhất 4/5 câu tự kiểm tra mà không mở đáp án."
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Qubit, biên độ và phép đo",
+      "hours": 3,
+      "depends": [
+        "M1"
+      ],
+      "why": "Biên độ có dấu và pha nên triệt tiêu được nhau (giao thoa), xác suất thì không. Mọi tăng tốc lượng tử về sau dựa vào khác biệt này.",
+      "outputs": [
+        "[O1] Kiểm tra chuẩn hóa của $\\alpha|0\\rangle + \\beta|1\\rangle$ và tính xác suất đo bằng quy tắc Born.",
+        "[O1] Giải thích bằng phép tính vì sao \"H, H\" trả về $|0\\rangle$ còn \"H, đo, H\" cho 50/50.",
+        "[O2] Cài `probabilities()` và `sample()` của qsim (TODO 4.1-4.2), thử tay với trạng thái 25/75."
+      ],
+      "core": [
+        {
+          "text": "Qubit là vector biên độ phức $(\\alpha, \\beta)$ với $|\\alpha|^2 + |\\beta|^2 = 1$. Quy tắc Born: đo theo cơ sở chuẩn cho 0 với xác suất $|\\alpha|^2$ và 1 với xác suất $|\\beta|^2$.",
+          "facts": [
+            "F1",
+            "F8"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Sau khi đo ra a, trạng thái trở thành $|a\\rangle$: đo lại ngay cho cùng kết quả, và mọi giao thoa giữa hai nhánh mất đi.",
+          "facts": [
+            "F9"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Giao thoa: $H|0\\rangle = (|0\\rangle + |1\\rangle)/\\sqrt2$ cho 50/50, nhưng áp H lần nữa thì hai đường tới $|1\\rangle$ có biên độ $+\\tfrac12$ và $-\\tfrac12$ triệt tiêu, còn lại $|0\\rangle$. Tung đồng xu hai lần vẫn 50/50 vì xác suất không âm, không trừ nhau được.",
+          "facts": [
+            "F12"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Pha toàn cục $e^{i\\gamma}|\\psi\\rangle$ không phân biệt được bằng bất kỳ phép đo nào; pha tương đối thì có: $|+\\rangle$ và $|-\\rangle$ cùng cho 50/50 theo cơ sở chuẩn, nhưng sau một cổng H thì $|+\\rangle$ cho 0, $|-\\rangle$ cho 1.",
+          "facts": [
+            "F10",
+            "F11"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Máy thật chỉ cho counts (số lần mỗi chuỗi bit xuất hiện qua nhiều shots) qua Sampler; vector trạng thái chỉ đọc được trong mô phỏng.",
+          "facts": [
+            "F68"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Chồng chập là \"vừa 0 vừa 1\".",
+          "why": "Mỗi lần đo chỉ cho một bit; nếu qubit thật sự mang cả hai giá trị như hai đồng xu thì \"H, H\" cũng phải ra 50/50.",
+          "fix": "Mô tả bằng biên độ: hai đường có dấu ngược nhau triệt tiêu, đó là điều xác suất cổ điển không làm được."
+        },
+        {
+          "wrong": "Chồng chập chỉ là ta chưa biết, như đồng xu bị che.",
+          "why": "Hỗn hợp 50/50 của $|0\\rangle$ và $|1\\rangle$ qua H vẫn 50/50, còn $|+\\rangle$ qua H cho 0 chắc chắn.",
+          "fix": "So hai mạch ở tầng Thử thách và giải thích chênh lệch bằng biên độ."
+        },
+        {
+          "wrong": "Counts là xác suất chính xác.",
+          "why": "Số đếm có sai số thống kê: 1000 shots với p = 0.5 dao động khoảng ±16 quanh 500.",
+          "fix": "Ghi dự đoán kèm sai số $\\sqrt{Np(1-p)}$ trước khi chạy."
+        }
+      ],
+      "materials": [
+        {
+          "title": "phase0: thuc_hanh_tuong_tac.py chương 1, 3, 5; h_test.py; giao_thoa.py",
+          "source": "",
+          "path": "phase0/thuc_hanh_tuong_tac.py",
+          "minutes": 30,
+          "note": "Không cần Qiskit; mạch C của giao_thoa.py cho thấy giao thoa biến mất khi đo xen giữa"
+        },
+        {
+          "title": "Quantum Country, Quantum computing for the very curious, Part I",
+          "source": "S20",
+          "url": "https://quantum.country/qcvc",
+          "minutes": 35,
+          "note": "Phần \"The state of a qubit\"; có câu hỏi ôn chèn trong bài"
+        },
+        {
+          "title": "Watrous, Lesson 1 Single systems, Sec. 1.2 Quantum information",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 30,
+          "note": "Trang 21-26: quy tắc Born, ví dụ H rồi T rồi H"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Cài venv và qiskit theo README (mục Cài môi trường); trước khi chạy `phase0/h_test.py`, ghi dự đoán số đếm kèm sai số.",
+          "minutes": 25,
+          "dod": "`import qiskit, qiskit_aer` in đúng phiên bản đã ghim; số đếm thật nằm trong ±3 độ lệch chuẩn của dự đoán."
+        },
+        "core": {
+          "task": "Kata 005, 006, 062, 063 (với 063: đo xong bạn biết qubit ở đâu; nếu ra 1 thì cần làm gì?); rồi TODO 4.1 `probabilities()` và 4.2 `sample()` của qsim, thử tay: `s = QSim(1); s.state = np.array([0.5, 0.75**0.5], dtype=complex); s.sample(20000, seed=7)`.",
+          "minutes": 60,
+          "dod": "4 kata pass; tần suất '1' trong khoảng $0.75 \\pm 0.01$; giải thích được ký tự phải nhất của chuỗi là qubit 0."
+        },
+        "challenge": {
+          "task": "Chạy \"H, H, đo\" và \"H, đo, H, đo\" mỗi mạch 1000 shots; giải thích chênh lệch bằng biên độ trong 5 câu.",
+          "minutes": 20,
+          "dod": "Hai histogram và 5 câu giải thích có nhắc tới triệt tiêu biên độ."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Trạng thái $\\tfrac{\\sqrt3}{2}|0\\rangle - \\tfrac{i}{2}|1\\rangle$: P(0), P(1)?",
+          "level": "apply",
+          "answer": "3/4 và 1/4 ($|-i/2|^2 = 1/4$)."
+        },
+        {
+          "q": "Dự đoán 1000 shots cho \"H, H, đo\" và cho lần đo cuối của \"H, đo, H, đo\".",
+          "level": "predict",
+          "answer": "Khoảng 1000 lần '0' (simulator lý tưởng cho đúng 1000); lần sau khoảng 500/500."
+        },
+        {
+          "q": "$|1\\rangle$ và $-|1\\rangle$ có phân biệt được bằng thí nghiệm nào không? $|+\\rangle$ và $|-\\rangle$ thì sao?",
+          "level": "explain",
+          "answer": "Không, chúng chỉ khác pha toàn cục. Có: áp H rồi đo."
+        },
+        {
+          "q": "$(|0\\rangle + i|1\\rangle)/\\sqrt2$, áp H rồi đo: P(0)?",
+          "level": "apply",
+          "answer": "$H|\\psi\\rangle = \\tfrac12[(1+i)|0\\rangle + (1-i)|1\\rangle]$ nên $P(0) = |1+i|^2/4 = 1/2$."
+        },
+        {
+          "q": "Với p = 0.5 và 100 shots, độ lệch chuẩn của số đếm là bao nhiêu?",
+          "level": "remember",
+          "answer": "$\\sqrt{100 \\cdot 0.5 \\cdot 0.5} = 5$, tức khoảng $50 \\pm 5$."
+        }
+      ],
+      "checkpoint": [
+        "Kata 005, 006, 062, 063 pass; `sample()` qua phép thử 25/75; xong `thuc_hanh_tuong_tac.py` chương 1, 3, 5.",
+        "Giải thích \"H, H\" và \"H, đo, H\" mà không nhìn ghi chú."
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Cổng 1 qubit và quả cầu Bloch",
+      "hours": 5,
+      "depends": [
+        "M2"
+      ],
+      "why": "Mọi thuật toán là chuỗi cổng 1 qubit xen với CNOT. Biết mỗi cổng làm gì với biên độ và pha là nắm một nửa việc đọc mạch.",
+      "outputs": [
+        "[O1] Viết ma trận X, Y, Z, H, S, T, $R_x$, $R_y$, $R_z$, áp tay lên $|0\\rangle$, $|1\\rangle$, $|\\pm\\rangle$ và đổi trạng thái sang tọa độ Bloch.",
+        "[O1] Chứng minh $HZH = X$; kiểm tra $S^2 = Z$, $T^2 = S$, $R_x(\\pi) = -iX$.",
+        "[O2] Cài qsim Mốc 1-2 (ma trận cổng, `apply_1q` bằng ghép cặp biên độ) với 15 test xanh."
+      ],
+      "core": [
+        {
+          "text": "Quả cầu Bloch: bỏ pha toàn cục, mọi trạng thái 1 qubit là $\\cos\\tfrac\\theta2|0\\rangle + e^{i\\varphi}\\sin\\tfrac\\theta2|1\\rangle$, tức điểm $(\\sin\\theta\\cos\\varphi, \\sin\\theta\\sin\\varphi, \\cos\\theta)$. $|\\pm\\rangle$ nằm ở $\\pm x$, $(|0\\rangle \\pm i|1\\rangle)/\\sqrt2$ ở $\\pm y$. Góc chia đôi vì $|0\\rangle$ và $|1\\rangle$ trực giao nhưng nằm ở hai cực đối nhau.",
+          "facts": [
+            "F16"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Bộ cổng cơ bản: Pauli X (lật bit), Z (lật pha), Y; Hadamard H; cổng pha $P(\\theta) = \\operatorname{diag}(1, e^{i\\theta})$ với $Z = P(\\pi)$, $S = P(\\pi/2)$, $T = P(\\pi/4)$, nên $S^2 = Z$ và $T^2 = S$.",
+          "facts": [
+            "F13",
+            "F14"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Đẳng thức đổi cơ sở: $HXH = Z$ và $HZH = X$, tức lật bit trong cơ sở X là lật pha trong cơ sở Z. Mẹo này được dùng lại ở mọi thuật toán phía sau.",
+          "facts": [
+            "F15"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Cổng quay $R_a(\\theta) = e^{-i\\theta\\sigma_a/2} = \\cos\\tfrac\\theta2 I - i\\sin\\tfrac\\theta2\\sigma_a$ quay quả cầu một góc $\\theta$ quanh trục a; ví dụ $R_y(\\theta)|0\\rangle = \\cos\\tfrac\\theta2|0\\rangle + \\sin\\tfrac\\theta2|1\\rangle$, nên tạo $|+\\rangle$ cần $R_y(\\pi/2)$.",
+          "facts": [
+            "F17"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Qiskit định nghĩa $R_z(\\lambda) = \\operatorname{diag}(e^{-i\\lambda/2}, e^{i\\lambda/2})$, khác $P(\\lambda)$ đúng một pha toàn cục. Riêng lẻ thì không quan sát được, nhưng khi cổng được điều khiển thì pha đó thành pha tương đối. Test Mốc 1 của qsim kiểm `rz(pi) = -1j*Z`, nên viết sai dạng sẽ fail ngay ở Mốc 1.",
+          "facts": [
+            "F18",
+            "F19",
+            "F11"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Ghép cặp biên độ (Mốc 2): áp U lên qubit t chỉ trộn các cặp chỉ số (i, i + $2^t$) với bit t của i bằng 0; mỗi cặp được nhân với U như vector 2 chiều. n = 2, t = 0 cho cặp (0,1), (2,3); t = 1 cho (0,2), (1,3). Có $2^{n-1}$ cặp nên mỗi cổng tốn $O(2^n)$; test 15 qubit bắt cách dựng ma trận đầy đủ.",
+          "facts": [
+            "F20",
+            "F21",
+            "F28"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "$R_z(\\theta) = \\operatorname{diag}(1, e^{i\\theta})$.",
+          "why": "Đó là cổng pha P, lệch pha toàn cục so với quy ước Qiskit.",
+          "fix": "Dùng $\\operatorname{diag}(e^{-i\\theta/2}, e^{i\\theta/2})$; `test_moc1_cong_quay` báo sai `rz(pi)` nếu viết nhầm."
+        },
+        {
+          "wrong": "Dùng $R_y(\\pi/4)$ để tạo $|+\\rangle$.",
+          "why": "Góc trên quả cầu gấp đôi góc trong biên độ.",
+          "fix": "Dùng $R_y(\\pi/2)$; nhận ra lỗi khi kết quả khoảng 85/15 thay vì 50/50."
+        },
+        {
+          "wrong": "Z không làm gì vì xác suất đo không đổi.",
+          "why": "Z đổi pha tương đối.",
+          "fix": "Thêm H sau Z: kết quả đổi hẳn."
+        },
+        {
+          "wrong": "Trong `apply_1q`, ghi đè `state[i]` rồi mới tính `state[j]`, hoặc dựng ma trận $2^n\\times2^n$.",
+          "why": "Giá trị cũ của `state[i]` bị mất; ma trận đầy đủ tốn $O(4^n)$.",
+          "fix": "Đọc cả hai biên độ ra biến tạm trước; test giữ chuẩn hóa và test 15 qubit bắt cả hai lỗi (docs/faq-loi-hay-gap.md mục C)."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Bảng tra cổng mục 1, 3-5 và qsim/README.md",
+          "source": "S5",
+          "path": "docs/bang-tra-cong.md",
+          "minutes": 25,
+          "note": "Ma trận cổng, đẳng thức, đo theo cơ sở khác"
+        },
+        {
+          "title": "Phòng lab tương tác: Bloch Explorer và Pairwise Lab",
+          "source": "",
+          "path": "slides/practice.html",
+          "minutes": 20,
+          "note": "Dự đoán vị trí trên quả cầu trước khi bấm cổng"
+        },
+        {
+          "title": "Quantum Country, Quantum computing for the very curious, Part II",
+          "source": "S20",
+          "url": "https://quantum.country/qcvc",
+          "minutes": 50,
+          "note": "Phần \"Introducing quantum logic gates\""
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 1.3-1.4",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 20,
+          "note": "Trang 19-23: cổng 1 qubit, bài tập 3 ($HXH = Z$)"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Tính tay $X|+\\rangle$, $Z|+\\rangle$, $H|-\\rangle$, $S|+\\rangle$, $HZH$, $T^2$; kiểm bằng NumPy.",
+          "minutes": 20,
+          "dod": "6/6 khớp."
+        },
+        "core": {
+          "task": "Kata 007-010, 012, 014, 016-020, 022, 064 (rải trong 3 buổi); rồi qsim TODO 1.1-1.4 và 2.1. Câu hỏi dẫn cho 012 và 019: viết $R_x(\\theta)|0\\rangle$ và $R_y(\\theta)|0\\rangle$ ra biên độ rồi so với đề, góc phải bằng bao nhiêu theo $\\alpha$?",
+          "minutes": 165,
+          "dod": "13 kata pass; `python -m pytest qsim/test_qsim.py -k \"moc1 or moc2\" -q` báo 15 passed."
+        },
+        "challenge": {
+          "task": "Kata 011, 013, 015, 021, 065; tìm trục quay Bloch của H từ $HXH = Z$ và $HYH = -Y$.",
+          "minutes": 45,
+          "dod": "5 kata pass và trục quay của H được nêu kèm lập luận."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Dự đoán xác suất đo của $HSH|0\\rangle$.",
+          "level": "predict",
+          "answer": "$HSH|0\\rangle = \\tfrac12[(1+i)|0\\rangle + (1-i)|1\\rangle]$: 50/50 dù có ba cổng."
+        },
+        {
+          "q": "$R_x(\\pi/2)|0\\rangle$ nằm đâu trên quả cầu, và vì sao không phải $|+\\rangle$?",
+          "level": "explain",
+          "answer": "$(|0\\rangle - i|1\\rangle)/\\sqrt2$, điểm (0, -1, 0): quay quanh trục x đưa cực bắc về -y, không về +x."
+        },
+        {
+          "q": "Khi nào khác biệt giữa $R_z(\\lambda)$ và $P(\\lambda)$ có hậu quả?",
+          "level": "explain",
+          "answer": "Khi cổng được điều khiển: pha $e^{-i\\lambda/2}$ chỉ áp lên nhánh control = 1 nên thành pha tương đối."
+        },
+        {
+          "q": "qsim với n = 3, cổng trên qubit t = 1: liệt kê các cặp chỉ số.",
+          "level": "apply",
+          "answer": "(0,2), (1,3), (4,6), (5,7)."
+        },
+        {
+          "q": "Chứng minh $HZH = X$.",
+          "level": "apply",
+          "answer": "$HZ = \\tfrac{1}{\\sqrt2}\\begin{pmatrix}1&-1\\\\1&1\\end{pmatrix}$; nhân tiếp với H được $\\tfrac12\\begin{pmatrix}0&2\\\\2&0\\end{pmatrix} = X$."
+        }
+      ],
+      "checkpoint": [
+        "13 kata lõi pass; qsim Mốc 1-2: 15 passed.",
+        "Giải thích miệng trong 2 phút vì sao ghép cặp là $O(2^n)$."
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Hệ nhiều qubit và vướng víu",
+      "hours": 6,
+      "depends": [
+        "M3"
+      ],
+      "why": "Năng lực tính toán và những hiện tượng lạ chỉ xuất hiện từ 2 qubit trở lên: không gian $2^n$ chiều và những trạng thái không tách được thành từng qubit.",
+      "outputs": [
+        "[O1] Đọc chuỗi kết quả theo quy ước Qiskit (qubit 0 là ký tự phải nhất); dựng 4 trạng thái Bell và GHZ.",
+        "[O1] Kiểm tra trạng thái 2 qubit có tách được không; tính trạng thái sau khi đo một qubit.",
+        "[O2] qsim Mốc 1-4 xanh (26 test): CNOT, CZ, SWAP và đo."
+      ],
+      "core": [
+        {
+          "text": "Trạng thái tích: mỗi qubit có trạng thái riêng. Vướng víu: vector trạng thái không viết được thành tích tensor; tương quan nằm trong biên độ chung, không nằm trong từng qubit.",
+          "facts": [
+            "F22"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Quy ước Qiskit là little-endian: chỉ số $= \\sum_k q_k 2^k$, chuỗi kết quả viết $q_{n-1}\\dots q_0$, nên `qc.x(0)` trên 2 qubit cho '01'. qsim dùng cùng quy ước. Nhiều đề kata (gốc Q#) dùng thứ tự mảng: đề 067 ghi $|10\\rangle$ nghĩa là `qs[0]` = 1. Ghi quy ước vào comment trước khi code mọi kata nhiều qubit.",
+          "facts": [
+            "F26",
+            "F27",
+            "F28"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "CNOT: $|c, t\\rangle \\mapsto |c, t\\oplus c\\rangle$; CZ đổi dấu khi cả hai qubit bằng 1. qsim cài CNOT bằng cách hoán đổi mỗi cặp đúng một lần. H trên $q_0$ rồi CX(0,1) biến $|00\\rangle$ thành $|\\Phi^+\\rangle = (|00\\rangle + |11\\rangle)/\\sqrt2$; bốn trạng thái Bell lập thành một cơ sở.",
+          "facts": [
+            "F23",
+            "F29"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Phép thử tách được cho 2 qubit: trạng thái là tích khi và chỉ khi $\\alpha_{00}\\alpha_{11} = \\alpha_{01}\\alpha_{10}$ (ma trận biên độ 2×2 có hạng 1). $|\\Phi^+\\rangle$ cho $1/2 \\ne 0$ nên vướng víu; $|+\\rangle|+\\rangle$ chồng chập nhưng không vướng víu.",
+          "facts": [
+            "F22"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Đo một phần: xác suất $q_0$ ra 1 là tổng bình phương biên độ có $q_0 = 1$; sau đó giữ các số hạng đó rồi chuẩn hóa lại. Không truyền tin: Alice đo hay không, xác suất Bob ra 0 không đổi; tương quan chỉ lộ khi hai người so bản ghi qua kênh cổ điển.",
+          "facts": [
+            "F24",
+            "F25"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Đọc '01' là $q_0 = 0$, hoặc code theo chuỗi Qiskit khi đề dùng thứ tự `qs[0]` trước.",
+          "why": "Qiskit đặt qubit 0 ở ký tự phải nhất; đề gốc Q# đặt `qs[0]` trước.",
+          "fix": "Thử thêm một trạng thái bất đối xứng như $|0\\rangle\\otimes|-\\rangle$ trước khi tin kết quả."
+        },
+        {
+          "wrong": "Đo qubit này làm qubit kia đổi ngay, nên gửi tin được.",
+          "why": "Thống kê phía Bob không phụ thuộc việc Alice có đo hay không.",
+          "fix": "Tính xác suất Bob ra 0 trong cả hai trường hợp và so sánh."
+        },
+        {
+          "wrong": "CNOT sao chép bit nên sao chép được qubit.",
+          "why": "CNOT trên $|+\\rangle|0\\rangle$ cho $|\\Phi^+\\rangle$, không phải $|+\\rangle|+\\rangle$.",
+          "fix": "So hai vector trạng thái bằng Statevector."
+        },
+        {
+          "wrong": "Trong qsim, `cx` đổi mọi cặp có bit control bằng 1.",
+          "why": "Mỗi cặp bị đổi hai lần (lần thứ hai đổi ngược lại), trạng thái không đổi.",
+          "fix": "Chỉ đổi khi bit t của i bằng 0; đối chiếu bảng độ lệch trong qsim/README.md."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Ký hiệu toán mục 5-6, bảng tra cổng mục 2, phase0/bell_test.py, thuc_hanh_tuong_tac.py chương 4",
+          "source": "",
+          "path": "docs/ky-hieu-toan.md",
+          "minutes": 35,
+          "note": "bell_test.py chỉ in phần thực của biên độ, đủ cho trạng thái Bell"
+        },
+        {
+          "title": "Watrous, Lesson 2 Multiple systems",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 75,
+          "note": "Trang 35-60: tích tensor, Bell, đo một phần"
+        },
+        {
+          "title": "Qiskit, Bit ordering in the Qiskit SDK",
+          "source": "S3",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/bit-ordering",
+          "minutes": 15,
+          "note": "Đọc cả phần hình mạch và chuỗi kết quả"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Tính tay CNOT (control $q_0$) trên $|+\\rangle_{q_0}|0\\rangle_{q_1}$; áp phép thử tách được cho 3 trạng thái tự chọn; kiểm bằng Statevector.",
+          "minutes": 20,
+          "dod": "3/3 khớp."
+        },
+        "core": {
+          "task": "Kata 023-031, 033, 039, 043, 046-048, 066, 067, 073 (rải trong 4 tuần); rồi qsim TODO 3.1-3.3 và 4.3.",
+          "minutes": 215,
+          "dod": "18 kata pass; `python -m pytest qsim/test_qsim.py -k moc -q` báo 26 passed."
+        },
+        "challenge": {
+          "task": "Kata 035-038, 040, 049-061 (W state ở 060-061), 080-087 (đo chung nhiều qubit).",
+          "minutes": 90,
+          "dod": "Ít nhất 10 kata thử thách pass."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "`qc = QuantumCircuit(3); qc.x(1); qc.measure_all()`: chuỗi kết quả là gì?",
+          "level": "predict",
+          "answer": "'010'."
+        },
+        {
+          "q": "$(|00\\rangle + |01\\rangle - |10\\rangle - |11\\rangle)/2$ có vướng víu không?",
+          "level": "apply",
+          "answer": "Không: $\\alpha_{00}\\alpha_{11} = -1/4 = \\alpha_{01}\\alpha_{10}$; đó là $|-\\rangle_{q_1}|+\\rangle_{q_0}$."
+        },
+        {
+          "q": "Alice, Bob giữ $|\\Phi^+\\rangle$, Alice đo được 1: Bob đang có gì? Bob có biết Alice đã đo không?",
+          "level": "explain",
+          "answer": "$|1\\rangle$. Không: thiếu tin nhắn của Alice thì Bob vẫn thấy 50/50."
+        },
+        {
+          "q": "Đo $q_0$ của $(|00\\rangle + |01\\rangle + |11\\rangle)/\\sqrt3$: xác suất ra 1 và trạng thái sau đó?",
+          "level": "apply",
+          "answer": "2/3; trạng thái $|+\\rangle_{q_1}|1\\rangle_{q_0}$."
+        },
+        {
+          "q": "Dự đoán counts của \"H(0), CX(0,1), H(0), H(1), đo\".",
+          "level": "predict",
+          "answer": "$|\\Phi^+\\rangle = (|{+}{+}\\rangle + |{-}{-}\\rangle)/\\sqrt2$ nên sau hai cổng H được lại $(|00\\rangle + |11\\rangle)/\\sqrt2$: khoảng 50% '00', 50% '11'."
+        }
+      ],
+      "checkpoint": [
+        "18 kata lõi pass; qsim `-k moc`: 26 passed.",
+        "Trình bày phép tính không truyền tin mà không nhìn."
+      ]
+    },
+    {
+      "id": "M5",
+      "title": "Mô hình mạch và Qiskit cơ bản",
+      "hours": 3,
+      "depends": [
+        "M4"
+      ],
+      "why": "Thuật toán được viết bằng mạch. Cần đọc mạch, biến đổi mạch tương đương, và kiểm chứng độc lập: qsim đối chiếu với Qiskit.",
+      "outputs": [
+        "[O1] Viết ma trận tổng của mạch 2 qubit nhỏ và kiểm $CZ = (I\\otimes H)\\,CX\\,(I\\otimes H)$ bằng tay và bằng `Operator.equiv`.",
+        "[O2] qsim đạt 39/39, gồm 13 test so với Qiskit trên mạch ngẫu nhiên.",
+        "[O3] Tính XOR, AND bằng CNOT và Toffoli; giải thích vì sao phải gỡ qubit phụ."
+      ],
+      "core": [
+        {
+          "text": "Mạch đọc từ trái sang phải; cổng bên trái thực hiện trước, nên ma trận tổng nhân theo thứ tự ngược lại.",
+          "facts": [
+            "F30"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Tập {H, T, CNOT} là phổ dụng theo nghĩa xấp xỉ: mọi unitary xấp xỉ được tùy ý tốt, với chi phí chỉ tăng theo $\\mathrm{polylog}(1/\\varepsilon)$.",
+          "facts": [
+            "F31"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Tính toán khả nghịch: Toffoli với dây đích bắt đầu ở 0 tính AND, nên mọi hàm cổ điển f viết được thành $|x\\rangle|y\\rangle \\mapsto |x\\rangle|y\\oplus f(x)\\rangle$. Qubit phụ giữ kết quả trung gian phải được gỡ bằng cách chạy ngược phần mạch đã tính; nếu không, chúng vướng víu với đầu vào và phá giao thoa ở M7.",
+          "facts": [
+            "F32",
+            "F33"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Qiskit tối thiểu: `Statevector(qc)` cho mạch không có phép đo; `Operator(qc)` cho ma trận của mạch. `Operator(a) == Operator(b)` so từng phần tử nên báo khác khi chỉ lệch pha toàn cục; `Operator(a).equiv(Operator(b))` bỏ qua pha toàn cục.",
+          "facts": [
+            "F35"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Mốc 5 so qsim với Statevector trên mạch ngẫu nhiên: lệch cỡ sai số máy là đúng; lệch lớn thường do sai endian; chỉ lệch dấu hoặc pha thường do cổng quay.",
+          "facts": [
+            "F34",
+            "F71"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Nhân ma trận theo thứ tự đọc mạch.",
+          "why": "Các cổng thường không giao hoán.",
+          "fix": "Cổng áp trước đứng bên phải; thử tay trên một trạng thái cơ sở."
+        },
+        {
+          "wrong": "Gọi Statevector trên mạch có `measure`, hoặc nghĩ `qc.draw()` cùng thứ tự với chuỗi kết quả.",
+          "why": "Statevector không nhận phép đo; hình vẽ để $q_0$ trên cùng còn chuỗi để $q_0$ ở phải nhất.",
+          "fix": "Bỏ phép đo khi lấy Statevector; đọc docs/ky-hieu-toan.md mục 6."
+        },
+        {
+          "wrong": "Hai vector chỉ khác pha toàn cục bị coi là khác nhau.",
+          "why": "So từng phần tử không bỏ qua pha toàn cục.",
+          "fix": "So $|\\langle\\varphi|\\psi\\rangle|$ hoặc dùng `Operator.equiv`."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Ký hiệu toán mục 8, FAQ lỗi hay gặp mục B và C",
+          "source": "",
+          "path": "docs/faq-loi-hay-gap.md",
+          "minutes": 20,
+          "note": "API Qiskit 2.x đã bị xóa (execute, BasicAer, c_if)"
+        },
+        {
+          "title": "Watrous, Lesson 3 Quantum circuits, Sec. 3.1-3.2",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 50,
+          "note": "Trang 70-87"
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 2.1-2.2",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 25,
+          "note": "Trang 27-29: mạch, tập cổng phổ dụng"
+        },
+        {
+          "title": "Qiskit, Operator class: so sánh toán tử",
+          "source": "S19",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/operator-class",
+          "minutes": 10,
+          "note": "Chỉ mục so sánh `==` và `equiv`"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Dự đoán rồi kiểm bằng `Operator.equiv`: $CZ = H_t\\,CX\\,H_t$; CX(0,1) kẹp giữa H trên cả hai qubit bằng CX(1,0).",
+          "minutes": 15,
+          "dod": "Cả hai True, có phép tính tay cho đẳng thức đầu."
+        },
+        "core": {
+          "task": "`python -m pytest qsim/test_qsim.py -q` (cần Qiskit) cho tới khi xanh hết; rồi kata 240, 252, 255, 256, 257.",
+          "minutes": 60,
+          "dod": "39 passed và 5 kata pass."
+        },
+        "challenge": {
+          "task": "Kata 241-251, 253-254 (phân biệt các unitary), 258-261 (bộ cộng nhiều bit).",
+          "minutes": 60,
+          "dod": "Ít nhất 6 kata thử thách pass."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Mạch \"H trên $q_0$, CX(0,1), H trên $q_0$\": viết ma trận tổng theo đúng thứ tự.",
+          "level": "apply",
+          "answer": "$H_0\\,CX_{0\\to1}\\,H_0$ (cổng áp trước đứng bên phải; ở đây hai đầu đều là $H_0$)."
+        },
+        {
+          "q": "Dự đoán chuỗi kết quả của `x(0)`, `swap(0, 1)`, `measure_all()` trên 2 qubit.",
+          "level": "predict",
+          "answer": "'10'."
+        },
+        {
+          "q": "Vì sao oracle phải gỡ qubit phụ?",
+          "level": "explain",
+          "answer": "Qubit phụ còn giữ thông tin về x thì các nhánh x phân biệt được, giống như đã bị đo, nên không giao thoa."
+        },
+        {
+          "q": "Đã qua Mốc 1-4, Mốc 5 còn bắt được lỗi gì?",
+          "level": "explain",
+          "answer": "Lỗi chỉ lộ khi trộn nhiều cổng trên nhiều qubit: sai endian, sai dạng $R_z$, nhầm control và target; và nó so với một bản cài độc lập."
+        },
+        {
+          "q": "Vector trạng thái 30 qubit (complex128) tốn bao nhiêu bộ nhớ?",
+          "level": "apply",
+          "answer": "$2^{30} \\times 16$ byte = 16 GiB, khoảng 17 GB."
+        }
+      ],
+      "checkpoint": [
+        "qsim 39/39; kata 240, 252, 255-257 pass.",
+        "Hai đẳng thức mạch kiểm bằng tay và bằng `Operator.equiv`."
+      ]
+    },
+    {
+      "id": "M6",
+      "title": "Giao thức: superdense coding và teleportation",
+      "hours": 4,
+      "depends": [
+        "M5"
+      ],
+      "why": "Hai giao thức đầu tiên dùng vướng víu như một tài nguyên tiêu hao, đồng thời luyện mạch 3 qubit có đo giữa chừng và điều khiển cổ điển.",
+      "outputs": [
+        "[O3] Nêu đúng tài nguyên: superdense coding dùng 1 e-bit và gửi 1 qubit để truyền 2 bit cổ điển; teleportation dùng 1 e-bit và 2 bit cổ điển để chuyển 1 trạng thái qubit.",
+        "[O3] Viết trạng thái 3 qubit của teleportation theo cơ sở Bell và suy ra phép sửa của Bob.",
+        "[O1] Chứng minh định lý không sao chép và giải thích vì sao teleportation không nhanh hơn ánh sáng."
+      ],
+      "core": [
+        {
+          "text": "Không sao chép: không có unitary nào biến $|\\psi\\rangle|0\\rangle$ thành $|\\psi\\rangle|\\psi\\rangle$ với mọi $\\psi$. Lấy tích trong cho hai trạng thái $\\psi$, $\\varphi$ được $\\langle\\varphi|\\psi\\rangle = \\langle\\varphi|\\psi\\rangle^2$, chỉ đúng khi tích trong bằng 0 hoặc 1. CNOT sao chép được trạng thái cơ sở nhưng không sao chép được $|+\\rangle$.",
+          "facts": [
+            "F36"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Superdense coding: Alice áp I, X, Z, hoặc Z rồi X lên nửa cặp $|\\Phi^+\\rangle$ của mình để được một trong 4 trạng thái Bell trực giao, rồi gửi qubit đó; Bob phân biệt chắc chắn bằng phép đo Bell. Hai bit cổ điển đi qua một qubit, với chi phí một e-bit chia sẻ trước.",
+          "facts": [
+            "F39",
+            "F23"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Teleportation (thứ tự M, A, B; M chứa $\\alpha|0\\rangle + \\beta|1\\rangle$; A, B giữ $|\\Phi^+\\rangle$): viết lại theo cơ sở Bell của (M, A) được bốn nhánh, mỗi nhánh xác suất 1/4 không phụ thuộc $\\alpha, \\beta$; qubit của Bob là $|\\psi\\rangle$ bị tác động bởi I, Z, X hoặc XZ. Việc của bạn: lập bảng \"2 bit → cổng Bob áp\" cho đúng mạch đo bạn dùng.",
+          "facts": [
+            "F37",
+            "F23"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Không nhanh hơn ánh sáng và không sao chép: trước khi nhận 2 bit, thống kê phía Bob như nhau với mọi $\\psi$; phép đo của Alice phá trạng thái của M, nên qubit được di chuyển chứ không được nhân bản.",
+          "facts": [
+            "F38",
+            "F25"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Kata 102 quy định Alice trả về bộ hai bit: bit thứ nhất là kết quả đo qubit thông điệp, bit thứ hai là kết quả đo qubit của Alice. Trong Qiskit 2.x, điều khiển cổ điển viết bằng `with qc.if_test((clbit, 1)):`.",
+          "facts": [
+            "F42",
+            "F43"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Mở rộng, trò chơi CHSH: chiến lược cổ điển thắng tối đa $3/4$; chiến lược dùng một e-bit thắng với xác suất $\\cos^2(\\pi/8) \\approx 0.854$.",
+          "facts": [
+            "F40",
+            "F41"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Teleportation chuyển thông tin tức thời.",
+          "why": "Bob cần 2 bit cổ điển; trước đó Bob thấy 50/50 với mọi $\\psi$.",
+          "fix": "Tính phân bố kết quả của Bob khi chưa có 2 bit."
+        },
+        {
+          "wrong": "Superdense coding nén 2 bit vào 1 qubit miễn phí.",
+          "why": "E-bit chia sẻ trước là chi phí thật.",
+          "fix": "Đếm tài nguyên ở cả hai phía: 1 e-bit + 1 qubit gửi đi."
+        },
+        {
+          "wrong": "Đổi chỗ bit của M và bit của A cũng được.",
+          "why": "Mỗi bit quyết định một Pauli khác nhau (X hoặc Z).",
+          "fix": "Theo đúng thứ tự của đề kata 102: bit thứ nhất là kết quả đo qubit thông điệp."
+        },
+        {
+          "wrong": "Sửa theo thứ tự Z rồi X thay vì X rồi Z là sai hẳn.",
+          "why": "$ZX = -XZ$, nên hai thứ tự chỉ lệch pha toàn cục -1.",
+          "fix": "Nếu test fail, xem test có so cả pha toàn cục không trước khi đổi logic."
+        }
+      ],
+      "materials": [
+        {
+          "title": "phase0/bell_test.py và thuật ngữ: teleportation, superdense coding, no-cloning",
+          "source": "",
+          "path": "docs/thuat-ngu.md",
+          "minutes": 15,
+          "note": "Đọc các dòng thuật ngữ liên quan"
+        },
+        {
+          "title": "Watrous, Lesson 4 Entanglement in action, Sec. 4.1-4.2",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 60,
+          "note": "Trang 99-110; Sec. 4.3 CHSH là tùy chọn"
+        },
+        {
+          "title": "Quantum Country, How quantum teleportation works",
+          "source": "S21",
+          "url": "https://quantum.country/teleportation",
+          "minutes": 45,
+          "note": "Có mục về truyền tin nhanh hơn ánh sáng"
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 1.5",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 15,
+          "note": "Trang 22-23"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Che công thức, tự viết lại phân tích teleportation theo cơ sở Bell, rồi kiểm bằng Statevector với $\\alpha = \\cos 0.3$, $\\beta = \\sin 0.3$.",
+          "minutes": 20,
+          "dod": "4 nhánh, mỗi nhánh xác suất 1/4."
+        },
+        "core": {
+          "task": "Kata 115-118; điền bảng 4 dòng \"2 bit → cổng Bob áp\"; rồi kata 101-104.",
+          "minutes": 85,
+          "dod": "8 kata pass; bảng được DeepTutor xác nhận."
+        },
+        "challenge": {
+          "task": "Kata 107, 108 (entanglement swapping), 112, 120-129 (BB84), 312-319 (CHSH: mô phỏng 10 000 lượt).",
+          "minutes": 60,
+          "dod": "Tỉ lệ thắng lượng tử mô phỏng nằm trong $0.854 \\pm 0.01$."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Kê tài nguyên của hai giao thức.",
+          "level": "remember",
+          "answer": "Superdense: 1 e-bit và 1 qubit gửi đi để truyền 2 bit. Teleportation: 1 e-bit và 2 bit cổ điển để chuyển 1 trạng thái qubit."
+        },
+        {
+          "q": "Kết quả đo Bell là $|\\Phi^-\\rangle$: Bob đang có gì, sửa bằng cổng nào?",
+          "level": "apply",
+          "answer": "$\\alpha|0\\rangle - \\beta|1\\rangle = Z|\\psi\\rangle$; sửa bằng Z."
+        },
+        {
+          "q": "Vì sao kết quả đo của Alice không tiết lộ gì về $\\alpha, \\beta$?",
+          "level": "explain",
+          "answer": "Mỗi kết quả có xác suất 1/4 với mọi $\\alpha, \\beta$."
+        },
+        {
+          "q": "Dự đoán: superdense coding gửi \"11\", 1000 shots trên simulator lý tưởng.",
+          "level": "predict",
+          "answer": "Cùng một chuỗi 2 bit ở cả 1000 shots (thứ tự ký tự tùy cách nối qubit với bit cổ điển)."
+        },
+        {
+          "q": "Entanglement swapping: A-B và B'-C mỗi cặp giữ $|\\Phi^+\\rangle$; B đo Bell trên (B, B') rồi gửi 2 bit cho C. A và C ra sao?",
+          "level": "apply",
+          "answer": "Sau khi C áp phép sửa Pauli, A và C ở $|\\Phi^+\\rangle$ dù chưa từng tương tác."
+        }
+      ],
+      "checkpoint": [
+        "8 kata lõi pass.",
+        "Tự viết phân tích theo cơ sở Bell và giải thích \"không nhanh hơn ánh sáng\" mà không nhìn."
+      ]
+    },
+    {
+      "id": "M7",
+      "title": "Oracle, phase kickback, Deutsch-Jozsa, Bernstein-Vazirani",
+      "hours": 5,
+      "depends": [
+        "M5"
+      ],
+      "why": "Mô hình truy vấn (đếm số lần gọi hộp đen f) cho thấy rõ nhất giao thoa tạo ra lợi thế; phase kickback được dùng lại trong Grover, ước lượng pha và Shor.",
+      "outputs": [
+        "[O3] Phân biệt marking oracle $|x\\rangle|y\\rangle \\mapsto |x\\rangle|y\\oplus f(x)\\rangle$ và phase oracle $|x\\rangle \\mapsto (-1)^{f(x)}|x\\rangle$; chuyển loại đầu sang loại sau bằng qubit đích ở $|-\\rangle$.",
+        "[O3] Cài DJ và BV với 1 lần gọi oracle, phân tích bằng $H^{\\otimes n}|x\\rangle = 2^{-n/2}\\sum_z (-1)^{x\\cdot z}|z\\rangle$.",
+        "[O3] So sánh trung thực với thuật toán cổ điển tất định và ngẫu nhiên."
+      ],
+      "core": [
+        {
+          "text": "Phase kickback: với qubit đích ở $|-\\rangle$, $U_f|x\\rangle|-\\rangle = (-1)^{f(x)}|x\\rangle|-\\rangle$. Qubit đích không đổi, dấu nằm ở thanh ghi đầu vào.",
+          "facts": [
+            "F44"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Deutsch-Jozsa: $|0^n\\rangle$ qua $H^{\\otimes n}$, một truy vấn pha, rồi $H^{\\otimes n}$ và đo. Biên độ của $|0\\dots0\\rangle$ là $2^{-n}\\sum_x (-1)^{f(x)}$: bằng $\\pm1$ khi f hằng, bằng 0 khi f cân bằng.",
+          "facts": [
+            "F45"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "So sánh trung thực: thuật toán cổ điển tất định cần $2^{n-1}+1$ truy vấn ở trường hợp xấu nhất, nhưng thuật toán ngẫu nhiên chỉ cần vài truy vấn để đúng với xác suất cao. DJ là ví dụ tách biệt, không phải bài toán thực tế.",
+          "facts": [
+            "F46"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Bernstein-Vazirani: với $f(x) = s\\cdot x \\bmod 2$, cùng mạch DJ cho đúng chuỗi s sau một truy vấn, còn thuật toán cổ điển cần ít nhất n truy vấn.",
+          "facts": [
+            "F47"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Tách biệt theo hàm mũ kể cả với thuật toán ngẫu nhiên là thuật toán Simon (tùy chọn).",
+          "facts": [
+            "F48"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Không phải \"thử mọi đáp án song song\": sau oracle, phép đo chỉ cho một x ngẫu nhiên. Thông tin về tính chất toàn cục của f nằm trong pha, và tầng H cuối sắp xếp giao thoa để đáp án có biên độ lớn.",
+          "facts": [
+            "F33",
+            "F45"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Để qubit đích ở $|0\\rangle$ thay vì $|-\\rangle$.",
+          "why": "Không có kickback; f(x) bị ghi vào qubit đích và vướng víu với đầu vào.",
+          "fix": "Chuẩn bị $|-\\rangle$ bằng X rồi H; nhận ra lỗi khi DJ không còn cho kết quả chắc chắn."
+        },
+        {
+          "wrong": "Quên tầng H cuối, hoặc đọc ngược bit của s trong BV.",
+          "why": "Không có giao thoa cuối thì histogram phẳng; endian làm s bị đảo.",
+          "fix": "Thử s bất đối xứng như 110."
+        },
+        {
+          "wrong": "DJ cho tăng tốc theo hàm mũ so với mọi thuật toán cổ điển.",
+          "why": "Thuật toán ngẫu nhiên chỉ cần vài truy vấn.",
+          "fix": "Nói rõ so với thuật toán tất định; ví dụ tách biệt thật sự là Simon."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Ký hiệu toán mục 7 và thuật ngữ phần oracle",
+          "source": "",
+          "path": "docs/ky-hieu-toan.md",
+          "minutes": 10,
+          "note": "Tích vô hướng bit $x\\cdot z$"
+        },
+        {
+          "title": "Watrous, Lesson 5 Quantum query algorithms",
+          "source": "S2",
+          "url": "https://arxiv.org/abs/2507.11536",
+          "minutes": 90,
+          "note": "Trang 131-150: mô hình truy vấn, Deutsch, DJ, BV, Simon; chia 2 buổi"
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 2.3-2.4",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 30,
+          "note": "Chương 3 nếu làm Thử thách Simon"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Tính tay $H^{\\otimes2}|01\\rangle$ (4 biên độ kèm dấu, ghi rõ quy ước thứ tự); kiểm bằng Statevector.",
+          "minutes": 15,
+          "dod": "Khớp dấu cả 4 biên độ."
+        },
+        "core": {
+          "task": "Kata 096, 130-133, 149-151, 153, 157, 158, 160; rồi chạy DJ của bạn trên 3 oracle (một hằng, hai cân bằng), 1000 shots mỗi oracle, ghi dự đoán trước.",
+          "minutes": 155,
+          "dod": "12 kata pass; bảng dự đoán và kết quả cho 3 oracle."
+        },
+        "challenge": {
+          "task": "Kata 134-146 (marking oracle), 152, 154-156, 161-163, Simon 164-170.",
+          "minutes": 90,
+          "dod": "Ít nhất 8 kata thử thách pass, có Simon."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Viết phép tính phase kickback khi f(x) = 1.",
+          "level": "apply",
+          "answer": "$|x\\rangle(|1\\rangle - |0\\rangle)/\\sqrt2 = -|x\\rangle|-\\rangle$."
+        },
+        {
+          "q": "DJ với n = 3, f cân bằng: xác suất đo ra 000?",
+          "level": "predict",
+          "answer": "0."
+        },
+        {
+          "q": "Sao không đo ngay sau oracle để biết f?",
+          "level": "explain",
+          "answer": "Phép đo cho một x ngẫu nhiên; thông tin về f nằm trong pha, đo trực tiếp thì mất."
+        },
+        {
+          "q": "Nếu qubit đích bắt đầu ở $|0\\rangle$, tính P(0...0) sau DJ cho f hằng và cho f cân bằng.",
+          "level": "apply",
+          "answer": "Trạng thái là $\\sum_x |x\\rangle|f(x)\\rangle/\\sqrt N$; f hằng cho 1, f cân bằng cho 1/2: một lần chạy không còn phân biệt chắc chắn."
+        },
+        {
+          "q": "$f(x) = x_0 \\oplus x_2$ trên 3 bit là hằng hay cân bằng? DJ cho kết quả gì?",
+          "level": "apply",
+          "answer": "Cân bằng (đó là $s\\cdot x$ với s = 101); DJ ra đúng chuỗi 101, không ra toàn 0."
+        }
+      ],
+      "checkpoint": [
+        "12 kata lõi pass; bảng DJ trên 3 oracle.",
+        "Suy ra công thức biên độ của DJ mà không nhìn."
+      ]
+    },
+    {
+      "id": "M8",
+      "title": "Thuật toán Grover",
+      "hours": 4,
+      "depends": [
+        "M7"
+      ],
+      "why": "Ví dụ rõ nhất của khuếch đại biên độ: tìm kiếm không cấu trúc với cỡ $\\sqrt N$ truy vấn thay vì cỡ N.",
+      "outputs": [
+        "[O3] Giải thích mỗi vòng Grover là phép quay góc $2\\theta$ với $\\sin\\theta = \\sqrt{t/N}$; xác suất sau k vòng là $\\sin^2((2k+1)\\theta)$.",
+        "[O3] Cài oracle pha, diffuser, vòng lặp Grover; vẽ xác suất theo k cạnh đường lý thuyết."
+      ],
+      "core": [
+        {
+          "text": "Trạng thái đều $|U\\rangle = \\sin\\theta|G\\rangle + \\cos\\theta|B\\rangle$ với $\\theta = \\arcsin\\sqrt{t/N}$. Mỗi vòng Grover là tích của hai phép phản xạ (oracle đổi dấu phần tử đánh dấu; diffuser phản xạ quanh $|U\\rangle$), tức một phép quay góc $2\\theta$.",
+          "facts": [
+            "F49"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Sau k vòng, xác suất thấy lời giải là $P_k = \\sin^2((2k+1)\\theta)$. N = 4, t = 1: $\\theta = 30°$, một vòng đưa $3\\theta = 90°$, xác suất bằng 1. N = 8, t = 1: k = 1, 2, 3 cho khoảng 0.781, 0.945, 0.330. $P_k$ tuần hoàn: quá số vòng tối ưu thì giảm, rồi tăng lại ở các vòng sau với chi phí thêm truy vấn.",
+          "facts": [
+            "F50"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Mỗi vòng dùng một truy vấn và $O(\\log N)$ cổng khác; cả thuật toán cần cỡ $\\sqrt N$ truy vấn, và mọi thuật toán lượng tử cho bài OR cần $\\Omega(\\sqrt N)$ truy vấn, nên Grover tối ưu về số truy vấn.",
+          "facts": [
+            "F51",
+            "F52"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Grover là trường hợp riêng của khuếch đại biên độ, áp cho thuật toán $H^{\\otimes n}$ có xác suất thành công $t/N$.",
+          "facts": [
+            "F53"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Càng nhiều vòng càng tốt.",
+          "why": "Phép quay đi quá $90°$ thì xác suất giảm (N = 8, k = 3 còn khoảng 0.33).",
+          "fix": "Chọn k nhỏ nhất làm $(2k+1)\\theta$ gần $90°$ nhất."
+        },
+        {
+          "wrong": "Grover tăng tốc theo hàm mũ.",
+          "why": "Chỉ tăng tốc bậc hai: $\\sqrt N$ so với N.",
+          "fix": "So số truy vấn với N = $2^{40}$: khoảng $2^{39}$ so với khoảng $8.2\\times10^5$."
+        },
+        {
+          "wrong": "Phản xạ quanh $|0\\dots0\\rangle$ là đủ làm diffuser.",
+          "why": "Thiếu kẹp $H^{\\otimes n}$ hai bên thì không phản xạ quanh trạng thái đều.",
+          "fix": "Diffuser là $H^{\\otimes n}(2|0\\rangle\\langle0| - I)H^{\\otimes n}$; nhận ra lỗi khi xác suất không tăng sau một vòng."
+        }
+      ],
+      "materials": [
+        {
+          "title": "FAQ: Grover chạy đúng với 1 vòng nhưng sai với nhiều vòng",
+          "source": "",
+          "path": "docs/faq-loi-hay-gap.md",
+          "minutes": 5,
+          "note": "Một mục ngắn"
+        },
+        {
+          "title": "Quantum Country, How the quantum search algorithm works",
+          "source": "S22",
+          "url": "https://quantum.country/search",
+          "minutes": 50,
+          "note": "Hình học của phép quay"
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 7.1-7.3",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 30,
+          "note": "Trang 65-69"
+        },
+        {
+          "title": "Watrous, bài Grover's algorithm (IBM Quantum Learning)",
+          "source": "S2",
+          "url": "https://quantum.cloud.ibm.com/learning/courses/fundamentals-of-quantum-algorithms",
+          "minutes": 45,
+          "note": "Phần chọn số vòng và Qiskit implementation"
+        },
+        {
+          "title": "Phòng lab tương tác: Grover Simulator",
+          "source": "",
+          "path": "slides/practice.html",
+          "minutes": 10,
+          "note": "Kéo k và quan sát $P_k$ tăng, giảm rồi tăng lại"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Làm lại ví dụ N = 4 (đánh dấu $|11\\rangle$) bằng tay: oracle rồi đảo quanh trung bình; kiểm bằng Statevector.",
+          "minutes": 15,
+          "dod": "Khớp (0, 0, 0, 1)."
+        },
+        "core": {
+          "task": "Kata 095, 171, 172, 175-178; rồi thí nghiệm 3 qubit, 1 phần tử đánh dấu, k = 0..5, mỗi k 2000 shots; vẽ P(thành công) theo k cạnh đường $\\sin^2((2k+1)\\theta)$.",
+          "minutes": 85,
+          "dod": "7 kata pass; đồ thị đạt cực đại ở k = 2 (khoảng 0.945)."
+        },
+        "challenge": {
+          "task": "Kata 173, 174, 179-188 (giải SAT bằng Grover); dự đoán rồi mô phỏng N = 8, t = 2.",
+          "minutes": 60,
+          "dod": "Ít nhất 6 kata thử thách pass; dự đoán N = 8, t = 2 khớp mô phỏng."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "N = 16, t = 1: số vòng tối ưu và xác suất thành công?",
+          "level": "apply",
+          "answer": "$\\theta = \\arcsin(1/4) \\approx 14.48°$; k = 3 cho $\\sin^2(7\\theta) \\approx 0.961$."
+        },
+        {
+          "q": "Vì sao riêng oracle không làm đổi xác suất đo?",
+          "level": "explain",
+          "answer": "Nó chỉ đổi dấu một biên độ, độ lớn không đổi."
+        },
+        {
+          "q": "Dự đoán N = 8, t = 1, k = 3 và giải thích.",
+          "level": "predict",
+          "answer": "Khoảng 0.33: $7\\theta \\approx 145°$ đã quay quá $90°$."
+        },
+        {
+          "q": "N = $2^{40}$, t = 1: số truy vấn cổ điển trung bình và số truy vấn của Grover?",
+          "level": "apply",
+          "answer": "Khoảng $2^{39}$ (hơn 500 tỉ) so với $\\tfrac\\pi4 \\cdot 2^{20} \\approx 8.2\\times10^5$."
+        },
+        {
+          "q": "N = 8, t = 2: số vòng tối ưu và xác suất?",
+          "level": "apply",
+          "answer": "$\\sin\\theta = 1/2$, $\\theta = 30°$: k = 1 cho xác suất 1."
+        }
+      ],
+      "checkpoint": [
+        "7 kata lõi pass; đồ thị P(k) có đường lý thuyết.",
+        "Giải thích hình học của phép quay trong 2 phút."
+      ]
+    },
+    {
+      "id": "M9",
+      "title": "QFT, ước lượng pha và phác thảo Shor",
+      "hours": 6,
+      "depends": [
+        "M7"
+      ],
+      "why": "QFT và ước lượng pha (QPE) là động cơ của thuật toán Shor; đây là phần toán nặng nhất khóa.",
+      "outputs": [
+        "[O3] Tính tay QFT trên 1-2 qubit, giải thích vì sao mạch chỉ cần $O(n^2)$ cổng.",
+        "[O3] Giải thích QPE và dự đoán phân bố kết quả khi pha không biểu diễn đúng bằng t bit.",
+        "[O3] Làm tay phần cổ điển của Shor cho N = 15 và N = 21."
+      ],
+      "core": [
+        {
+          "text": "$QFT|j\\rangle = \\tfrac{1}{\\sqrt N}\\sum_k \\omega^{jk}|k\\rangle$ với $N = 2^n$, $\\omega = e^{2\\pi i/N}$; mọi phần tử có độ lớn $1/\\sqrt N$, và với N = 2 thì QFT chính là H. Hệ số Fourier chỉ nằm trong biên độ, không được ghi ra ở đâu.",
+          "facts": [
+            "F54"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Mạch QFT áp tối đa n cổng lên mỗi qubit, tổng tối đa $n^2$ cổng (H và pha có điều khiển), cộng một bước đảo thứ tự qubit ở cuối.",
+          "facts": [
+            "F55"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "QPE: với $U|\\psi\\rangle = e^{2\\pi i\\phi}|\\psi\\rangle$, thanh ghi đếm điều khiển các lũy thừa $U^{2^j}$ (kickback), rồi $QFT^\\dagger$ cho xấp xỉ t bit của $\\phi$. Ví dụ U = T, trạng thái riêng $|1\\rangle$, $\\phi = 1/8$: t = 3 cho j = 1 chắc chắn; t = 2 chia chủ yếu giữa j = 0 và j = 1 (mỗi giá trị khoảng 0.43).",
+          "facts": [
+            "F56"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Shor quy phân tích thừa số về tìm chu kỳ: chọn x nguyên tố cùng nhau với N, tìm chu kỳ r của $x^a \\bmod N$; nếu r chẵn và $x^{r/2} \\not\\equiv -1$ thì $\\gcd(x^{r/2} \\pm 1, N)$ cho ước thật. N = 15, x = 7: lũy thừa 7, 4, 13, 1 nên r = 4, $\\gcd(48, 15) = 3$, $\\gcd(50, 15) = 5$.",
+          "facts": [
+            "F57"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Phần lượng tử chỉ cho một số gần $c/r$; phân số liên tục khôi phục r, và ước tìm được kiểm lại bằng phép chia thông thường.",
+          "facts": [
+            "F58"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "QFT tính Fourier của dữ liệu nhanh hơn FFT.",
+          "why": "Hệ số chỉ nằm trong biên độ; muốn đọc $2^n$ hệ số phải đo rất nhiều lần.",
+          "fix": "Nói QFT là bước bên trong thuật toán (QPE, Shor), không phải công cụ xử lý dữ liệu."
+        },
+        {
+          "wrong": "Quên đảo thứ tự qubit cuối mạch, hoặc nhầm dấu pha giữa QFT và $QFT^\\dagger$.",
+          "why": "Kết quả bị đảo bit hoặc QPE ra sai pha.",
+          "fix": "So với Statevector trên 2 qubit và kiểm $QFT^\\dagger QFT = I$ bằng `Operator`."
+        },
+        {
+          "wrong": "Shor đã phá được RSA trong thực tế.",
+          "why": "Cần máy lượng tử chịu lỗi quy mô lớn; các thí nghiệm hiện có chỉ phân tích số rất nhỏ.",
+          "fix": "Phân biệt kết quả lý thuyết (thời gian đa thức) với năng lực phần cứng hiện tại."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Thuật ngữ: QFT và phase estimation",
+          "source": "",
+          "path": "docs/thuat-ngu.md",
+          "minutes": 5,
+          "note": "Hai dòng thuật ngữ"
+        },
+        {
+          "title": "Watrous, bài Phase estimation and factoring",
+          "source": "S2",
+          "url": "https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/phase-estimation-and-factoring/introduction",
+          "minutes": 90,
+          "note": "Chia 2 buổi"
+        },
+        {
+          "title": "de Wolf, Lecture Notes, Sec. 4.4-4.6 và chương 5",
+          "source": "S1",
+          "url": "https://arxiv.org/abs/1907.09415",
+          "minutes": 60,
+          "note": "Trang 41-53"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Tính tay $QFT|1\\rangle$ trên 2 qubit, kiểm bằng Statevector (chú ý thứ tự qubit).",
+          "minutes": 15,
+          "dod": "4 biên độ khớp: $\\tfrac12(|0\\rangle + i|1\\rangle - |2\\rangle - i|3\\rangle)$."
+        },
+        "core": {
+          "task": "Kata 189-192, 194-196, 205, 209, 210; kiểm $QFT^\\dagger QFT = I$; thí nghiệm QPE với U = T và t = 2, 3, 4 (dự đoán trước khi chạy); làm tay Shor cho N = 15, x = 7.",
+          "minutes": 190,
+          "dod": "10 kata pass; bảng dự đoán và kết quả QPE; một trang tính Shor."
+        },
+        "challenge": {
+          "task": "Kata 193, 197-204, 206-208, 211; Shor tay cho N = 21, x = 2.",
+          "minutes": 90,
+          "dod": "Ít nhất 6 kata thử thách pass; trang tính N = 21 đúng hai ước."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "$QFT|0\\dots0\\rangle$ bằng gì?",
+          "level": "remember",
+          "answer": "Chồng chập đều của mọi trạng thái cơ sở."
+        },
+        {
+          "q": "QPE với U = S, trạng thái riêng $|1\\rangle$, t = 2: kết quả?",
+          "level": "predict",
+          "answer": "$\\phi = 1/4$, $2^2\\phi = 1$: ra j = 1 ở mọi shot."
+        },
+        {
+          "q": "Vì sao Shor cần tính $U^{2^k}$ hiệu quả?",
+          "level": "explain",
+          "answer": "Nếu không, mạch QPE dài theo hàm mũ; bình phương lặp cho mạch đa thức theo số bit của N."
+        },
+        {
+          "q": "N = 21, x = 2: chu kỳ r và hai ước?",
+          "level": "apply",
+          "answer": "Lũy thừa 2, 4, 8, 16, 11, 1 nên r = 6; $2^3 = 8 \\not\\equiv 20$; $\\gcd(7, 21) = 7$, $\\gcd(9, 21) = 3$."
+        },
+        {
+          "q": "N = 15, x = 7, QPE cho pha 0.5: làm gì tiếp?",
+          "level": "apply",
+          "answer": "Phân số liên tục cho 1/2, ứng viên r = 2; $7^2 \\bmod 15 = 4 \\ne 1$ nên 2 chỉ là ước của r: thử bội (r = 4) hoặc chạy lại."
+        }
+      ],
+      "checkpoint": [
+        "10 kata lõi pass; thí nghiệm QPE có bảng dự đoán.",
+        "Làm tay Shor N = 15 mà không nhìn."
+      ]
+    },
+    {
+      "id": "M10",
+      "title": "Nhiễu và nhập môn sửa lỗi lượng tử",
+      "hours": 4,
+      "depends": [
+        "M6"
+      ],
+      "why": "Máy thật có nhiễu; không hiểu nguồn lỗi và ý tưởng sửa lỗi lượng tử thì không đọc đúng được kết quả phần cứng nào.",
+      "outputs": [
+        "[O4] Mô phỏng lỗi depolarizing và lỗi đọc bằng `NoiseModel` của Aer, có dự đoán trước khi chạy.",
+        "[O4] Giải thích mã lặp 3 qubit: mã hóa, đo syndrome không làm sập thông tin, sửa, giải mã; tính $P_L = 3p^2 - 2p^3$.",
+        "[O4] Giải thích vì sao mã bit-flip không chống được lỗi Z và mã Shor ghép hai lớp ra sao."
+      ],
+      "core": [
+        {
+          "text": "Không sao chép được nên mã lặp lượng tử không tạo ba bản sao: $\\alpha|0\\rangle + \\beta|1\\rangle$ được mã hóa thành trạng thái vướng víu $\\alpha|000\\rangle + \\beta|111\\rangle$, rồi phép đo syndrome tìm qubit bị lật.",
+          "facts": [
+            "F59",
+            "F36"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Lỗi lật độc lập xác suất p trên mỗi qubit: thủ tục sửa đúng khi có không hoặc một lần lật, sai khi có từ hai lần, nên $P_L = 3p^2(1-p) + p^3 = 3p^2 - 2p^3$. Với riêng mã này, $P_L < p$ khi và chỉ khi $p < 1/2$.",
+          "facts": [
+            "F60"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Syndrome theo đề kata 342, $(q_0\\oplus q_1, q_1\\oplus q_2)$: (0,0) không lỗi; (1,0) lỗi ở $q_0$; (1,1) lỗi ở $q_1$; (0,1) lỗi ở $q_2$. $|000\\rangle$ và $|111\\rangle$ có cùng tính chẵn lẻ nên phép đo không lộ $\\alpha, \\beta$.",
+          "facts": [
+            "F64"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Mã phase-flip là mã bit-flip trong cơ sở Hadamard; mã Shor lồng hai lớp, chống được lỗi X, Z hoặc cả hai trên một qubit.",
+          "facts": [
+            "F61",
+            "F62"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Định lý ngưỡng: khi tỉ lệ lỗi vật lý dưới một ngưỡng, ghép tầng mã làm lỗi logic nhỏ tùy ý; trên ngưỡng thì thêm qubit lại tệ hơn.",
+          "facts": [
+            "F63"
+          ],
+          "label": "extension"
+        },
+        {
+          "text": "Aer: `depolarizing_error(p, n)` gắn vào cổng bằng `add_all_qubit_quantum_error`; `ReadoutError` nhận ma trận xác suất kết quả ghi nhận; `NoiseModel.from_backend` lấy tham số từ một backend giả lập.",
+          "facts": [
+            "F65",
+            "F66"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Mã hóa thành $(\\alpha|0\\rangle + \\beta|1\\rangle)^{\\otimes3}$, tức ba bản sao.",
+          "why": "Vi phạm định lý không sao chép.",
+          "fix": "Mạch mã hóa chỉ có CNOT nên chỉ tạo được $\\alpha|000\\rangle + \\beta|111\\rangle$."
+        },
+        {
+          "wrong": "Đo trực tiếp qubit dữ liệu để tìm lỗi.",
+          "why": "Phá chồng chập: sau phép đo, $\\alpha, \\beta$ biến mất.",
+          "fix": "Đo tính chẵn lẻ qua qubit phụ."
+        },
+        {
+          "wrong": "Mã bit-flip sửa được lỗi Z.",
+          "why": "Z biến $\\alpha|000\\rangle + \\beta|111\\rangle$ thành $\\alpha|000\\rangle - \\beta|111\\rangle$, syndrome vẫn là (0,0).",
+          "fix": "Dùng mã phase-flip (kẹp H) hoặc mã Shor."
+        },
+        {
+          "wrong": "Coi lỗi đọc là lỗi cổng.",
+          "why": "Hai nguồn lỗi khác nhau, sửa sai chỗ.",
+          "fix": "Chạy mạch chỉ chuẩn bị rồi đo để tách riêng lỗi đọc."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Thuật ngữ phần nhiễu và sửa lỗi",
+          "source": "",
+          "path": "docs/thuat-ngu.md",
+          "minutes": 10,
+          "note": "Bảng thuật ngữ QEC"
+        },
+        {
+          "title": "Watrous, Foundations of quantum error correction, bài Correcting quantum errors",
+          "source": "S2",
+          "url": "https://quantum.cloud.ibm.com/learning/en/courses/foundations-of-quantum-error-correction",
+          "minutes": 60,
+          "note": "Mã lặp, rời rạc hóa lỗi, mã Shor"
+        },
+        {
+          "title": "Wikipedia, Quantum error correction: bit-flip, sign-flip, Shor code",
+          "source": "S11",
+          "url": "https://en.wikipedia.org/wiki/Quantum_error_correction",
+          "minutes": 25,
+          "note": "Đọc đối chiếu"
+        },
+        {
+          "title": "Qiskit, Build noise models",
+          "source": "S4",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/build-noise-models",
+          "minutes": 30,
+          "note": "Depolarizing, ReadoutError, from_backend"
+        },
+        {
+          "title": "Phòng lab tương tác: Error Correction",
+          "source": "",
+          "path": "slides/practice.html",
+          "minutes": 10,
+          "note": "Chỉ mô phỏng một lỗi X; hai lỗi thì tự tính trên giấy"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Tính $P_L$ cho p = 0.01, 0.1, 0.3 và so với p.",
+          "minutes": 15,
+          "dod": "Bảng 3 dòng có kết luận khi nào mã có lợi."
+        },
+        "core": {
+          "task": "Mạch Bell với 3 cấu hình (lý tưởng; chỉ lỗi cổng: depolarizing 0.001 cho cổng 1 qubit và 0.01 cho cổng 2 qubit; chỉ lỗi đọc 2%), dự đoán tỉ lệ '01' cộng '10' trước khi chạy 4000 shots; rồi kata 092, 339, 341-344, 348.",
+          "minutes": 90,
+          "dod": "Bảng 3 cấu hình có dự đoán; 7 kata pass."
+        },
+        "challenge": {
+          "task": "Mô phỏng mã bit-flip với lỗi X xác suất p trên từng qubit, p thuộc {0.01, 0.05, 0.1, 0.2}, so với $3p^2 - 2p^3$; kata 340, 345-347, 349-350.",
+          "minutes": 60,
+          "dod": "Đồ thị mô phỏng nằm sát đường lý thuyết; ít nhất 4 kata thử thách pass."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "$P_L$ của mã lặp khi p = 0.1?",
+          "level": "apply",
+          "answer": "$3(0.01) - 2(0.001) = 0.028$."
+        },
+        {
+          "q": "Vì sao đo $Z_0Z_1$ không phá $\\alpha, \\beta$?",
+          "level": "explain",
+          "answer": "$|000\\rangle$ và $|111\\rangle$ cùng là trạng thái riêng trị +1 của $Z_0Z_1$, nên phép đo không phân biệt hai nhánh."
+        },
+        {
+          "q": "Syndrome (1,1) nghĩa là gì? Một lỗi Z đơn lẻ có bị phát hiện không?",
+          "level": "remember",
+          "answer": "Qubit giữa ($q_1$) bị lật. Không."
+        },
+        {
+          "q": "Dự đoán: Bell lý tưởng cộng lỗi đọc đối xứng 2% mỗi qubit, tỉ lệ '01' cộng '10' khoảng bao nhiêu?",
+          "level": "predict",
+          "answer": "Đúng một qubit bị đọc sai: $2 \\times 0.02 \\times 0.98 \\approx 3.9\\%$."
+        },
+        {
+          "q": "p = 0.6 có nên dùng mã lặp không?",
+          "level": "apply",
+          "answer": "Không: $P_L = 3(0.36) - 2(0.216) = 0.648 > 0.6$."
+        }
+      ],
+      "checkpoint": [
+        "7 kata lõi pass; bảng nhiễu 3 cấu hình có dự đoán.",
+        "Giải thích đo syndrome mà không làm sập trạng thái."
+      ]
+    },
+    {
+      "id": "M11",
+      "title": "Chạy mạch trong Qiskit: transpile, primitives, backend giả lập",
+      "hours": 3,
+      "depends": [
+        "M8",
+        "M9",
+        "M10"
+      ],
+      "why": "Ghép mọi thứ thành quy trình thật: mạch trừu tượng, mạch theo tập cổng của phần cứng, chạy, đọc kết quả có nhiễu.",
+      "outputs": [
+        "[O5] Transpile một mạch cho backend giả lập với hai mức tối ưu, đọc `depth()` và số cổng 2 qubit.",
+        "[O5] Dùng SamplerV2 (counts) và EstimatorV2 (giá trị kỳ vọng) trên Aer, lý tưởng và có nhiễu của backend giả lập."
+      ],
+      "core": [
+        {
+          "text": "Transpile biến mạch thành dạng chạy được trên thiết bị: đổi sang tập cổng cơ sở, xếp qubit theo sơ đồ nối, chèn SWAP khi cần, tối ưu. `generate_preset_pass_manager(optimization_level=..., backend=backend)` tạo pass manager có sẵn.",
+          "facts": [
+            "F67"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Hai primitive: Sampler lấy mẫu chuỗi bit đầu ra; Estimator tính giá trị kỳ vọng của observable. Giao diện V2 thay cho `backend.run`.",
+          "facts": [
+            "F68",
+            "F69"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Với $|\\Phi^+\\rangle$: $\\langle ZZ\\rangle = \\langle XX\\rangle = 1$ và $\\langle ZI\\rangle = 0$; thêm nhiễu thì hai giá trị đầu nhỏ hơn 1, một thước đo suy giảm gọn hơn histogram.",
+          "facts": [
+            "F68",
+            "F23"
+          ],
+          "label": "course"
+        },
+        {
+          "text": "Số cổng 2 qubit và depth quan trọng hơn tổng số cổng: cổng 2 qubit lỗi nhiều hơn, mỗi SWAP do routing chèn là 3 CNOT. `NoiseModel.from_backend` cho phép thử ảnh hưởng đó trước khi tốn thời gian phần cứng.",
+          "facts": [
+            "F66",
+            "F67"
+          ],
+          "label": "course"
+        }
+      ],
+      "misconceptions": [
+        {
+          "wrong": "Gửi mạch chưa transpile lên máy thật.",
+          "why": "Phần cứng chỉ chạy tập cổng cơ sở trên các cặp qubit nối trực tiếp.",
+          "fix": "Transpile cho đúng backend trước khi chạy."
+        },
+        {
+          "wrong": "Đánh giá mạch bằng tổng số cổng.",
+          "why": "Cổng 1 qubit gần như không đáng kể so với cổng 2 qubit.",
+          "fix": "So số cổng 2 qubit và depth trước, sau transpile."
+        },
+        {
+          "wrong": "So counts phần cứng với statevector lý tưởng và đổ hết lỗi cho cổng.",
+          "why": "Lỗi đọc cũng góp phần lớn.",
+          "fix": "Chạy mô phỏng có nhiễu và mạch chỉ chuẩn bị rồi đo trước."
+        }
+      ],
+      "materials": [
+        {
+          "title": "Qiskit, Transpile with pass managers",
+          "source": "S9",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/transpile-with-pass-managers",
+          "minutes": 25,
+          "note": "Phần preset pass manager"
+        },
+        {
+          "title": "Qiskit, Introduction to primitives",
+          "source": "S17",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/primitives",
+          "minutes": 20,
+          "note": "Sampler, Estimator, giao diện V2"
+        },
+        {
+          "title": "Qiskit, Build noise models: backend giả lập",
+          "source": "S4",
+          "url": "https://quantum.cloud.ibm.com/docs/en/guides/build-noise-models",
+          "minutes": 15,
+          "note": "Phần `NoiseModel.from_backend`"
+        },
+        {
+          "title": "Bảng tra cổng mục 6-7: khuôn Sampler, Estimator",
+          "source": "",
+          "path": "docs/bang-tra-cong.md",
+          "minutes": 10,
+          "note": "Khuôn code Qiskit 2.x"
+        }
+      ],
+      "practice": {
+        "warmup": {
+          "task": "Transpile mạch Grover 3 qubit của M8 cho backend giả lập với optimization level 0 và 3; dự đoán rồi ghi depth và số cổng 2 qubit.",
+          "minutes": 30,
+          "dod": "Bảng 2 dòng có dự đoán."
+        },
+        "core": {
+          "task": "EstimatorV2 đo $\\langle ZZ\\rangle$, $\\langle XX\\rangle$, $\\langle ZI\\rangle$ của $|\\Phi^+\\rangle$, lý tưởng và có nhiễu; dự đoán trước.",
+          "minutes": 80,
+          "dod": "Bản lý tưởng ra (1, 1, 0); bản có nhiễu nhỏ hơn 1 và có giải thích nguồn lỗi."
+        },
+        "challenge": {
+          "task": "(Cần tài khoản IBM Quantum, bạn tự tạo và tự giữ token ngoài repo) chạy Bell và Grover 3 qubit trên phần cứng, đặt cạnh mô phỏng có nhiễu.",
+          "minutes": 60,
+          "dod": "Histogram và 5 câu phân tích."
+        }
+      },
+      "selfCheck": [
+        {
+          "q": "Vì sao phải transpile trước khi chạy phần cứng?",
+          "level": "explain",
+          "answer": "Phần cứng chỉ chạy tập cổng cơ sở trên các cặp qubit nối trực tiếp với nhau."
+        },
+        {
+          "q": "Routing chèn gì và vì sao làm kết quả tệ đi?",
+          "level": "explain",
+          "answer": "SWAP (mỗi cái 3 CNOT): thêm cổng 2 qubit và depth nên thêm lỗi."
+        },
+        {
+          "q": "Dự đoán $\\langle ZZ\\rangle$ của $|\\Phi^+\\rangle$ và của $|\\Psi^+\\rangle$.",
+          "level": "predict",
+          "answer": "+1 và -1."
+        },
+        {
+          "q": "Khi nào dùng Sampler, khi nào dùng Estimator?",
+          "level": "remember",
+          "answer": "Sampler khi cần phân phối chuỗi bit; Estimator khi cần giá trị kỳ vọng của một observable."
+        },
+        {
+          "q": "30 cổng 2 qubit, lỗi 1% mỗi cổng, lỗi độc lập: xác suất \"sạch\" ước lượng thô?",
+          "level": "apply",
+          "answer": "$0.99^{30} \\approx 0.74$."
+        }
+      ],
+      "checkpoint": [
+        "Bảng transpile và thí nghiệm Estimator đều có dự đoán.",
+        "Sẵn sàng làm Dự án 2."
+      ]
+    }
+  ],
+  "capstone": {
+    "title": "Dự án 2: một thuật toán từ đầu đến cuối",
+    "description": "Chọn Grover 3 qubit hoặc QPE với U = T. Suy ra kết quả bằng tay; cài bằng Qiskit; chạy lý tưởng, có nhiễu (backend giả lập) và, nếu muốn, trên phần cứng; lập bảng dự đoán so với kết quả; viết một trang phân tích: giao thoa xảy ra ở bước nào, nhiễu làm hỏng bước nào, nguồn lỗi nào lớn nhất. Lưu ở `capstone/` với `notebooks/` và `scripts/` (tạo khi bắt đầu). Dự án 1 (qsim hoàn chỉnh: thêm pha có điều khiển, Toffoli, script so GHZ 3 qubit, Grover N = 8, QFT 3 qubit với Statevector) là phần mở rộng tùy chọn ở tầng Thử thách của M8-M9.",
+    "dod": "Notebook chạy lại được từ đầu đến cuối; có bảng dự đoán và kết quả lý tưởng và có nhiễu; trang phân tích tiếng Việt được DeepTutor review không còn lỗi khái niệm.",
+    "scope": [
+      "M1-M11",
+      "qsim/ (Dự án 1, tùy chọn)",
+      "capstone/notebooks",
+      "capstone/scripts"
+    ],
+    "minHours": 3
+  },
+  "review": {
+    "schedule": [],
+    "interleaved": [
+      {
+        "name": "Ôn xen kẽ 1 (M1-M3)",
+        "date": "Sau Checkpoint M3",
+        "focus": "6 câu trộn; tính tay $HSH|0\\rangle$ và một tích tensor; viết lại kata 010, 019 trong file nháp."
+      },
+      {
+        "name": "Ôn xen kẽ 2 (M1-M5)",
+        "date": "Sau Checkpoint M5",
+        "focus": "8 câu trộn; dự đoán counts của 3 mạch 2 qubit chưa gặp; giải thích ghép cặp và endianness cho DeepTutor."
+      },
+      {
+        "name": "Ôn xen kẽ 3 (M4-M7)",
+        "date": "Sau Checkpoint M7",
+        "focus": "Phân tích teleportation không nhìn; DJ với qubit đích sai; phép thử tách được."
+      },
+      {
+        "name": "Ôn xen kẽ 4 (M6-M9)",
+        "date": "Sau Checkpoint M9",
+        "focus": "Grover N = 16; QPE với S và T; Shor N = 21 trên giấy."
+      },
+      {
+        "name": "Ôn xen kẽ 5 (M1-M11)",
+        "date": "Sau Dự án 2",
+        "focus": "10 câu trộn từ mọi module; trình bày Dự án 2 trong 10 phút."
+      }
+    ]
+  },
+  "olderMaterial": [
+    {
+      "file": "_legacy/ROADMAP_v2_2026-10-10.md",
+      "usable": "Lộ trình v2, nguồn nội dung của bản này",
+      "purpose": "Tra bảng lịch 25 tuần cũ khi cần so sánh; không theo lịch đó nữa"
+    },
+    {
+      "file": "_legacy/lo-trinh-quantum-zero-to-hero_v1.md",
+      "usable": "Lộ trình v1 (6-8 giờ/tuần, có Rust)",
+      "purpose": "Mục 2c có mẫu code chạy phần cứng; đối chiếu docs Qiskit hiện hành trước khi dùng"
+    },
+    {
+      "file": "_legacy/slides/",
+      "usable": "Bộ slide HTML cũ phase0-phase4_5",
+      "purpose": "Chỉ để tham khảo; danh sách lỗi đã biết ở _legacy/README.md, học bằng bộ slide mới trong 05_Slides/"
+    },
+    {
+      "file": "slides/practice.html",
+      "usable": "Phòng lab tương tác: Bloch, Pairwise, thử thách mạch, Grover, QEC, CHSH",
+      "purpose": "Dùng tiếp ở M3, M8, M10; được liên kết từ bộ slide mới"
+    },
+    {
+      "file": "docs/bang-tra-cong.md, docs/ky-hieu-toan.md, docs/thuat-ngu.md, docs/faq-loi-hay-gap.md",
+      "usable": "Bảng tra cổng, ký hiệu, thuật ngữ Việt-Anh, gỡ lỗi theo triệu chứng",
+      "purpose": "Tài liệu tra cứu ở mọi module"
+    },
+    {
+      "file": "katas/, qsim/, phase0/",
+      "usable": "350 kata chấm tự động, simulator tự viết, bài chuẩn bị",
+      "purpose": "Bài luyện chính của mọi module"
+    }
+  ],
+  "progressTracking": [
+    "Cài môi trường: venv chạy, qiskit và qiskit-aer import được",
+    "M1: kata 001-004; qsim -k khoi_tao",
+    "M2: kata 005, 006, 062, 063; thử tay sample(); thuc_hanh_tuong_tac.py chương 1, 3, 5",
+    "M3: 13 kata lõi; qsim 15 passed",
+    "Ôn xen kẽ 1",
+    "M4: 18 kata lõi; qsim 26 passed",
+    "M5: qsim 39 passed; 5 kata",
+    "Ôn xen kẽ 2",
+    "M6: 8 kata lõi; bảng sửa lỗi của Bob",
+    "M7: 12 kata lõi; bảng DJ trên 3 oracle",
+    "Ôn xen kẽ 3",
+    "M8: 7 kata lõi; đồ thị P(k)",
+    "M9: 10 kata lõi; thí nghiệm QPE; Shor N = 15 làm tay",
+    "Ôn xen kẽ 4",
+    "M10: 7 kata lõi; bảng nhiễu 3 cấu hình",
+    "M11: bảng transpile; thí nghiệm Estimator",
+    "Dự án 2",
+    "Ôn xen kẽ 5"
+  ]
+}

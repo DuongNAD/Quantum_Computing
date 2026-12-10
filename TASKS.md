@@ -2,7 +2,7 @@
 document_type: project_task_board
 project: Quantum Computing
 version: 1.0.0
-last_updated: 2026-09-23
+last_updated: 2026-12-11
 master_index: file:///D:/02_Learning_Knowledge/INDEX.md
 focus_board: file:///D:/02_Learning_Knowledge/ACTIVE_LEARNING.md
 central_tasks: file:///D:/02_Learning_Knowledge/TASKS.md
@@ -16,7 +16,9 @@ Master Knowledge Map: [INDEX.md](file:///D:/02_Learning_Knowledge/INDEX.md)
 Active Focus Board: [ACTIVE_LEARNING.md](file:///D:/02_Learning_Knowledge/ACTIVE_LEARNING.md)
 System Task Board: [TASKS.md](file:///D:/02_Learning_Knowledge/TASKS.md)
 Project Overview: [README.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/README.md)
-Curriculum Roadmap: [lo-trinh-quantum-zero-to-hero.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/lo-trinh-quantum-zero-to-hero.md)
+Curriculum Roadmap: [Roadmaps/ROADMAP.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/Roadmaps/ROADMAP.md) (v3, 2026-12-11)
+Course (Aurora): [05_Slides/quantum-computing-zero-to-hero](file:///D:/02_Learning_Knowledge/Quantum_Computing/05_Slides/quantum-computing-zero-to-hero/index.html)
+Legacy Material: [_legacy/README.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/_legacy/README.md)
 Circuit Simulator Engine: [qsim](file:///D:/02_Learning_Knowledge/Quantum_Computing/qsim)
 Katas Suite: [katas](file:///D:/02_Learning_Knowledge/Quantum_Computing/katas)
 
@@ -28,7 +30,7 @@ Katas Suite: [katas](file:///D:/02_Learning_Knowledge/Quantum_Computing/katas)
 - Local Authority: Local operations within this project directory MUST update this file directly.
 
 ## 1. Curriculum Setup & Phase 0 Simulation
-- [x] [Deadline: 2026-09-21 23:59] [Priority: P2] Thiết lập lộ trình học tập Zero-to-Hero trong [lo-trinh-quantum-zero-to-hero.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/lo-trinh-quantum-zero-to-hero.md).
+- [x] [Deadline: 2026-09-21 23:59] [Priority: P2] Thiết lập lộ trình học tập Zero-to-Hero trong [_legacy/lo-trinh-quantum-zero-to-hero_v1.md](file:///D:/02_Learning_Knowledge/Quantum_Computing/_legacy/lo-trinh-quantum-zero-to-hero_v1.md).
 - [x] [Deadline: 2026-09-21 23:59] [Priority: P2] Khởi tạo cấu trúc dự án: [phase0](file:///D:/02_Learning_Knowledge/Quantum_Computing/phase0), [katas](file:///D:/02_Learning_Knowledge/Quantum_Computing/katas), [qsim](file:///D:/02_Learning_Knowledge/Quantum_Computing/qsim).
 - [x] [Deadline: 2026-09-22 23:59] [Priority: P2] Thực nghiệm cổng Hadamard và trạng thái chồng chập (|0> + |1>)/sqrt(2) trong [phase0/h_test.py](file:///D:/02_Learning_Knowledge/Quantum_Computing/phase0/h_test.py).
 - [x] [Deadline: 2026-09-22 23:59] [Priority: P2] Thực nghiệm hiện tượng giao thoa sóng lượng tử trong [phase0/giao_thoa.py](file:///D:/02_Learning_Knowledge/Quantum_Computing/phase0/giao_thoa.py).

@@ -1,200 +1,145 @@
-# Quantum Computing · Zero → Hero
+# Quantum Computing từ số 0
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
-[![Qiskit](https://img.shields.io/badge/Qiskit-2.5%2B-6929C4.svg?logo=qiskit&logoColor=white)](https://qiskit.org/)
-[![Exercises](https://img.shields.io/badge/Katas-350%2F350%20Verified-brightgreen.svg)]()
-[![Tests](https://img.shields.io/badge/qsim%20tests-39%20Passing-success.svg)]()
+[![Python](https://img.shields.io/badge/Python-3.11-blue.svg?logo=python&logoColor=white)](https://www.python.org/)
+[![Qiskit](https://img.shields.io/badge/Qiskit-2.5.1-6929C4.svg?logo=qiskit&logoColor=white)](https://github.com/Qiskit/qiskit)
+[![Katas](https://img.shields.io/badge/Katas-350%20b%C3%A0i-blue.svg)](katas/README.md)
+[![qsim](https://img.shields.io/badge/qsim-39%20test-blue.svg)](qsim/README.md)
 
-Bộ tài liệu tự học điện toán lượng tử theo hướng **thực hành trước, lý thuyết khi bí**.
-Toàn bộ chạy offline, không cần mạng sau khi đã cài xong.
+Bộ tài liệu tự học điện toán lượng tử theo hướng **thực hành trước, lý thuyết khi bí**. Đi từ số phức tới Grover, QFT, ước lượng pha, phác thảo Shor và nhập môn sửa lỗi lượng tử. Mọi thứ chạy offline sau khi cài xong.
+
+**Trạng thái (2026-12-11):** môn đang tạm dừng có chủ đích từ 2026-11-29 và chưa xếp lịch. Lộ trình và bộ slide đã được làm lại để sẵn sàng khi mở lại (điều kiện mở lại ghi ở mục 3 của lộ trình).
 
 ```
-├── slides/          5 deck bài giảng + Phòng luyện tập tương tác & 12 mini-katas (practice.html)
-├── docs/            6 trang tra cứu: thuật ngữ, bảng cổng, ký hiệu, FAQ, kế hoạch
-├── katas/           350 bài tập chấm tự động, xếp theo 9 bậc
-├── phase0/          Bài thực hành tương tác terminal (thuc_hanh_tuong_tac.py) + Bell test
-├── qsim/            khung code Phase 1 — bạn tự viết simulator, có 39 test
-└── lo-trinh-quantum-zero-to-hero.md    lộ trình đầy đủ dạng văn bản
+├── Roadmaps/ROADMAP.md   lộ trình v3: 11 module, 55 giờ, mỗi ý có nguồn
+├── 05_Slides/            khóa học Aurora: bài M1a-M3b (mở index.html)
+├── polaris/              dữ liệu nguồn của lộ trình và đề cương bài M1-M11
+├── slides/practice.html  phòng lab tương tác: 12 thử thách mạch, Bloch, Grover, QEC, CHSH
+├── docs/                 4 trang tra cứu: thuật ngữ, bảng cổng, ký hiệu, FAQ
+├── katas/                350 bài tập chấm tự động, xếp theo 9 bậc
+├── qsim/                 khung simulator bạn tự viết, có 39 test
+├── phase0/               bài chuẩn bị: H, giao thoa, Bell, thực hành trên terminal
+└── _legacy/              lộ trình v1, v2 và bộ slide cũ (chỉ để tham khảo)
 ```
 
 ## Bắt đầu
 
-```bash
-source ~/quantum-env/bin/activate
-open slides/index.html
+1. Đọc mục 1-3 của [Roadmaps/ROADMAP.md](Roadmaps/ROADMAP.md): đầu ra, bản đồ module, kiến thức nền và 5 câu tự kiểm tra.
+2. Mở trang khóa học `05_Slides/quantum-computing-zero-to-hero/index.html` bằng trình duyệt và học bài M1a.
+3. Làm bài thực hành của module theo đúng 3 tầng trong lộ trình: Khởi động, Cốt lõi, Thử thách.
+
+Kata 001-004 và qsim Mốc 1-4 chỉ cần NumPy. Từ kata 005 và qsim Mốc 5 trở đi cần Qiskit: cài theo mục "Cài môi trường" dưới đây.
+
+## Cài môi trường
+
+Máy học dùng Windows 11 và Python 3.11. Đặt venv trên ổ C:, không đặt trên SSD (SSD định dạng exFAT với cluster 512 KB; venv có hàng chục nghìn file nhỏ nên tốn chỗ và chậm).
+
+Tạo venv và cài gói (chạy trong PowerShell, tại thư mục `Quantum_Computing`):
+
+```powershell
+py -3.11 -m venv $env:USERPROFILE\venvs\quantum
 ```
 
-Rồi đi theo đúng thứ tự này:
+```powershell
+& $env:USERPROFILE\venvs\quantum\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-| Bước | Việc | Thời gian |
-|---|---|---|
-| 1 | Đọc deck `slides/phase0.html` (24 slide, 4 bàn thí nghiệm bấm được) | ~45 phút |
-| 2 | Bật hệ thống kata: `cd katas && python qk.py` | 5 phút |
-| 3 | Làm Bậc 1–2 (25 bài) song song với deck Phase 0 | ~3 giờ |
-| 4 | Sang `slides/phase1.html` + `qsim/` | 2 tuần |
+Kiểm tra, phải in ra `2.5.1 0.17.2`:
+
+```powershell
+& $env:USERPROFILE\venvs\quantum\Scripts\python.exe -c "import qiskit, qiskit_aer; print(qiskit.__version__, qiskit_aer.__version__)"
+```
+
+Kích hoạt venv cho mỗi phiên làm việc (sau đó gõ `python` là dùng venv này):
+
+```powershell
+& $env:USERPROFILE\venvs\quantum\Scripts\Activate.ps1
+```
+
+Nếu PowerShell chặn script kích hoạt, cứ gọi thẳng `$env:USERPROFILE\venvs\quantum\Scripts\python.exe` như hai lệnh trên, không cần kích hoạt.
+
+Các gói được ghim trong [requirements.txt](requirements.txt): `qiskit==2.5.1`, `qiskit-aer==0.17.2`, `qiskit-ibm-runtime==0.48.0`, cùng NumPy, SciPy, Matplotlib, pytest, JupyterLab. Muốn đổi chỗ venv thì tạo venv mới rồi cài lại từ `requirements.txt`; đừng chuyển thư mục venv, vì venv lưu đường dẫn tuyệt đối.
+
+Qiskit 2.x đã xóa `execute`, `BasicAer`, `c_if` và primitives V1. Tutorial nào còn dùng chúng là đã cũ: xem [docs/bang-tra-cong.md](docs/bang-tra-cong.md) mục 6.
+
+## Khóa học và slide
+
+- **Khóa học mới:** `05_Slides/quantum-computing-zero-to-hero/index.html`. Hiện có 6 bài (M1a, M1b, M2a, M2b, M3a, M3b), mỗi bài 20-25 phút, có quiz, trang vở và lưu tiến độ trong trình duyệt. Bài M4-M11 đang ở dạng đề cương trong `polaris/lessons/` và sẽ được dựng khi mở lại môn.
+- **Phòng lab tương tác:** `slides/practice.html`, chạy simulator state-vector bằng JavaScript thuần, không cần mạng.
+  - 12 thử thách mạch, chấm theo độ trùng khớp trạng thái, có gợi ý 3 mức.
+  - Quả cầu Bloch kéo xoay được.
+  - Pairwise Lab: xem $2^{n-1}$ cặp biên độ được trộn khi áp cổng lên qubit $t$.
+  - Mặt phẳng 2D của Grover: kéo số vòng $k$ và xem xác suất $\sin^2((2k+1)\theta)$.
+  - Trạm sửa lỗi bit-flip 3 qubit: sửa được một lỗi lật bit đơn lẻ.
+  - Trò chơi CHSH: chiến lược cổ điển tối đa 75%, chiến lược dùng vướng víu khoảng 85.4%.
+- **Thực hành trên terminal:** `python phase0/thuc_hanh_tuong_tac.py`. Gồm 5 chương: tính biên độ, áp ma trận cổng, đo 1000 shots, đo cặp Bell, mini quiz. Không cần Qiskit.
+- **Bộ slide cũ** (phase0-phase4_5) nằm ở `_legacy/slides/`. Lý do thay và danh sách lỗi đã biết ở [_legacy/README.md](_legacy/README.md).
 
 ## Hệ thống luyện tập (`katas/`)
 
-350 bài lấy từ [`qiskit-community/Qiskit-QuantumKatas`](https://github.com/qiskit-community/Qiskit-QuantumKatas)
-(Apache-2.0) — bộ này gốc là **dataset benchmark đánh giá LLM**, không phải khoá học.
-Ở đây nó đã được:
+350 bài lấy từ [`qiskit-community/Qiskit-QuantumKatas`](https://github.com/qiskit-community/Qiskit-QuantumKatas) (Apache-2.0). Bộ gốc là dataset benchmark đánh giá LLM, không phải khóa học. Ở đây nó đã được:
 
-- sắp xếp lại thành **9 bậc theo thứ tự sư phạm** (bộ gốc không có thứ tự)
-- bọc thành file bài tập riêng lẻ có TODO
-- gắn runner chấm tự động kiểu `rustlings`
-- **kiểm chứng 350/350 chạy đúng** trên Qiskit 2.5.1 + Aer 0.17.2 + Python 3.11.8
+- sắp lại thành 9 bậc theo thứ tự sư phạm (bộ gốc không có thứ tự);
+- tách thành từng file bài tập có TODO;
+- gắn runner chấm tự động kiểu `rustlings`.
 
-```bash
-cd katas
-python qk.py                  # bảng tiến độ + bài kế tiếp
-python qk.py next             # đọc đề đầy đủ
-python qk.py run              # chấm bài đang làm
-python qk.py watch            # tự chấm mỗi khi lưu file  ← khuyên dùng
-python qk.py hint <id>        # gợi ý 3 mức tăng dần
-python qk.py solution <id>    # lời giải chuẩn
-python qk.py list --bac 2     # liệt kê một bậc
-python qk.py reset <id>       # làm lại từ đầu
+Lời giải mẫu được kiểm chạy trên Qiskit 2.5.1, Aer 0.17.2 và Python 3.11 khi dựng bộ bài. Tiến độ của bạn lúc tạm dừng là 0/350.
+
+```powershell
+python katas/qk.py                 # bảng tiến độ và bài kế tiếp
+python katas/qk.py next            # đọc đề đầy đủ
+python katas/qk.py run             # chấm bài đang làm
+python katas/qk.py watch           # tự chấm mỗi khi lưu file
+python katas/qk.py hint <id>       # gợi ý 3 mức tăng dần
+python katas/qk.py list --bac 2    # liệt kê một bậc
+python katas/qk.py reset <id>      # làm lại từ đầu
 ```
 
-`<id>` viết được nhiều kiểu: `BasicGates/1.1`, `1.1`, `state_flip`, hoặc số thứ tự `42`.
+`<id>` viết được nhiều kiểu: `BasicGates/1.1`, `1.1`, `state_flip`, hoặc số thứ tự `42`. Quy tắc tự đặt: vật lộn ít nhất 10 phút rồi mới mở `hint`. Lệnh `solution` có sẵn nhưng chỉ mở sau khi đã pass bài, để so cách làm.
 
-### 9 bậc
-
-| Bậc | Nội dung | Bài | Phase |
+| Bậc | Nội dung | Số bài | Module |
 |---|---|---|---|
-| 1 | Toán nền — số phức & vector | 4 | P1 |
-| 2 | Qubit đầu tiên — cổng 1 qubit | 21 | P0–1 |
-| 3 | Nhiều qubit & vướng víu | 36 | P1 |
-| 4 | Đo lường | 31 | P1 |
-| 5 | Giao thức lượng tử | 37 | P2 |
-| 6 | Oracle & thuật toán kinh điển | 59 | P2 |
-| 7 | QFT & Phase Estimation | 23 | P2 |
-| 8 | Mạch nâng cao & ứng dụng | 100 | P3 |
-| 9 | Nghịch lý lượng tử & sửa lỗi | 39 | P4 |
+| 1 | Toán nền: số phức và vector | 4 | M1 |
+| 2 | Qubit đầu tiên: cổng 1 qubit | 21 | M2-M3 |
+| 3 | Nhiều qubit và vướng víu | 36 | M4 |
+| 4 | Đo lường | 31 | M2-M4, M10 |
+| 5 | Giao thức lượng tử | 37 | M6-M8 |
+| 6 | Oracle và thuật toán kinh điển | 59 | M7-M8 |
+| 7 | QFT và ước lượng pha | 23 | M9 |
+| 8 | Mạch nâng cao và ứng dụng | 100 | M5 |
+| 9 | Nghịch lý lượng tử và sửa lỗi | 39 | M6, M10 |
+
+Cột Module là nơi bậc đó được dùng; danh sách kata cụ thể cho từng module nằm ở phần Thực hành của module đó trong lộ trình.
 
 ## Simulator tự viết (`qsim/`)
 
-Deliverable của Phase 1. `qsim/qsim.py` là khung có TODO; `qsim/test_qsim.py` có 39 test
-xếp theo 5 mốc, mốc cuối so trực tiếp với `qiskit-aer` trên mạch ngẫu nhiên.
+Dự án của M1-M5. `qsim/qsim.py` là khung có TODO; `qsim/test_qsim.py` có 39 test xếp theo 5 mốc. Mốc 1-4 chỉ cần NumPy; Mốc 5 so trực tiếp với Qiskit trên mạch ngẫu nhiên.
 
-```bash
-cd qsim
-pytest test_qsim.py -x -q     # -x = dừng ở lỗi đầu tiên
+```powershell
+python -m pytest qsim/test_qsim.py -x -q
 ```
 
-Test đầu sẽ báo `X vẫn còn None — điền ma trận đi`. Đó là việc kế tiếp của bạn.
+`-x` dừng ở lỗi đầu tiên. Test đầu tiên sẽ báo `X vẫn còn None — điền ma trận đi`: đó là việc kế tiếp của bạn. Hướng dẫn từng mốc ở [qsim/README.md](qsim/README.md).
 
 ## Tài liệu tra cứu (`docs/`)
 
-Sáu trang, không trang nào cần đọc từ đầu tới cuối — mở khi bí rồi đóng lại.
+Không trang nào cần đọc từ đầu tới cuối: mở khi bí rồi đóng lại.
 
 | Trang | Mở khi nào |
 |---|---|
-| [`docs/thuat-ngu.md`](docs/thuat-ngu.md) | Gặp một từ tiếng Anh không chắc nghĩa (90+ mục) |
-| [`docs/bang-tra-cong.md`](docs/bang-tra-cong.md) | Cần ma trận cổng, đẳng thức, hoặc khuôn mẫu API Qiskit 2.x |
-| [`docs/ky-hieu-toan.md`](docs/ky-hieu-toan.md) | Không đọc được công thức: bra-ket, `⊗`, `†`, endianness |
-| [`docs/faq-loi-hay-gap.md`](docs/faq-loi-hay-gap.md) | Code không chạy, hoặc ra kết quả lạ — sắp theo **triệu chứng** |
-| [`docs/ke-hoach-18-tuan.md`](docs/ke-hoach-18-tuan.md) | Bản theo dõi từng tuần, có "cửa ải" cho mỗi phase |
-| [`docs/huong-dan-slide.md`](docs/huong-dan-slide.md) | Muốn sửa slide hoặc viết deck mới |
+| [docs/thuat-ngu.md](docs/thuat-ngu.md) | Gặp một từ tiếng Anh không chắc nghĩa (60+ mục) |
+| [docs/bang-tra-cong.md](docs/bang-tra-cong.md) | Cần ma trận cổng, đẳng thức, hoặc khuôn mẫu API Qiskit 2.x |
+| [docs/ky-hieu-toan.md](docs/ky-hieu-toan.md) | Không đọc được công thức: bra-ket, `⊗`, `†`, endianness |
+| [docs/faq-loi-hay-gap.md](docs/faq-loi-hay-gap.md) | Code không chạy, hoặc ra kết quả lạ; sắp theo triệu chứng |
 
-## Slides
+## Kiểm tra phòng lab
 
-Mở `slides/index.html` bằng trình duyệt bất kỳ. Không cần build, không cần mạng,
-không phụ thuộc CDN nào.
+Phòng lab có bộ kiểm tra tự động bằng Node.js:
 
-### Mạch lượng tử & Bàn thí nghiệm bấm được ngay trong slide
-
-Mỗi deck có các **bàn thí nghiệm tương tác** chạy simulator state-vector viết bằng JavaScript
-thuần (`slides/assets/qlab.js` và `slides/assets/practice_lab.js`). Bấm cổng vào mạch, xem biên độ phức, đĩa pha, quả
-cầu Bloch, và histogram thay đổi tức thì — kèm nút tua **"xem trạng thái sau bước k"**
-để mổ xẻ giao thoa từng bước, và khối hiện **mã Qiskit tương ứng** với mạch đang có.
-
-| Deck | Bàn thí nghiệm & Mô phỏng tương tác |
-|---|---|
-| Phase 0 | 1 qubit tự do · giao thoa H·H từng bước · quả cầu Bloch · Bell state & vướng víu |
-| Phase 1 | Endianness trên 3 qubit · **Bàn mổ ghép cặp biên độ tương tác (Pairwise Indexing)** |
-| Phase 2 | Phase kickback (so hai mạch) · **Vòng quay không gian 2D Grover & kiểm tra quá vòng** |
-| Phase 3 | **Bộ tính toán RAM & hiệu năng Simulator (từ 4 đến 34 qubit)** |
-| Phase 4–5 | **Trạm mô phỏng mã sửa lỗi Bit-Flip & Ancilla Syndrome** · **Trò chơi Bất đẳng thức Bell CHSH** |
-
-### Phòng Luyện Tập & 12 Mini-Katas Trực Quan (`slides/practice.html`)
-
-Mở `slides/practice.html` để trải nghiệm trung tâm thực hành toàn diện:
-- **12 Thử thách mạch lượng tử (Mini-Katas)**: Tự tay ráp mạch giải đố, có chấm tự động theo độ trùng khớp trạng thái (Fidelity $\ge 99.9\%$), gợi ý 3 mức, và lưu tiến độ `0/12`.
-- **Quả cầu Bloch 3D động**: Kéo chuột xoay tự do trong không gian 3 chiều, bấm các cổng Pauli $X, Y, Z, H, S, T$ để xem vector trạng thái $|\psi\rangle$ xoay mượt mà và thử nghiệm đo sụp đổ hàm sóng.
-- **Bàn mổ ghép cặp biên độ (Pairwise Lab)**: Tự chọn số qubit $N$, qubit đích $t$ và qubit điều khiển để thấy cách $2^{N-1}$ cặp độc lập được biến đổi mà không cần ma trận $2^N \times 2^N$.
-- **Mặt phẳng 2D thuật toán Grover**: Kéo thanh trượt số vòng lặp $k$ để thấy rõ biên độ quay $2\theta$ và chứng kiến hiện tượng "quay quá vòng" tụt dốc xác suất.
-- **Trạm sửa lỗi Bit-Flip 3-qubit**: Tự chọn qubit để tạo nhiễu, bấm đo hội chứng ancilla, đọc bảng chẩn đoán và bấm sửa lỗi tự động.
-- **Trò chơi Bất đẳng thức Bell CHSH**: Chơi đối kháng giữa chiến lược cổ điển (trần 75%) và chiến lược vướng víu lượng tử (đạt giới hạn Tsirelson ~85.4%).
-
-### Workshop Thực Hành Terminal (`phase0/thuc_hanh_tuong_tac.py`)
-
-Nếu muốn thực hành ngay trong terminal không cần trình duyệt:
-```bash
-py phase0/thuc_hanh_tuong_tac.py
-# hoặc: python phase0/thuc_hanh_tuong_tac.py
-```
-Gồm 5 chương tương tác: tự nhập góc tính biên độ, áp ma trận cổng, bắn 1000 lần shots đo lường, đo cặp vướng víu Bell, và làm mini-quiz có chấm điểm.
-
-### Điều hướng
-
-| Phím | Việc |
-|---|---|
-| `→` `Space` `J` | ý tiếp theo, hết ý thì sang slide sau |
-| `Shift + →` | bỏ qua, sang thẳng slide sau |
-| `←` `K` | lùi lại |
-| `1`–`9` | nhảy tới slide |
-| `O` | mục lục (chia chương, có dấu ✓ slide đã hiểu) |
-| `/` | tìm trong deck — **không cần gõ dấu tiếng Việt** |
-| `D` | đánh dấu slide "đã hiểu" |
-| `N` | hiện/ẩn ghi chú của người dạy |
-| `F` | toàn màn hình |
-| `P` | in ra PDF (tự bung mọi phần đang ẩn) |
-| `?` | bảng phím tắt |
-
-Vị trí đang học, checklist đã tick và slide đã đánh dấu được nhớ riêng cho từng deck
-(lưu trong `localStorage`, không gửi đi đâu).
-
-### Muốn trang chủ hiện tiến độ kata thật
-
-Trang chủ đọc `slides/assets/progress.json`, nhưng `fetch()` bị chặn khi mở bằng
-`file://`. Cách bật:
-
-```bash
-python katas/qk.py progress          # xuất tiến độ
-cd slides && python -m http.server 8000
+```powershell
+node scripts/verify_practice_lab.js
 ```
 
-Rồi mở <http://localhost:8000>.
+## Tác giả
 
-## Môi trường
-
-Đã cài sẵn ở `~/quantum-env` (Python 3.11.8):
-
-| Gói | Bản |
-|---|---|
-| qiskit | 2.5.1 |
-| qiskit-aer | 0.17.2 |
-| qiskit-ibm-runtime | 0.48.0 |
-| numpy | 2.4.6 |
-| scipy | 1.17.1 |
-| matplotlib | 3.11.1 |
-| pytest | 9.1.1 |
-| jupyterlab | 4.6.2 |
-
-Tiện tay thì thêm alias vào `~/.zshrc`:
-
-```bash
-alias qenv="source ~/quantum-env/bin/activate"
-```
-
-> **Lưu ý khi di chuyển env:** virtualenv nhúng đường dẫn tuyệt đối vào `bin/*` và
-> `pyvenv.cfg`. `mv` thẳng sẽ làm hỏng `pip`, `jupyter`, `pytest`. Muốn đổi chỗ thì
-> tạo lại env mới rồi cài lại từ `requirements.txt`.
-
----
-
-## 👤 Tác Giả & Đóng Góp
-
-- **Dương Nguyễn** — [@DuongNAD](https://github.com/DuongNAD)
-- Tham khảo bài tập: [Qiskit Quantum Katas](https://github.com/qiskit-community/Qiskit-QuantumKatas) (Apache-2.0)
+- Dương Nguyễn ([@DuongNAD](https://github.com/DuongNAD))
+- Bài tập gốc: [Qiskit Quantum Katas](https://github.com/qiskit-community/Qiskit-QuantumKatas) (Apache-2.0)

@@ -27,7 +27,9 @@ function createMockElement(id, tagName = 'div') {
     className: '',
     style: {},
     innerText: '',
-    innerHTML: '',
+    _html: '',
+    get innerHTML() { return this._html; },
+    set innerHTML(v) { this._html = String(v); this.children = []; },
     children: [],
     dataset: {},
     classList: {
@@ -355,41 +357,34 @@ tabs.forEach(t => {
 console.log("\n[5] Kiểm Tra Tính Nhất Quán Của Liên Kết Giữa Các Slide:");
 
 const slidesDir = path.join(__dirname, '../slides');
-const slideFiles = ['phase0.html', 'phase1.html', 'phase2.html', 'phase3.html', 'phase4_5.html', 'index.html'];
-
-slideFiles.forEach(file => {
-  const content = fs.readFileSync(path.join(slidesDir, file), 'utf8');
-  const hasLink = content.includes('practice.html');
-  assert(hasLink, `${file}: Có liên kết dẫn tới practice.html`);
-});
-
-// Verify practice.html links back to all phases
 const practiceHtml = fs.readFileSync(path.join(slidesDir, 'practice.html'), 'utf8');
-['index.html', 'phase0.html', 'phase1.html', 'phase2.html', 'phase3.html', 'phase4_5.html'].forEach(f => {
-  assert(practiceHtml.includes(f), `practice.html: Có liên kết ngược về ${f}`);
+
+// Các slide phase cũ đã chuyển sang _legacy/ và 05_Slides/: practice.html phải trỏ tới vị trí mới.
+const newCourseHref = '../05_Slides/quantum-computing-zero-to-hero/index.html';
+const legacyHref = '../_legacy/slides/index.html';
+assert(practiceHtml.includes(`href="${newCourseHref}"`), "practice.html: Có liên kết tới khóa học mới (05_Slides/quantum-computing-zero-to-hero)");
+assert(practiceHtml.includes(`href="${legacyHref}"`), "practice.html: Có liên kết tới slide cũ (_legacy/slides)");
+assert(fs.existsSync(path.join(slidesDir, newCourseHref)), "Liên kết khóa học mới trỏ tới file có thật");
+assert(fs.existsSync(path.join(slidesDir, legacyHref)), "Liên kết slide cũ trỏ tới file có thật");
+assert(practiceHtml.includes('href="../Roadmaps/ROADMAP.md"') && fs.existsSync(path.join(slidesDir, '../Roadmaps/ROADMAP.md')),
+  "practice.html: Liên kết Lộ trình trỏ tới Roadmaps/ROADMAP.md có thật");
+
+const hrefs = [...practiceHtml.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
+const staleLinks = hrefs.filter(h => /(^|\/)phase\d+(_\d+)?\.html/.test(h) && !h.includes('_legacy/'));
+assert(staleLinks.length === 0, `practice.html: Không còn liên kết tới slides/phaseN.html đã di chuyển (${staleLinks.join(', ') || 'không có'})`);
+assert(!/href="index\.html"/.test(practiceHtml), "practice.html: Không còn liên kết index.html cũ trong thư mục slides/");
+
+// Nhãn tab dùng mã module (M3, M6, M8, M10), không còn "Phase"
+assert(!/\(Phase [^)]*\)/i.test(practiceHtml), "practice.html: Không còn nhãn '(Phase …)'");
+[['bloch', 'M3'], ['pairwise', 'M3'], ['grover', 'M8'], ['qec', 'M10'], ['chsh', 'M6']].forEach(([t, m]) => {
+  const re = new RegExp(`id="tab-btn-${t}"[^>]*>([\\s\\S]*?)</button>`);
+  const mm = re.exec(practiceHtml);
+  assert(mm && mm[1].includes(`(${m})`), `Tab ${t}: nhãn có mã module (${m})`);
 });
-
-// Check slide specific deep links
-const phase0Html = fs.readFileSync(path.join(slidesDir, 'phase0.html'), 'utf8');
-assert(phase0Html.includes('practice.html#bloch'), "phase0.html: Slide 06 liên kết tới Quả cầu Bloch 3D (#bloch)");
-assert(phase0Html.includes('practice.html#ch-1'), "phase0.html: Slide 08 liên kết tới Mini-Kata 1 (#ch-1)");
-assert(phase0Html.includes('practice.html#ch-7'), "phase0.html: Slide 11 liên kết tới Mini-Kata 7 H·H=I (#ch-7)");
-assert(phase0Html.includes('practice.html#ch-3'), "phase0.html: Slide 17 liên kết tới Mini-Kata 3–5 Bell (#ch-3)");
-assert(phase0Html.includes('practice.html#challenges'), "phase0.html: Slide 21 liên kết tới #challenges");
-assert(phase0Html.includes('assets/practice_lab.js'), "phase0.html: Đã nhúng script practice_lab.js");
-
-const phase1Html = fs.readFileSync(path.join(slidesDir, 'phase1.html'), 'utf8');
-assert(phase1Html.includes('practice.html#pairwise'), "phase1.html: Liên kết trực tiếp tới #pairwise");
-
-const phase2Html = fs.readFileSync(path.join(slidesDir, 'phase2.html'), 'utf8');
-assert(phase2Html.includes('practice.html#grover'), "phase2.html: Liên kết trực tiếp tới #grover");
-
-const phase3Html = fs.readFileSync(path.join(slidesDir, 'phase3.html'), 'utf8');
-assert(phase3Html.includes('practice.html#pairwise'), "phase3.html: Liên kết trực tiếp tới #pairwise");
-
-const phase4Html = fs.readFileSync(path.join(slidesDir, 'phase4_5.html'), 'utf8');
-assert(phase4Html.includes('practice.html#qec'), "phase4_5.html: Liên kết trực tiếp tới #qec");
-assert(phase4Html.includes('practice.html#chsh'), "phase4_5.html: Liên kết trực tiếp tới #chsh");
+const practiceJs = fs.readFileSync(path.join(__dirname, '../slides/assets/practice_lab.js'), 'utf8');
+assert(!practiceJs.includes('3 bản sao'), "Bài 12: Không mô tả là '3 bản sao'");
+assert(CHALLENGES[11].desc.includes('một qubit logic') && CHALLENGES[11].desc.includes('ba qubit vật lý'),
+  "Bài 12: Mô tả là một qubit logic mã hoá trên ba qubit vật lý");
 
 // ── Test Suite 6: URL Hash Navigation & Deep Linking ───────────────────────
 console.log("\n[6] Kiểm Tra Điều Hướng URL Hash & Deep Links:");
@@ -423,6 +418,154 @@ assert(lastHistoryUrl === "#ch-3", "selectChallenge(2): Tự động đồng b�
 // Test switching tab to bloch updates URL hash
 domWindow.switchPracticeTab("bloch");
 assert(lastHistoryUrl === "#bloch", "switchPracticeTab('bloch'): Tự động đồng bộ URL hash thành #bloch");
+
+// ── Test Suite 7: Regression Tests For Reviewed Defects ────────────────────
+console.log("\n[7] Kiểm Tra Hồi Quy Các Lỗi Đã Sửa:");
+
+// Dựng widget qlab thật trên DOM giả. Trả về { root, W, find }.
+function buildWidget(dataset) {
+  const root = createMockElement('qlab-test-' + Math.random());
+  root.className = 'qlab';
+  Object.assign(root.dataset, dataset);
+  QLab.init({ querySelectorAll: () => [root] });
+  const find = (cls) => [...elements.values()].filter(e => e.className === cls);
+  return { root, W: root._qlab, find, last: (cls) => find(cls).slice(-1)[0] };
+}
+
+// E1/E2: mã Qiskit sinh ra
+const wCode = buildWidget({ n: '2', gates: 'H0, RZ0:0.25, CX0-1', lock: '1' });
+const codeA = wCode.last('code').textContent;
+assert(codeA.includes('from math import pi'), "E1: Mã Qiskit import pi từ math");
+assert(!codeA.includes('np.pi'), "E1: Mã Qiskit không còn dùng np.pi");
+assert(/qc\.rz\(0\.250\*pi, 0\)/.test(codeA), "E1: RZ(π/4) sinh ra qc.rz(0.250*pi, 0)");
+const wM = buildWidget({ n: '2', gates: 'H0, M0, CX0-1', lock: '1', shots: '200' });
+const codeM = wM.last('code').textContent;
+assert(codeM.includes('QuantumCircuit(2, 2)'), "E2: Mạch có M tạo QuantumCircuit(n, n)");
+assert(codeM.includes('qc.measure(0, 0)'), "E2: Cổng M sinh qc.measure(t, t) tại đúng vị trí");
+assert(codeM.indexOf('qc.measure(0, 0)') < codeM.indexOf('qc.cx(0, 1)'), "E2: qc.measure nằm trước CX (đúng vị trí giữa mạch)");
+assert(codeM.split('measure_all').length - 1 === 1, "E2: measure_all chỉ xuất hiện đúng 1 lần (đo cuối mạch)");
+
+// E3 + R1: histogram chạy lại mạch theo từng lần đo khi có M
+function histCounts(w) {
+  const bars = w.last('ql-hist-bars').children;
+  return bars.map(b => +(/class="v">(\d+)</.exec(b.innerHTML) || [])[1]);
+}
+const wHM = buildWidget({ n: '1', gates: 'H0, M0', lock: '1', shots: '4000' });
+const cHM = histCounts(wHM);
+assert(cHM.length === 2 && cHM[0] + cHM[1] === 4000, "E3: Histogram H,M có đủ 4000 lần đo");
+assert(cHM[0] > 1700 && cHM[0] < 2300, `E3: H,M chạy lại mạch mỗi lần đo -> xấp xỉ 50/50 (|0⟩=${cHM[0]})`);
+const wHMH = buildWidget({ n: '1', gates: 'H0, M0, H0', lock: '1', shots: '4000' });
+const cHMH = histCounts(wHMH);
+assert(cHMH[0] > 1700 && cHMH[0] < 2300, `E3: H,M,H xấp xỉ 50/50 (|0⟩=${cHMH[0]})`);
+const wHH = buildWidget({ n: '1', gates: 'H0, H0', lock: '1', shots: '500' });
+assert(histCounts(wHH)[0] === 500, "E3: Mạch không có M vẫn lấy mẫu từ trạng thái cuối (H,H -> 500/500)");
+// R1: draw() làm mới histogram
+const nBefore = wHH.find('ql-hist-bars').length;
+wHH.W.add('X');
+const cX = histCounts(wHH);
+assert(wHH.find('ql-hist-bars').length > nBefore && cX[1] === 500, "R1: Thêm cổng X làm histogram tự cập nhật (|1⟩ = 500)");
+
+// R2: giới hạn 16 cổng và thông báo
+const wCap = buildWidget({ n: '1', gates: '', shots: '10' });
+for (let k = 0; k < 20; k++) wCap.W.add('X');
+assert(wCap.W.gates.length === 16, "R2: Mạch tối đa 16 cổng");
+const readoutText = () => { const r = wCap.last('ql-readout'); return r.innerHTML + r.children.map(c => c.innerHTML).join(''); };
+assert(readoutText().includes('Tối đa 16 cổng'), "R2: Hiện thông báo 'Tối đa 16 cổng' khi chạm giới hạn");
+wCap.W.removeAt(0);
+assert(!readoutText().includes('Tối đa 16 cổng'), "R2: Thông báo biến mất sau khi xoá cổng");
+
+// N1: chiếu Bloch: |+⟩ về phía người xem (trái-xuống), |+i⟩ sang phải
+function blochTip(gates) {
+  const w = buildWidget({ n: '1', gates, lock: '1', shots: '10' });
+  const m = /<circle cx="([\d.\-]+)" cy="([\d.\-]+)" r="4.5"/.exec(w.last('ql-bloch').innerHTML);
+  return { x: +m[1], y: +m[2], html: w.last('ql-bloch').innerHTML };
+}
+const tp = blochTip('H0'), ti = blochTip('H0, S0'), t0 = blochTip(''), t1 = blochTip('X0');
+assert(tp.x < 88 && tp.y > 88, `N1: |+⟩ nằm bên trái và phía dưới tâm (${tp.x}, ${tp.y})`);
+assert(ti.x > 88, `N1: |+i⟩ nằm bên phải tâm (${ti.x})`);
+assert(t0.y < 88 && t1.y > 88 && Math.abs(t0.x - 88) < 0.1, "N1: |0⟩ ở trên, |1⟩ ở dưới, cùng trục đứng");
+assert(tp.html.includes('ry="20.4"'), "N1: Ellipse xích đạo có ry = 0.3R");
+
+// N2: fmtAngle chỉ in phân số π khi khớp chính xác
+const wAng = buildWidget({ n: '1', gates: 'RZ0:0.25, RZ0:0.2600', shots: '10' });
+const titles = wAng.find('ql-g').map(b => b.title);
+assert(titles.some(t => t.includes('π/4')), "N2: Góc π/4 in dạng phân số");
+assert(titles.some(t => t.includes('0.26π') && !t.includes('π/4')), "N2: Góc 0.26π in dạng thập phân, không làm tròn thành π/4");
+
+// R3 + E4: Grover
+['grover-status-badge', 'grover-val-prob', 'grover-val-angle', 'grover-val-optk', 'grover-slider-k', 'grover-slider-val']
+  .forEach(id => createMockElement(id));
+const gBadge = elements.get('grover-status-badge');
+const theta8 = Math.asin(1 / Math.sqrt(8));
+const prob8 = (k) => Math.sin((2 * k + 1) * theta8) ** 2;
+domWindow.setGroverN(8);
+assert(elements.get('grover-val-optk').innerText === '2 vòng', "R3: Hiển thị vòng tối ưu có hậu tố ' vòng' (N=8 -> 2 vòng)");
+domWindow.setGroverK(2);
+assert(gBadge.className.includes('success'), "E4: N=8, k=2 là tối ưu");
+domWindow.setGroverK(3);
+assert(elements.get('grover-slider-val').innerText === 3, "R3: Nhãn grover-slider-val đồng bộ với k = 3");
+assert(prob8(3) < prob8(2) && gBadge.className.includes('danger') && gBadge.innerText.includes('TỤT'), "E4: N=8, k=3 hiện huy hiệu 'XÁC SUẤT BỊ TỤT'");
+domWindow.setGroverK(5);
+assert(prob8(5) < prob8(2) && gBadge.className.includes('danger'), `E4: N=8, k=5 (P=${prob8(5).toFixed(3)} < ${prob8(2).toFixed(3)}) vẫn là tụt`);
+domWindow.setGroverK(6);
+assert(prob8(6) > prob8(2) && !gBadge.className.includes('danger') && gBadge.innerText.includes('4 truy vấn'),
+  `E4: N=8, k=6 (P=${prob8(6).toFixed(3)} > tối ưu) hiện huy hiệu trung tính, tốn thêm 4 truy vấn`);
+domWindow.setGroverN(4);
+domWindow.setGroverK(2);
+assert(gBadge.className.includes('danger'), "E4: N=4, k=2 (P=0.25 < 1.0) hiện huy hiệu tụt");
+
+// R4: Bernstein-Vazirani chấm theo xác suất biên của thanh ghi nhập
+const bvFinal = QLab.Sim.run(3, QLab.parseGates("H0, H1, X2, H2, CX0-2, CX1-2, H0, H1"));
+assert(CHALLENGES[8].gradeFidelity(bvFinal) > 0.999, "R4: Bài 9 chấm xác suất biên (i & 3) == 3 đạt ~100% với lời giải");
+const bvWrong = QLab.Sim.run(3, QLab.parseGates("H0, H1, X2, H2, CX0-2, H0, H1"));
+assert(CHALLENGES[8].gradeFidelity(bvWrong) < 0.6, "R4: Bài 9 từ chối oracle thiếu CX1-2 (xác suất biên thấp)");
+
+// R5: mọi bộ 3 CNOT tráo hợp lệ
+const ch8Alt = testVerifyChallengeWithGates(7, "X0, CX0-1, CX1-0, CX0-1");
+assert(ch8Alt.isSuccess, "R5: Bài 8 chấp nhận CX0-1, CX1-0, CX0-1");
+const ch8Rev = testVerifyChallengeWithGates(7, "X0, CX1-0, CX0-1, CX1-0");
+assert(ch8Rev.isSuccess, "R5: Bài 8 chấp nhận CX1-0, CX0-1, CX1-0");
+const ch8Bad = testVerifyChallengeWithGates(7, "X0, CX0-1, CX0-1, CX0-1");
+assert(ch8Bad.isFail, "R5: Bài 8 từ chối 3 CNOT cùng chiều");
+
+// N3: Grover 2 qubit với diffuser dạng Z
+const ch10Z = testVerifyChallengeWithGates(9, "H0, H1, CZ0-1, H0, H1, Z0, Z1, CZ0-1, H0, H1");
+assert(ch10Z.isSuccess, "N3: Bài 10 chấp nhận diffuser dạng Z (Z0, Z1, CZ0-1)");
+const ch10ZBad = testVerifyChallengeWithGates(9, "H0, H1, CZ0-1, H0, H1, Z0, CZ0-1, H0, H1");
+assert(!ch10ZBad.isSuccess, "N3: Diffuser dạng Z thiếu Z1 bị từ chối");
+
+// N4: cổng H trên Bloch dùng công thức tổng quát (không bắn về góc cố định)
+const blochSrc = practiceJs.slice(practiceJs.indexOf("case 'H':"), practiceJs.indexOf("case 'S':"));
+assert(!/< 0\.05/.test(blochSrc), "N4: Cổng H trên Bloch không còn các trường hợp đặc biệt snap góc");
+
+// N5/N6: CHSH
+assert(practiceJs.includes('for (let i = 0; i < batchLast.length; i++)'), "N5: Lịch sử CHSH duyệt xuôi để vòng mới nhất nằm đầu");
+assert(practiceJs.includes('Math.cos(CHSH_A[x] - CHSH_B[y]) ** 2'), "N6: Chiến lược lượng tử dùng góc đo thật");
+domWindow.setChshStrategy('quantum');
+domWindow.simulateChsh100();
+const chshMount = elements.get('chsh-game-mount').innerHTML;
+const rounds = +/Số Vòng Đã Chơi<\/span>\s*<span class="chsh-num">(\d+)/.exec(chshMount)[1];
+assert(rounds === 100, "N5: Mô phỏng nhanh chạy đủ 100 vòng");
+const firstRound = +/<span>#(\d+)<\/span>/.exec(chshMount)[1];
+assert(firstRound === 100, `N5: Dòng đầu bảng lịch sử là vòng mới nhất (#${firstRound})`);
+for (let k = 0; k < 20; k++) domWindow.simulateChsh100();
+const wins = +/Số Vòng Thắng<\/span>\s*<span class="chsh-num">(\d+)/.exec(elements.get('chsh-game-mount').innerHTML)[1];
+const tot = +/Số Vòng Đã Chơi<\/span>\s*<span class="chsh-num">(\d+)/.exec(elements.get('chsh-game-mount').innerHTML)[1];
+assert(Math.abs(wins / tot - Math.cos(Math.PI / 8) ** 2) < 0.06, `N6: Tỉ lệ thắng lượng tử ≈ cos²(π/8) ≈ 0.854 (đo ${(wins / tot).toFixed(3)} trên ${tot} vòng)`);
+domWindow.setChshStrategy('classical');
+
+// N7: QEC không nói quá
+domWindow.injectQecError(1);
+domWindow.runQecSyndrome();
+domWindow.applyQecCorrection();
+const qecHtml = elements.get('qec-lab-mount').innerHTML;
+assert(!qecHtml.includes('100%'), "N7: QEC không còn tuyên bố 'phục hồi 100%'");
+assert(qecHtml.includes('lỗi lật bit đơn') && qecHtml.includes('lỗi logic'), "N7: QEC nêu rõ chỉ sửa lỗi đơn, hai lần lật gây lỗi logic");
+assert(qecHtml.includes('(q0⊕q1, q1⊕q2)'), "N7: Hội chứng ghi rõ thứ tự (q0⊕q1, q1⊕q2)");
+domWindow.injectQecError(-1);
+
+// N8: nhãn |−1⟩ theo thứ tự Qiskit
+assert(CHALLENGES[5].targetDesc.includes('|−1⟩') && !CHALLENGES[5].targetDesc.includes('|1-⟩'), "N8: Bài 6 ghi nhãn |−1⟩ theo thứ tự Qiskit");
 
 // ── Summary ────────────────────────────────────────────────────────────────
 console.log("\n==================================================================");

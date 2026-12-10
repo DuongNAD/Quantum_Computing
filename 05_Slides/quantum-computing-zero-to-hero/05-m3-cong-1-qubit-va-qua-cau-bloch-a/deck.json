@@ -1,0 +1,481 @@
+{
+  "title": "M3a. Cổng 1 qubit và quả cầu Bloch",
+  "subtitle": "Pauli, H, S, T, cổng quay; mỗi trạng thái là một điểm trên quả cầu.",
+  "lang": "vi",
+  "scene": "quantum",
+  "slides": [
+    {
+      "type": "title",
+      "id": "mo-dau",
+      "eyebrow": "M3a · Quantum Computing từ số 0",
+      "title": "Cổng 1 qubit và\n++quả cầu Bloch++",
+      "subtitle": "Mỗi trạng thái là một điểm trên quả cầu; mỗi cổng là một cú xoay.",
+      "meta": "Tự học · 20 phút · Lý thuyết",
+      "icon": "ph:globe-hemisphere-west-duotone",
+      "source": "ROADMAP.md · Module M3",
+      "notes": "Bài M3a là phần lý thuyết của module M3 (khoảng 20 phút). Sau bài này bạn cần:\n\n- viết được ma trận X, Y, Z, H, S, T, R_x, R_y, R_z và áp tay lên |0⟩, |1⟩, |±⟩;\n- đổi một trạng thái sang tọa độ Bloch;\n- chứng minh HZH = X, kiểm tra S² = Z, T² = S, R_x(π) = −iX.\n\nPhần cài đặt trong qsim (Mốc 1-2, 15 test) nằm ở bài M3b.\n\nVì sao học: mọi thuật toán là chuỗi cổng 1 qubit xen với CNOT. Biết mỗi cổng làm gì với biên độ và pha là nắm được một nửa việc đọc mạch.\n\nCách học: đọc từng slide, chép trang vở ở cuối phần lý thuyết, rồi mới làm phần thực hành trên giấy."
+    },
+    {
+      "type": "flashcards",
+      "id": "nho-lai-m2",
+      "eyebrow": "Nhớ lại M2",
+      "title": "Ba ý từ bài trước",
+      "cards": [
+        {
+          "front": "Đo $\\alpha|0\\rangle + \\beta|1\\rangle$ theo cơ sở chuẩn: ra gì, với xác suất bao nhiêu?",
+          "back": "Ra 0 với xác suất $|\\alpha|^2$, ra 1 với xác suất $|\\beta|^2$ (quy tắc Born).",
+          "icon": "ph:dice-five-duotone"
+        },
+        {
+          "front": "$|1\\rangle$ và $-|1\\rangle$ có phân biệt được bằng thí nghiệm nào không?",
+          "back": "Không. Chúng chỉ khác một **pha toàn cục**; mọi phép đo cho cùng thống kê.",
+          "icon": "ph:eye-slash-duotone"
+        },
+        {
+          "front": "$|+\\rangle$ và $|-\\rangle$ đều cho 50/50. Phân biệt bằng cách nào?",
+          "back": "Áp H rồi đo: $|+\\rangle$ chắc chắn ra 0, $|-\\rangle$ chắc chắn ra 1. Khác biệt nằm ở **pha tương đối**.",
+          "icon": "ph:arrows-left-right-duotone"
+        }
+      ],
+      "source": "Watrous, Understanding QIC, Lesson 1 Sec. 1.2 tr. 21-25; Lesson 3 Sec. 3.3 tr. 88-89 (F8, F10, F11)",
+      "notes": "Ba ý của M2 mà bài này dùng ngay:\n\n- Quy tắc Born: xác suất là bình phương độ lớn của biên độ.\n- Pha toàn cục (nhân cả vector với một số trên vòng tròn đơn vị) không đo được.\n- Pha tương đối (đổi dấu hay đổi pha chỉ một thành phần) thì đo được, nếu đổi cơ sở trước khi đo.\n\nQuả cầu Bloch bỏ đi đúng phần pha toàn cục; còn các cổng Z, S, T làm thay đổi pha tương đối. Lật từng thẻ, tự trả lời thành tiếng trước khi lật."
+    },
+    {
+      "type": "formula",
+      "id": "bloch-tham-so",
+      "eyebrow": "Quả cầu Bloch",
+      "title": "Hai góc là đủ cho một qubit",
+      "formula": "|\\psi\\rangle = \\cos\\tfrac{\\theta}{2}\\,|0\\rangle + e^{i\\varphi}\\sin\\tfrac{\\theta}{2}\\,|1\\rangle \\;\\longleftrightarrow\\; \\vec r",
+      "legend": [
+        {
+          "symbol": "\\vec r = (\\sin\\theta\\cos\\varphi,\\ \\sin\\theta\\sin\\varphi,\\ \\cos\\theta)",
+          "meaning": "điểm trên mặt cầu bán kính 1"
+        },
+        {
+          "symbol": "\\theta \\in [0, \\pi]",
+          "meaning": "góc tính từ cực bắc $|0\\rangle$ xuống"
+        },
+        {
+          "symbol": "\\varphi \\in [0, 2\\pi)",
+          "meaning": "góc quanh trục z, đo từ trục x"
+        },
+        {
+          "symbol": "\\tfrac{\\theta}{2}",
+          "meaning": "nửa góc: $|0\\rangle \\perp |1\\rangle$ nhưng nằm ở hai cực đối nhau"
+        }
+      ],
+      "text": "Bỏ pha toàn cục, mọi trạng thái 1 qubit là một điểm trên quả cầu.",
+      "source": "Mở rộng · Wikipedia, Bloch sphere, Sec. Definition, dòng 23 (F16)",
+      "notes": "Vì sao chỉ còn hai góc: α và β là hai số phức, tức 4 số thực. Chuẩn hóa |α|² + |β|² = 1 bớt đi 1 số; pha toàn cục không đo được nên bớt thêm 1 số. Còn lại 2 số thực, chính là (θ, φ). Ta chọn pha toàn cục sao cho biên độ của |0⟩ là số thực không âm, cos(θ/2).\n\nVì sao chia đôi góc: |0⟩ và |1⟩ trực giao (tích trong bằng 0), trong không gian trạng thái chúng 'vuông góc' với nhau. Nhưng trên quả cầu chúng là hai cực đối nhau, cách nhau 180°. Đi từ |0⟩ (θ = 0) tới |1⟩ (θ = π) thì cos(θ/2) phải giảm từ 1 về 0, tức θ/2 chỉ chạy từ 0 tới π/2. Góc trên quả cầu gấp đôi góc trong biên độ. Hệ quả thực tế nằm ở bẫy R_y(π/4) phía sau.\n\nKiểm nhanh: θ = π/2, φ = 0 cho cos(π/4)|0⟩ + sin(π/4)|1⟩ = |+⟩, ứng với điểm (1, 0, 0).\n\nNhãn nguồn: phần quả cầu Bloch là kiến thức mở rộng (Wikipedia, Bloch sphere), không nằm trong hai giáo trình chính của khóa."
+    },
+    {
+      "type": "split",
+      "id": "sau-trang-thai-moc",
+      "eyebrow": "Quả cầu Bloch",
+      "title": "Sáu trạng thái mốc",
+      "items": [
+        {
+          "text": "$|0\\rangle$ ở cực bắc, $|1\\rangle$ ở cực nam",
+          "detail": "θ = 0 và θ = π"
+        },
+        {
+          "text": "$|\\pm\\rangle = (|0\\rangle \\pm |1\\rangle)/\\sqrt2$ ở $\\pm x$",
+          "detail": "θ = π/2; φ = 0 hoặc π"
+        },
+        {
+          "text": "$(|0\\rangle \\pm i|1\\rangle)/\\sqrt2$ ở $\\pm y$",
+          "detail": "θ = π/2; φ = π/2 hoặc 3π/2"
+        },
+        {
+          "text": "Thử trên [Bloch Explorer](../../../slides/practice.html#bloch)",
+          "detail": "Dự đoán vị trí trước khi bấm cổng"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 470 470' font-family='Cambria Math, Times New Roman, serif'><circle cx='250' cy='245' r='165' fill='#e4e8ef' fill-opacity='0.05' stroke='#e4e8ef' stroke-opacity='0.55' stroke-width='2'/><path d='M172.5,290.0 L188.2,292.3 L204.5,294.0 L221.3,295.2 L238.5,295.9 L255.8,296.0 L273.0,295.5 L289.9,294.5 L306.4,292.9 L322.3,290.8 L337.4,288.2 L351.6,285.2 L364.6,281.7 L376.4,277.8 L386.8,273.5 L395.7,268.9 L403.0,264.1 L408.6,259.1 L412.5,253.9 L414.6,248.6' fill='none' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><path d='M85.1,246.8 L86.6,252.1 L89.9,257.3 L95.0,262.4 L101.7,267.4 L110.1,272.0 L120.0,276.4 L131.3,280.4 L143.9,284.1 L157.7,287.3 L172.5,290.0' fill='none' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><path d='M414.9,243.2 L413.4,237.9 L410.1,232.7 L405.0,227.6 L398.3,222.6 L389.9,218.0 L380.0,213.6 L368.7,209.6 L356.1,205.9 L342.3,202.7 L327.5,200.0 L311.8,197.7 L295.5,196.0 L278.7,194.8 L261.5,194.1 L244.2,194.0 L227.0,194.5 L210.1,195.5 L193.6,197.1 L177.7,199.2 L162.6,201.8 L148.4,204.8 L135.4,208.3 L123.6,212.2 L113.2,216.5 L104.3,221.1 L97.0,225.9 L91.4,230.9 L87.5,236.1 L85.4,241.4' fill='none' stroke='#e4e8ef' stroke-opacity='0.35' stroke-width='1.4' stroke-dasharray='5 6'/><line x1='327.5' y1='200.0' x2='155.5' y2='299.9' stroke='#e4e8ef' stroke-opacity='0.45' stroke-width='1.5' stroke-dasharray='2 5'/><text x='146.2' y='305.3' font-size='22' font-style='italic' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.7'>x</text><line x1='104.3' y1='221.1' x2='427.7' y2='274.2' stroke='#e4e8ef' stroke-opacity='0.45' stroke-width='1.5' stroke-dasharray='2 5'/><text x='445.2' y='277.1' font-size='22' font-style='italic' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.7'>y</text><line x1='250.0' y1='401.9' x2='250.0' y2='53.6' stroke='#e4e8ef' stroke-opacity='0.45' stroke-width='1.5' stroke-dasharray='2 5'/><text x='250.0' y='34.7' font-size='22' font-style='italic' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.7'>z</text><circle cx='250.0' cy='88.1' r='6' fill='#e4e8ef' fill-opacity='1'/><text x='250.0' y='66.1' font-size='24' font-weight='600' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='1'>|0⟩</text><circle cx='250.0' cy='401.9' r='6' fill='#e4e8ef' fill-opacity='0.75'/><text x='250.0' y='431.9' font-size='24' font-weight='600' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.75'>|1⟩</text><circle cx='172.5' cy='290.0' r='6' fill='#e4e8ef' fill-opacity='1'/><text x='182.5' y='318.0' font-size='24' font-weight='600' text-anchor='start' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='1'>|+⟩</text><circle cx='327.5' cy='200.0' r='6' fill='#e4e8ef' fill-opacity='0.75'/><text x='338.0' y='221.0' font-size='24' font-weight='600' text-anchor='start' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.75'>|−⟩</text><circle cx='395.7' cy='268.9' r='6' fill='#e4e8ef' fill-opacity='1'/><text x='397.7' y='300.9' font-size='24' font-weight='600' text-anchor='start' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='1'>|+i⟩</text><circle cx='104.3' cy='221.1' r='6' fill='#e4e8ef' fill-opacity='0.75'/><text x='90.3' y='205.1' font-size='24' font-weight='600' text-anchor='end' dominant-baseline='middle' fill='#e4e8ef' fill-opacity='0.75'>|−i⟩</text><line x1='250.0' y1='245.0' x2='373.2' y2='253.8' stroke='#ff9f43' stroke-opacity='0.8' stroke-width='1.6' stroke-dasharray='4 4'/><line x1='373.2' y1='152.9' x2='373.2' y2='253.8' stroke='#ff9f43' stroke-opacity='0.8' stroke-width='1.6' stroke-dasharray='4 4'/><line x1='250.0' y1='245.0' x2='373.2' y2='152.9' stroke='#ff9f43' stroke-width='4' stroke-linecap='round'/><circle cx='373.2' cy='152.9' r='7' fill='#ff9f43'/><text x='387.2' y='140.9' font-size='24' font-weight='700' fill='#ff9f43'>|ψ⟩</text><path d='M250.0,194.8 L251.8,194.9 L253.6,195.2 L255.4,195.4 L257.2,195.8 L258.9,196.2 L260.7,196.6 L262.4,197.2 L264.2,197.7 L265.9,198.4 L267.6,199.1 L269.3,199.8 L270.9,200.6 L272.6,201.5 L274.2,202.4 L275.7,203.3 L277.3,204.4 L278.8,205.4 L280.2,206.5 L281.7,207.7 L283.1,208.9 L284.4,210.1 L285.7,211.4 L287.0,212.8 L288.2,214.1 L289.4,215.5' fill='none' stroke='#ff9f43' stroke-width='2'/><text x='266.0' y='174.0' font-size='22' font-style='italic' text-anchor='middle' dominant-baseline='middle' fill='#ff9f43'>θ</text><path d='M222.1,261.2 L224.9,261.6 L227.7,262.0 L230.7,262.4 L233.6,262.6 L236.6,262.9 L239.7,263.1 L242.8,263.2 L245.9,263.3 L249.0,263.4 L252.1,263.3 L255.2,263.3 L258.3,263.2 L261.3,263.0 L264.4,262.8 L267.4,262.6 L270.3,262.2 L273.2,261.9 L276.0,261.5 L278.8,261.1 L281.5,260.6 L284.1,260.0 L286.6,259.5 L289.0,258.9 L291.3,258.2 L293.4,257.5 L295.5,256.8 L297.4,256.0 L299.2,255.3 L300.9,254.5 L302.4,253.6 L303.8,252.8 L305.1,251.9 L306.2,251.0 L307.1,250.1 L307.9,249.1' fill='none' stroke='#ff9f43' stroke-width='2'/><text x='280.9' y='272.6' font-size='22' font-style='italic' text-anchor='middle' dominant-baseline='middle' fill='#ff9f43'>φ</text></svg>",
+        "alt": "Quả cầu Bloch: trục z hướng lên với |0⟩ ở cực bắc và |1⟩ ở cực nam, trục y sang phải, trục x hướng về phía người xem; vector |ψ⟩ với góc θ tính từ trục z và góc φ trên xích đạo tính từ trục x",
+        "frame": "none"
+      },
+      "source": "Khóa học · docs/bang-tra-cong.md mục 4; Mở rộng · Wikipedia, Bloch sphere (F16)",
+      "notes": "Hình vẽ theo quy ước chuẩn: trục z hướng lên (|0⟩ ở cực bắc), trục y sang phải, trục x hướng về phía bạn (vẽ chéo xuống bên trái). Nửa sau của xích đạo vẽ nét đứt; các điểm ở mặt sau (|−⟩, |−i⟩) vẽ mờ hơn.\n\nThay vào công thức để kiểm:\n\n- θ = π/2, φ = 0: |+⟩ ở (1, 0, 0);\n- θ = π/2, φ = π: |−⟩ ở (−1, 0, 0);\n- θ = π/2, φ = π/2: (|0⟩ + i|1⟩)/√2 ở (0, 1, 0);\n- θ = π/2, φ = 3π/2: (|0⟩ − i|1⟩)/√2 ở (0, −1, 0).\n\nBảng tra cổng gọi hai trạng thái cuối là |+i⟩ và |−i⟩, và ghi cách dựng: |+i⟩ bằng H rồi S, |−i⟩ bằng H rồi S†.\n\nHai điểm đối xứng qua tâm là hai trạng thái trực giao: |0⟩ và |1⟩, |+⟩ và |−⟩, |+i⟩ và |−i⟩. Xác suất ra 0 khi đo theo cơ sở chuẩn là cos²(θ/2) = (1 + z)/2: càng gần cực bắc càng dễ ra 0, mọi điểm trên xích đạo cho 50/50.\n\nThực hành: mở [Bloch Explorer](../../../slides/practice.html#bloch), dự đoán vị trí trước khi bấm cổng.",
+      "scene": "none"
+    },
+    {
+      "type": "table",
+      "id": "bang-cong",
+      "eyebrow": "Bộ cổng cơ bản",
+      "title": "Sáu cổng cần thuộc",
+      "headers": [
+        "Cổng",
+        "Ma trận",
+        "Tác dụng",
+        "Trên quả cầu"
+      ],
+      "rows": [
+        [
+          "X",
+          "$\\begin{pmatrix}0&1\\\\ 1&0\\end{pmatrix}$",
+          "lật bit: $|0\\rangle \\leftrightarrow |1\\rangle$",
+          "quay π quanh x"
+        ],
+        [
+          "Y",
+          "$\\begin{pmatrix}0&-i\\\\ i&0\\end{pmatrix}$",
+          "lật bit và lật pha",
+          "quay π quanh y"
+        ],
+        [
+          "Z",
+          "$\\begin{pmatrix}1&0\\\\ 0&-1\\end{pmatrix}$",
+          "lật pha: $|1\\rangle \\to -|1\\rangle$",
+          "quay π quanh z"
+        ],
+        [
+          "H",
+          "$\\tfrac{1}{\\sqrt2}\\begin{pmatrix}1&1\\\\ 1&-1\\end{pmatrix}$",
+          "$|0\\rangle \\to |+\\rangle$, $|1\\rangle \\to |-\\rangle$",
+          "đổi chỗ trục x và z"
+        ],
+        [
+          "P(θ)",
+          "$\\begin{pmatrix}1&0\\\\ 0&e^{i\\theta}\\end{pmatrix}$",
+          "nhân $e^{i\\theta}$ vào $|1\\rangle$",
+          "quay θ quanh z"
+        ],
+        [
+          "S, T",
+          "$P(\\pi/2)$, $P(\\pi/4)$",
+          "pha 90°, 45° cho $|1\\rangle$",
+          "quay π/2, π/4 quanh z"
+        ]
+      ],
+      "highlight": 1,
+      "source": "Watrous, Understanding QIC, Lesson 1 Sec. 1.2 tr. 23-24 (F13); docs/bang-tra-cong.md mục 1; cột cuối: Mở rộng (F17)",
+      "notes": "Nguồn khóa học: Watrous, Lesson 1 Sec. 1.2 (tr. 23-24) liệt kê các ma trận Pauli I, X, Y, Z, cổng Hadamard và cổng pha P_θ = diag(1, e^{iθ}) với S = P_{π/2}, T = P_{π/4}. Bảng tra cổng (docs/bang-tra-cong.md mục 1) ghi cùng các ma trận theo quy ước Qiskit, kèm S† và T†.\n\nCột 'Trên quả cầu' là phần mở rộng: bỏ pha toàn cục, mỗi cổng 1 qubit là một phép quay quả cầu. X, Y, Z là quay π quanh trục cùng tên (ví dụ X = i·R_x(π), chỉ khác pha toàn cục). P(θ) giữ nguyên hai cực và cộng θ vào φ, tức quay θ quanh trục z. H đưa trục x tới trục z và ngược lại; trục quay chính xác của H là bài Thử thách ở M3b.\n\nThử tay: X|0⟩ = |1⟩, Z|1⟩ = −|1⟩, H|0⟩ = |+⟩, H·H = I, S·S = Z, T·T = S. Đây cũng là những gì test_moc1_hanh_vi_tung_cong kiểm (qsim/test_qsim.py dòng 35-41)."
+    },
+    {
+      "type": "steps",
+      "id": "bac-thang-pha",
+      "eyebrow": "Cổng pha",
+      "title": "Bậc thang pha: bình phương là gấp đôi góc",
+      "items": [
+        {
+          "title": "$T = P(\\pi/4)$",
+          "text": "pha 45° cho $|1\\rangle$"
+        },
+        {
+          "title": "$T^2 = S$",
+          "text": "$P(\\pi/4 + \\pi/4) = P(\\pi/2)$"
+        },
+        {
+          "title": "$S^2 = Z$",
+          "text": "$P(\\pi)$, vì $e^{i\\pi} = -1$"
+        },
+        {
+          "title": "$Z^2 = I$",
+          "text": "$P(2\\pi)$: quay đủ một vòng"
+        }
+      ],
+      "steps": true,
+      "source": "de Wolf, Lecture Notes Sec. 1.4 tr. 21 (F14); Watrous Lesson 1 Sec. 1.2 tr. 23-24 (F13)",
+      "notes": "Vì P(a)·P(b) = diag(1, e^{ia}·e^{ib}) = P(a + b), bình phương một cổng pha là gấp đôi góc:\n\n- T² = P(π/2) = S;\n- S² = P(π) = Z, vì e^{iπ} = −1;\n- Z² = P(2π) = I.\n\nNgược lại, S là một 'căn bậc hai' của Z và T là một 'căn bậc hai' của S.\n\nBa cách ghi cùng một cổng: de Wolf viết R_φ = diag(1, e^{iφ}) và nói Z = R_π, R_{π/4} thường được gọi là T (đừng nhầm R_φ của de Wolf với cổng quay R_z); Watrous viết P_θ; Qiskit gọi là P(λ).\n\nTrên quả cầu: T quay 45°, S quay 90°, Z quay 180° quanh trục z. Test qsim Mốc 1 kiểm đúng hai bậc S·S = Z và T·T = S."
+    },
+    {
+      "type": "statement",
+      "id": "doi-co-so",
+      "kicker": "Đẳng thức đổi cơ sở",
+      "text": "$HXH = Z$ và $HZH = X$: lật bit trong cơ sở X chính là ==lật pha== trong cơ sở Z.",
+      "effect": "spotlight",
+      "source": "de Wolf, Lecture Notes Ch. 1, Exercise 3, tr. 23 (F15); docs/bang-tra-cong.md mục 3",
+      "notes": "Chứng minh HZH = X bằng tay:\n\n- HZ = (1/√2)·[[1, 1], [1, −1]]·[[1, 0], [0, −1]] = (1/√2)·[[1, −1], [1, 1]].\n- Nhân tiếp với H: (1/2)·[[1, −1], [1, 1]]·[[1, 1], [1, −1]] = (1/2)·[[0, 2], [2, 0]] = X.\n\nTừ đó HXH = Z có ngay: nhân H vào hai phía của HZH = X và dùng H·H = I.\n\nÝ nghĩa: H đổi cơ sở Z ↔ X. Muốn lật pha mà chỉ có cổng lật bit, kẹp nó giữa hai H. Bảng tra cổng gọi đây là đẳng thức đáng nhớ nhất: trò 'giấu đáp án vào pha rồi dùng H để lộ ra' của phase kickback, Deutsch-Jozsa, Grover nằm trong dòng này.\n\nĐẳng thức kèm theo: HYH = −Y (bảng tra cổng mục 3), dùng ở bài Thử thách M3b."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-z",
+      "eyebrow": "Kiểm tra nhanh",
+      "question": "Áp Z lên $|+\\rangle$ rồi đo theo cơ sở chuẩn: vẫn 50/50. Kết luận nào đúng?",
+      "options": [
+        {
+          "text": "Z không làm gì vì xác suất đo không đổi",
+          "explain": "Xác suất theo cơ sở chuẩn không đổi, nhưng trạng thái đã đổi: $Z|+\\rangle = |-\\rangle$."
+        },
+        {
+          "text": "Z đổi $|+\\rangle$ thành $|-\\rangle$; thêm H trước khi đo sẽ thấy khác",
+          "correct": true,
+          "explain": "$H|+\\rangle = |0\\rangle$ còn $HZ|+\\rangle = H|-\\rangle = |1\\rangle$: kết quả đổi từ 0 sang 1."
+        },
+        {
+          "text": "Z chỉ thêm pha toàn cục nên không thí nghiệm nào phân biệt được",
+          "explain": "Z đổi dấu riêng nhánh $|1\\rangle$: đó là pha tương đối, không phải pha toàn cục."
+        },
+        {
+          "text": "Z biến $|+\\rangle$ thành $|0\\rangle$",
+          "explain": "Đó là việc của H. Z giữ nguyên độ lớn biên độ, chỉ đổi dấu."
+        }
+      ],
+      "explanation": "Z là lật pha: nó đổi pha **tương đối** giữa $|0\\rangle$ và $|1\\rangle$. Đo thẳng thì không thấy; thêm một cổng H trước khi đo thì thấy rõ.",
+      "source": "Watrous L1 Sec. 1.2 tr. 22, 25 (F10); L3 Sec. 3.3 tr. 88-89 (F11); ROADMAP M3 · Hiểu lầm 3",
+      "notes": "Hiểu lầm hay gặp (ROADMAP M3): 'Z không làm gì vì xác suất đo không đổi'. Xác suất theo cơ sở chuẩn chỉ phụ thuộc |α|² và |β|², còn Z chỉ đổi dấu β, nên đo thẳng không thấy gì. Nhưng Z|+⟩ = |−⟩, và H|−⟩ = |1⟩ trong khi H|+⟩ = |0⟩. Trên quả cầu: Z quay π quanh trục z, đưa điểm +x sang −x."
+    },
+    {
+      "type": "formula",
+      "id": "cong-quay",
+      "eyebrow": "Cổng quay",
+      "title": "Quay quả cầu một góc θ quanh trục a",
+      "formula": "R_a(\\theta) = e^{-i\\theta\\sigma_a/2} = \\cos\\tfrac{\\theta}{2}\\, I - i\\sin\\tfrac{\\theta}{2}\\,\\sigma_a",
+      "legend": [
+        {
+          "symbol": "\\sigma_a",
+          "meaning": "ma trận Pauli $X$, $Y$ hoặc $Z$ của trục a"
+        },
+        {
+          "symbol": "\\tfrac{\\theta}{2}",
+          "meaning": "lại là nửa góc, cùng lý do như quả cầu Bloch"
+        },
+        {
+          "symbol": "R_x(\\pi) = -iX",
+          "meaning": "quay 180° bằng cổng Pauli nhân pha toàn cục $-i$"
+        }
+      ],
+      "text": "Ví dụ: $R_y(\\theta)|0\\rangle = \\cos\\tfrac{\\theta}{2}|0\\rangle + \\sin\\tfrac{\\theta}{2}|1\\rangle$.",
+      "source": "Mở rộng · Wikipedia, Bloch sphere, Sec. Rotation operators, dòng 106 (F17); docs/bang-tra-cong.md mục 1, 3",
+      "notes": "Dạng cos-sin đúng vì σ_a² = I: khai triển chuỗi Taylor của e^{−iθσ/2}, các lũy thừa chẵn của σ là I, lũy thừa lẻ là σ, nên tách ra được cos(θ/2)·I và −i·sin(θ/2)·σ.\n\nThay θ = π: cos(π/2) = 0, sin(π/2) = 1, nên R_x(π) = −iX, R_y(π) = −iY, R_z(π) = −iZ. Bảng tra cổng (mục 3) nhắc: quay 180° không bằng đúng cổng Pauli, nó lệch một pha toàn cục −i. Đây là chỗ nhiều người tự viết simulator trượt test.\n\nTrường hợp R_y: σ_y = Y = [[0, −i], [i, 0]], nên −i·sin(θ/2)·Y = [[0, −sin(θ/2)], [sin(θ/2), 0]]. Ma trận R_y là ma trận thực, và cột đầu của nó chính là R_y(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩.\n\nBảng tra cổng mục 1 có đủ ma trận R_x, R_y, R_z. Ở bài này bạn chỉ đọc và tính tay; tự cài vào qsim là việc của TODO 1.2-1.4 ở M3b."
+    },
+    {
+      "type": "compare",
+      "id": "ry-tao-plus",
+      "eyebrow": "Bẫy nửa góc",
+      "title": "Tạo $|+\\rangle$ từ $|0\\rangle$ bằng $R_y$: góc nào?",
+      "vs": true,
+      "columns": [
+        {
+          "title": "$R_y(\\pi/4)|0\\rangle$",
+          "subtitle": "Nghĩ theo góc biên độ",
+          "tone": "bad",
+          "items": [
+            "$\\cos\\tfrac{\\pi}{8}|0\\rangle + \\sin\\tfrac{\\pi}{8}|1\\rangle$",
+            "Điểm Bloch $(\\tfrac{1}{\\sqrt2}, 0, \\tfrac{1}{\\sqrt2})$: mới nửa đường",
+            "Đo ra khoảng 85/15"
+          ]
+        },
+        {
+          "title": "$R_y(\\pi/2)|0\\rangle$",
+          "subtitle": "Nghĩ theo góc trên quả cầu",
+          "tone": "good",
+          "items": [
+            "$\\cos\\tfrac{\\pi}{4}|0\\rangle + \\sin\\tfrac{\\pi}{4}|1\\rangle = |+\\rangle$",
+            "Điểm Bloch $(1, 0, 0)$ trên xích đạo",
+            "Đo ra 50/50"
+          ]
+        }
+      ],
+      "source": "Mở rộng (F16, F17); ROADMAP M3 · Hiểu lầm 2; kiểm bằng NumPy 2.2.6",
+      "notes": "Hiểu lầm 2 (ROADMAP M3): 'Dùng R_y(π/4) để tạo |+⟩'. Lý do sai: |+⟩ có hai biên độ bằng nhau, nên người ta nghĩ 'góc 45° = π/4'. Nhưng R_y(θ)|0⟩ = cos(θ/2)|0⟩ + sin(θ/2)|1⟩, muốn cos(θ/2) = sin(θ/2) thì θ/2 = π/4, tức θ = π/2.\n\nVới θ = π/4: P(0) = cos²(π/8) ≈ 0,854 và P(1) ≈ 0,146. Chạy nhiều shot sẽ thấy khoảng 85/15 thay vì 50/50: đây là dấu hiệu nhận ra lỗi.\n\nCâu hỏi dẫn cho kata 012 và 019 ở M3b dùng đúng ý này: viết R_x(θ)|0⟩ hay R_y(θ)|0⟩ ra biên độ rồi so với đề."
+    },
+    {
+      "type": "split",
+      "id": "rz-qiskit",
+      "eyebrow": "Quy ước Qiskit",
+      "title": "$R_z(\\lambda)$ khác $P(\\lambda)$ một pha toàn cục",
+      "text": "Qiskit dùng $R_z(\\lambda) = \\mathrm{diag}(e^{-i\\lambda/2}, e^{i\\lambda/2}) = e^{-i\\lambda/2}P(\\lambda)$. Đứng riêng thì không đo được khác biệt. Khi cổng **có điều khiển**, pha $e^{-i\\lambda/2}$ chỉ rơi vào nhánh control = 1 và thành ==pha tương đối==.",
+      "code": {
+        "file": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/qsim.py",
+        "lines": "53-59"
+      },
+      "source": "Khóa học · Qiskit rz.py dòng 53-65 (F18); qsim/qsim.py dòng 53-59; docs/bang-tra-cong.md 'Bẫy Rz'",
+      "notes": "Mã nguồn Qiskit (RZGate) định nghĩa RZ(φ) = exp(−i·φ/2·Z) = diag(e^{−iφ/2}, e^{iφ/2}) và ghi rõ nó chỉ khác cổng pha U1 một thừa số pha: U1(φ) = e^{iφ/2}·RZ(φ).\n\nVì sao khác biệt này có hậu quả khi cổng được điều khiển: viết ma trận 4×4 theo thứ tự |control target⟩ = |00⟩, |01⟩, |10⟩, |11⟩.\n\n- Controlled-P(λ) = diag(1, 1, 1, e^{iλ}).\n- Controlled-R_z(λ) = diag(1, 1, e^{−iλ/2}, e^{iλ/2}).\n\nChia hai ma trận cho nhau được diag(1, 1, e^{−iλ/2}, e^{−iλ/2}): không phải một số nhân với I. Pha e^{−iλ/2} chỉ rơi vào nửa control = 1, nên so với nửa control = 0 nó thành pha tương đối, đo được. Bảng tra cổng ghi: Rz nằm dưới một cổng có điều khiển thì pha đó thành pha tương đối và kết quả sai.\n\nDocstring của rz trong qsim nhắc đúng bẫy này: hãy dùng dạng đối xứng diag(e^{−iθ/2}, e^{+iθ/2}) để khớp test."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-rz-test",
+      "eyebrow": "Kiểm tra nhanh",
+      "question": "Bạn viết `rz(θ)` thành $\\mathrm{diag}(1, e^{i\\theta})$. Dòng nào của `test_moc1_cong_quay` sẽ fail?",
+      "code": {
+        "file": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/test_qsim.py",
+        "lines": "44-52"
+      },
+      "options": [
+        {
+          "text": "Dòng 49 (kiểm unitary)",
+          "explain": "$\\mathrm{diag}(1, e^{i\\theta})$ vẫn unitary, dòng này qua."
+        },
+        {
+          "text": "Dòng 52 (kiểm `rz(pi)`)",
+          "correct": true,
+          "explain": "$\\mathrm{diag}(1, e^{i\\pi}) = Z$, không bằng $-iZ = \\mathrm{diag}(-i, i)$."
+        },
+        {
+          "text": "Không dòng nào: chỉ lệch pha toàn cục nên test không thấy",
+          "explain": "Test so từng phần tử bằng `np.allclose`, nên pha toàn cục $-i$ vẫn bị bắt. Khi có điều khiển, pha đó còn thành pha tương đối."
+        },
+        {
+          "text": "Dòng 50 (kiểm `rx(pi)`)",
+          "explain": "Dòng 50 chỉ kiểm `rx`, không đụng tới `rz`."
+        }
+      ],
+      "explanation": "Qiskit dùng $R_z(\\lambda) = \\mathrm{diag}(e^{-i\\lambda/2}, e^{i\\lambda/2})$, nên $R_z(\\pi) = \\mathrm{diag}(-i, i) = -iZ$. Bản $\\mathrm{diag}(1, e^{i\\theta})$ là cổng pha $P(\\theta)$.",
+      "source": "Khóa học · qsim/test_qsim.py dòng 44-52 (F19); Qiskit rz.py (F18); ROADMAP M3 · Hiểu lầm 1",
+      "notes": "Hiểu lầm 1 (ROADMAP M3): 'R_z(θ) = diag(1, e^{iθ})'. Đó là cổng pha P, lệch pha toàn cục so với quy ước Qiskit. Test được tham số hóa với 5 góc, nên viết nhầm sẽ làm cả 5 lần chạy fail ở dòng 52.\n\nqsim/README.md (bảng đoán bệnh Mốc 5) ghi: nếu kết quả chỉ lệch dấu/pha thì kiểm tra rz có đang viết dạng diag(1, e^{iθ}) không, rồi đổi sang dạng đối xứng."
+    },
+    {
+      "type": "palace",
+      "id": "nha-m3a",
+      "eyebrow": "Neo trí nhớ",
+      "title": "M3a: một vòng quanh nhà",
+      "subtitle": "Bảy ý, bảy chỗ quen thuộc trong nhà bạn",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "$|0\\rangle$ bắc, $|1\\rangle$ nam",
+          "hook": "Quả địa cầu cao bằng cửa: số 0 đứng trên đỉnh, số 1 treo dưới đáy",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "Nửa góc θ/2",
+          "hook": "Đôi giày chỉ bước nửa bước: cầu quay 180°, biên độ mới quay 90°",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "X lật bit, Z lật pha",
+          "hook": "Bạn lật ngược cái gối (X), rồi lộn vỏ gối từ trắng sang đen (Z)",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "Tivi",
+          "item": "HXH = Z, HZH = X",
+          "hook": "Hai remote H kẹp hai bên tivi biến kênh lật bit thành kênh lật pha",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "$T^2 = S$, $S^2 = Z$",
+          "hook": "Hai miếng bánh T chồng lên thành bánh S; hai bánh S chồng thành bánh Z",
+          "icon": "ph:cake-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "$|+\\rangle$ cần $R_y(\\pi/2)$",
+          "hook": "Ngăn π/4 chỉ đưa bạn nửa đường; phải mở ngăn π/2 mới tới xích đạo",
+          "icon": "ph:snowflake-duotone"
+        },
+        {
+          "place": "Bếp",
+          "item": "$R_z$ lệch $P$ một pha",
+          "hook": "Nêm đều cả nồi thì không ai nếm ra; công tắc chỉ nêm nửa nồi thì lộ vị",
+          "icon": "ph:cooking-pot-duotone"
+        }
+      ],
+      "source": "Tổng hợp các slide lý thuyết (F13-F18)",
+      "notes": "Đi từng chỗ trong nhà bạn theo thứ tự, dừng vài giây ở mỗi chỗ để 'nhìn' cảnh. Cảnh càng phi lý càng dễ nhớ.\n\n- Cửa ra vào: quả cầu Bloch, |0⟩ cực bắc, |1⟩ cực nam.\n- Kệ giày: góc trên quả cầu gấp đôi góc trong biên độ.\n- Sofa: X đổi chỗ hai biên độ (lật gối), Z giữ biên độ nhưng đổi dấu |1⟩ (đổi màu vỏ gối).\n- Tivi: HXH = Z, HZH = X.\n- Bàn ăn: bậc thang pha T → S → Z.\n- Tủ lạnh: tạo |+⟩ cần R_y(π/2), không phải R_y(π/4).\n- Bếp: R_z của Qiskit = e^{−iλ/2}·P(λ); pha 'nêm cả nồi' (toàn cục) không ai nếm ra, nhưng khi có điều khiển chỉ nửa nồi bị nêm, khác biệt lộ ra (pha tương đối).\n\nỞ cuối bài bạn sẽ đi lại vòng này với các ý bị che."
+    },
+    {
+      "type": "notebook",
+      "id": "vo-m3a",
+      "title": "Cổng 1 qubit và quả cầu Bloch",
+      "page": "M3a",
+      "lines": [
+        "# Quả cầu Bloch",
+        "= \\cos\\tfrac{\\theta}{2}|0\\rangle + e^{i\\varphi}\\sin\\tfrac{\\theta}{2}|1\\rangle \\;\\leftrightarrow\\; (\\sin\\theta\\cos\\varphi,\\ \\sin\\theta\\sin\\varphi,\\ \\cos\\theta)",
+        "$|\\pm\\rangle$ ở $\\pm x$; $(|0\\rangle \\pm i|1\\rangle)/\\sqrt2$ ở $\\pm y$; nửa góc vì $|0\\rangle \\perp |1\\rangle$ nằm ở hai cực",
+        "= Z = P(\\pi),\\; S = P(\\tfrac{\\pi}{2}),\\; T = P(\\tfrac{\\pi}{4}) \\;\\Rightarrow\\; S^2 = Z,\\; T^2 = S",
+        "= HXH = Z, \\qquad HZH = X",
+        "= R_a(\\theta) = \\cos\\tfrac{\\theta}{2}\\, I - i\\sin\\tfrac{\\theta}{2}\\,\\sigma_a, \\qquad R_x(\\pi) = -iX",
+        "! Qiskit: $R_z(\\lambda) = \\mathrm{diag}(e^{-i\\lambda/2}, e^{i\\lambda/2})$; test kiểm `rz(pi) = -1j*Z`",
+        "@ Tủ lạnh: ngăn π/4 chỉ nửa đường = tạo $|+\\rangle$ cần $R_y(\\pi/2)$"
+      ],
+      "source": "ROADMAP M3 · Kiến thức cốt lõi; Watrous (F13), de Wolf (F14, F15), Qiskit (F18), Mở rộng (F16, F17)",
+      "notes": "Chép tay từng dòng, mỗi lần bấm → hiện một dòng. Dòng @ là móc nhớ: viết ở lề, cạnh ý chính. Nếu chỉ chép được ba dòng, chọn: tham số hóa Bloch, HXH = Z, và quy ước R_z của Qiskit."
+    },
+    {
+      "type": "section",
+      "id": "thuc-hanh",
+      "title": "Thực hành",
+      "subtitle": "Tính tay trước, mở đáp án sau",
+      "icon": "ph:pencil-simple-line-duotone",
+      "notes": "Ba bài theo thứ tự dễ → khó: dự đoán HSH|0⟩, sáu phép tính khởi động, rồi R_x(π/2)|0⟩. Làm trên giấy trước, ghi dự đoán vào vở, rồi mới bấm → để xem gợi ý và lời giải. Chỗ nào lệch thì ghi vào sổ lỗi."
+    },
+    {
+      "type": "predict",
+      "id": "du-doan-hsh",
+      "eyebrow": "Dự đoán trước, tính sau",
+      "title": "Ba cổng, xác suất bao nhiêu?",
+      "question": "Tính tay $HSH|0\\rangle$ (áp H, rồi S, rồi H). Đo theo cơ sở chuẩn: $P(0)$, $P(1)$ bằng bao nhiêu? Điểm Bloch ở đâu?",
+      "lang": "text",
+      "code": "|0⟩ ──H──S──H── đo",
+      "output": "HSH|0⟩ = ½[(1+i)|0⟩ + (1−i)|1⟩]\nP(0) = |1+i|²/4 = 1/2\nP(1) = |1−i|²/4 = 1/2\nđiểm Bloch: (0, −1, 0)",
+      "explain": "$H|0\\rangle = |+\\rangle$; $S|+\\rangle = (|0\\rangle + i|1\\rangle)/\\sqrt2$ ở $+y$; H đưa $+y$ sang $-y$ và cho $\\tfrac12[(1+i)|0\\rangle + (1-i)|1\\rangle]$. Hai biên độ cùng độ lớn $1/\\sqrt2$ nên vẫn 50/50 dù có ba cổng.",
+      "hints": [
+        "Tính từng bước: $H|0\\rangle$, rồi S, rồi H; nhớ $|1+i|^2 = 1^2 + 1^2$."
+      ],
+      "source": "Đáp án tính tay, đã kiểm bằng NumPy 2.2.6; không phải đầu ra chạy chương trình. ROADMAP M3 · Tự kiểm tra 1",
+      "notes": "Câu tự kiểm tra 1 của M3. Ghi dự đoán vào vở trước khi mở đáp án.\n\nLời giải từng bước: H|0⟩ = (|0⟩ + |1⟩)/√2. S nhân i vào nhánh |1⟩: (|0⟩ + i|1⟩)/√2. H lần nữa: (1/2)[(|0⟩ + |1⟩) + i(|0⟩ − |1⟩)] = (1/2)[(1 + i)|0⟩ + (1 − i)|1⟩].\n\nÝ cần rút ra: số cổng không quyết định xác suất, độ lớn biên độ mới quyết định. HYH = −Y nên H đưa điểm +y sang −y; mọi điểm trên xích đạo đều cho 50/50 khi đo theo cơ sở chuẩn."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-khoi-dong",
+      "eyebrow": "Khởi động · 15 phút",
+      "title": "Sáu phép tính tay",
+      "level": "easy",
+      "problem": "Tính tay $X|+\\rangle$, $Z|+\\rangle$, $H|-\\rangle$, $S|+\\rangle$, $HZH$, $T^2$, rồi kiểm bằng NumPy. **DoD:** 6/6 khớp.",
+      "time": 300,
+      "hints": [
+        "$|\\pm\\rangle = (1, \\pm 1)/\\sqrt2$: nhân ma trận với vector cột.",
+        "Cổng pha cộng góc: $P(a)P(b) = P(a + b)$."
+      ],
+      "solution": [
+        "$X|+\\rangle = |+\\rangle$, $Z|+\\rangle = |-\\rangle$, $H|-\\rangle = |1\\rangle$",
+        "$S|+\\rangle = (|0\\rangle + i|1\\rangle)/\\sqrt2$, điểm $+y$",
+        "$HZH = X$ (chứng minh ở slide đổi cơ sở); $T^2 = P(\\tfrac{\\pi}{2}) = S$"
+      ],
+      "answer": "$|+\\rangle$, $|-\\rangle$, $|1\\rangle$, $(|0\\rangle + i|1\\rangle)/\\sqrt2$, $X$, $S$",
+      "source": "ROADMAP M3 · Thực hành Khởi động; đáp án đã kiểm bằng NumPy 2.2.6",
+      "notes": "Tầng Khởi động của M3 (khoảng 15 phút), DoD: 6/6 khớp.\n\nKiểm bằng NumPy trong một file nháp riêng (không phải qsim.py): tự khai báo ma trận theo bảng tra cổng, nhân với vector, so bằng np.allclose. Đừng chép kết quả của slide này vào code; mục tiêu là tay bạn tính ra trước.\n\nThử thêm trên phòng lab: [Thử thách 2: tạo |−⟩](../../../slides/practice.html#ch-2) và [Thử thách 7: H·H = I](../../../slides/practice.html#ch-7)."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-rx",
+      "eyebrow": "Cốt lõi",
+      "title": "$R_x(\\pi/2)|0\\rangle$ nằm ở đâu?",
+      "level": "medium",
+      "problem": "Tính $R_x(\\pi/2)|0\\rangle$ và đổi sang tọa độ Bloch. Vì sao kết quả **không** phải $|+\\rangle$?",
+      "time": 240,
+      "hints": [
+        "$R_x(\\theta) = \\cos\\tfrac{\\theta}{2} I - i\\sin\\tfrac{\\theta}{2} X$ với $\\theta/2 = \\pi/4$.",
+        "Quay quanh trục x: cực bắc đi về phía nào?"
+      ],
+      "solution": [
+        "$R_x(\\tfrac{\\pi}{2})|0\\rangle = \\cos\\tfrac{\\pi}{4}|0\\rangle - i\\sin\\tfrac{\\pi}{4}|1\\rangle = (|0\\rangle - i|1\\rangle)/\\sqrt2$",
+        "$\\theta = \\pi/2$, $e^{i\\varphi} = -i$ nên $\\varphi = 3\\pi/2$: điểm $(0, -1, 0)$",
+        "Quay quanh x giữ nguyên $\\pm x$; cực bắc đi trong mặt phẳng y-z, không tới $+x$"
+      ],
+      "answer": "$(|0\\rangle - i|1\\rangle)/\\sqrt2$ ở $-y$; tạo $|+\\rangle$ cần $R_y(\\pi/2)$",
+      "source": "ROADMAP M3 · Tự kiểm tra 2; Mở rộng (F16, F17); đáp án đã kiểm bằng NumPy 2.2.6",
+      "notes": "Câu tự kiểm tra 2 của M3. Chiều quay theo quy tắc bàn tay phải quanh +x: trục y đi tới z, trục z đi tới −y. Vì vậy cực bắc |0⟩ tới −y.\n\nĐiểm thú vị: HSH|0⟩ ở slide dự đoán cũng nằm ở (0, −1, 0). Thật vậy HSH = e^{iπ/4}·R_x(π/2): hai trạng thái chỉ khác một pha toàn cục, nên là cùng một điểm trên quả cầu.\n\nKiểm lại trên [Bloch Explorer](../../../slides/practice.html#bloch)."
+    },
+    {
+      "type": "palace",
+      "id": "on-nha-m3a",
+      "from": "nha-m3a",
+      "mode": "recall",
+      "title": "Đi lại một vòng quanh nhà",
+      "notes": "Ở mỗi chỗ, nói to ý được đặt ở đó rồi bấm → để kiểm. Chấm Nhớ / Chưa nhớ cho thật: các chỗ chưa nhớ sẽ vào lịch ôn tập giãn cách."
+    },
+    {
+      "type": "summary",
+      "id": "tong-ket",
+      "title": "Ghi nhớ M3a",
+      "items": [
+        "Bỏ pha toàn cục, mỗi trạng thái 1 qubit là một điểm $(\\sin\\theta\\cos\\varphi,\\ \\sin\\theta\\sin\\varphi,\\ \\cos\\theta)$",
+        "Góc trên quả cầu gấp đôi góc trong biên độ: tạo $|+\\rangle$ cần $R_y(\\pi/2)$",
+        "X lật bit, Z lật pha; $HXH = Z$ và $HZH = X$",
+        "$Z = P(\\pi)$, $S = P(\\pi/2)$, $T = P(\\pi/4)$, nên $S^2 = Z$, $T^2 = S$",
+        "$R_x(\\pi) = -iX$; Qiskit $R_z(\\lambda) = \\mathrm{diag}(e^{-i\\lambda/2}, e^{i\\lambda/2})$",
+        "Bài sau (M3b): ghép cặp biên độ trong qsim, Mốc 1-2"
+      ],
+      "source": "ROADMAP M3",
+      "notes": "Checkpoint M3 (ROADMAP): 13 kata lõi pass; qsim Mốc 1-2 báo 15 passed; giải thích miệng trong 2 phút vì sao ghép cặp là O(2^n). Ba mục này làm ở bài M3b.\n\nTài liệu đọc thêm: de Wolf, Lecture Notes Sec. 1.3-1.4 (tr. 19-23, có bài tập 3: HXH = Z); Quantum Country, Part II, phần 'Introducing quantum logic gates' (nguồn mở rộng)."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "title": "Quantum Computing từ số 0",
+  "subtitle": "Từ số phức tới thuật toán Grover, QFT và sửa lỗi lượng tử. Đã có bài M1-M3; các bài M4-M11 đang ở dạng đề cương trong polaris/lessons/ và sẽ được dựng khi mở lại môn.",
+  "lang": "vi",
+  "theme": "midnight",
+  "font": "vietnam",
+  "lessons": [
+    {
+      "title": "M1a. Số phức, vector và ma trận unitary",
+      "summary": "Trạng thái là vector số phức có chuẩn 1; cổng là ma trận giữ nguyên chuẩn.",
+      "dir": "01-m1-toan-nen-so-phuc-vector-ma-tran-tich-tensor-a",
+      "icon": "ph:function-duotone",
+      "theme": "aurora",
+      "minutes": 20
+    },
+    {
+      "title": "M1b. Tích tensor và thực hành toán nền",
+      "summary": "Ghép hai hệ bằng tích tensor, khớp tay với np.kron, khởi tạo qsim.",
+      "dir": "02-m1-toan-nen-so-phuc-vector-ma-tran-tich-tensor-b",
+      "icon": "ph:grid-four-duotone",
+      "theme": "daylight",
+      "minutes": 25
+    },
+    {
+      "title": "M2a. Qubit, biên độ và quy tắc Born",
+      "summary": "Biên độ có dấu và pha nên triệt tiêu được nhau; xác suất thì không.",
+      "dir": "03-m2-qubit-bien-do-va-phep-do-a",
+      "icon": "ph:atom-duotone",
+      "theme": "ocean",
+      "minutes": 20
+    },
+    {
+      "title": "M2b. Phép đo, giao thoa và counts",
+      "summary": "H, H trả về |0⟩ còn H, đo, H cho 50/50; đọc counts kèm sai số.",
+      "dir": "04-m2-qubit-bien-do-va-phep-do-b",
+      "icon": "ph:chart-bar-duotone",
+      "theme": "liquid",
+      "minutes": 25
+    },
+    {
+      "title": "M3a. Cổng 1 qubit và quả cầu Bloch",
+      "summary": "Pauli, H, S, T, cổng quay; mỗi trạng thái là một điểm trên quả cầu.",
+      "dir": "05-m3-cong-1-qubit-va-qua-cau-bloch-a",
+      "icon": "ph:globe-hemisphere-west-duotone",
+      "theme": "titanium",
+      "minutes": 20
+    },
+    {
+      "title": "M3b. Ghép cặp biên độ trong qsim",
+      "summary": "Áp cổng lên qubit t mà không dựng ma trận đầy đủ; qsim Mốc 1-2.",
+      "dir": "06-m3-cong-1-qubit-va-qua-cau-bloch-b",
+      "icon": "ph:circuitry-duotone",
+      "theme": "midnight",
+      "minutes": 25
+    }
+  ]
+}

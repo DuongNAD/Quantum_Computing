@@ -1,0 +1,426 @@
+{
+  "title": "M2b. Phép đo, giao thoa và counts",
+  "subtitle": "H, H trả về |0⟩ còn H, đo, H cho 50/50",
+  "lang": "vi",
+  "slides": [
+    {
+      "type": "title",
+      "title": "Giao thoa: khi biên độ\n++triệt tiêu++",
+      "subtitle": "Cùng hai cổng H, chỉ chen một phép đo vào giữa, kết quả đổi hẳn.",
+      "icon": "ph:wave-sine-duotone",
+      "notes": "Bài thực hành của module M2: khoảng 25 phút đọc, cộng thời gian làm các tầng bài tập.\n\nĐầu ra của bài:\n- Giải thích bằng phép tính vì sao 'H, H' trả về $|0\\rangle$ còn 'H, đo, H' cho 50/50.\n- Đọc counts kèm sai số thống kê $\\sqrt{Np(1-p)}$.\n- Cài `probabilities()` và `sample()` của qsim (TODO 4.1-4.2) và qua phép thử tay 25/75."
+    },
+    {
+      "type": "palace",
+      "id": "on-m2a",
+      "mode": "recall",
+      "title": "Ôn M2a: một vòng quanh nhà",
+      "subtitle": "Ý bị che: nói ra thành tiếng, bấm → để kiểm tra, rồi tự chấm",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "Qubit = cặp biên độ (α, β)",
+          "hook": "Trên cửa dán hai mũi tên, mỗi mũi tên một độ dài, một hướng riêng",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "|α|² + |β|² = 1",
+          "hook": "Hai chiếc giày xếp vừa khít đúng một hộp, không thừa không thiếu",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "Xác suất = bình phương độ lớn",
+          "hook": "Mỗi mũi tên bị ép thành ô vuông trên nệm; diện tích ô vuông là xác suất",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "TV",
+          "item": "Đo xong: sập về |a⟩",
+          "hook": "Bấm tạm dừng: hình đứng ở một khung, bấm dừng lần nữa vẫn khung đó",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "Pha toàn cục: vô hình",
+          "hook": "Cả nhà xoay bàn ăn nửa vòng: món nào vẫn cạnh món nấy, không ai nhận ra",
+          "icon": "ph:fork-knife-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "Pha tương đối: H làm lộ ra",
+          "hook": "Một chai sữa bị lộn ngược; bật đèn tủ (cổng H) là thấy ngay",
+          "icon": "lucide:refrigerator"
+        }
+      ],
+      "source": "Ôn bài M2a; Watrous, Lesson 1 Sec. 1.2 (F1, F8, F10); Lesson 2 Sec. 2.2 (F9); Lesson 3 Sec. 3.3 (F11)",
+      "notes": "Đây là vòng đi của bài M2a với các ý bị che. Ở mỗi chỗ, nói ý ra thành tiếng rồi bấm → để kiểm tra và tự chấm Nhớ / Chưa nhớ.\n\nHai trạm bài này dùng nhiều nhất là TV (đo xong, trạng thái sập về $|a\\rangle$) và tủ lạnh (pha tương đối, cổng H làm lộ ra). Trạm nào chưa nhớ thì mở lại slide tương ứng của M2a trước khi đi tiếp."
+    },
+    {
+      "type": "section",
+      "title": "Giao thoa và counts",
+      "subtitle": "Biên độ cộng trừ được, xác suất thì không",
+      "icon": "ph:wave-sine-duotone"
+    },
+    {
+      "type": "diagram",
+      "eyebrow": "Giao thoa",
+      "title": "H, H: hai đường tới |1⟩ triệt tiêu nhau",
+      "code": "flowchart TD\n  S([\"|0⟩\"]) -- \"+1/√2\" --> A[\"|0⟩\"]\n  S -- \"+1/√2\" --> B[\"|1⟩\"]\n  A -- \"+1/√2\" --> Z([\"|0⟩: 1/2 + 1/2 = 1\"])\n  A -- \"+1/√2\" --> O([\"|1⟩: 1/2 − 1/2 = 0\"])\n  B -- \"+1/√2\" --> Z\n  B -- \"−1/√2\" --> O",
+      "items": [
+        "Mỗi đường: nhân các biên độ trên cạnh",
+        "Cùng đích: cộng biên độ trước, bình phương sau",
+        "Tới |1⟩: $+\\tfrac12$ và $-\\tfrac12$, tổng bằng 0",
+        "Tới |0⟩: $\\tfrac12 + \\tfrac12 = 1$"
+      ],
+      "steps": true,
+      "source": "Roadmap M2 · Kiến thức cốt lõi [Khóa học]; Watrous, Lesson 1 Sec. 1.2, tr. 26 (F12)",
+      "notes": "Viết từng bước: $H|0\\rangle = \\tfrac{1}{\\sqrt2}(|0\\rangle + |1\\rangle)$. Áp H lần nữa và dùng tính tuyến tính: $\\tfrac{1}{\\sqrt2}H|0\\rangle + \\tfrac{1}{\\sqrt2}H|1\\rangle = \\tfrac12(|0\\rangle + |1\\rangle) + \\tfrac12(|0\\rangle - |1\\rangle)$. Gom theo trạng thái cơ sở: $|0\\rangle$ có $\\tfrac12 + \\tfrac12 = 1$, $|1\\rangle$ có $\\tfrac12 - \\tfrac12 = 0$. Kết quả là $|0\\rangle$, đo ra 0 chắc chắn.\n\nSơ đồ đường đi chỉ là cách đọc phép tính đó: mỗi đường nhân các biên độ trên cạnh của nó; các đường cùng tới một đích thì cộng biên độ. Dấu trừ duy nhất nằm ở cạnh $|1\\rangle \\to |1\\rangle$ của cổng H thứ hai, vì $H|1\\rangle = (|0\\rangle - |1\\rangle)/\\sqrt2$. Watrous mô tả đúng thao tác này: các số hạng cùng trạng thái cơ sở được cộng lại và có thể triệt tiêu (F12).\n\nXem tận mắt: [Phòng luyện tập, bài 7: Giao thoa triệt tiêu (H·H = I)](../../../slides/practice.html#ch-7), quan sát bảng biên độ sau mỗi cổng."
+    },
+    {
+      "type": "code",
+      "eyebrow": "Code của bạn",
+      "title": "Ba mạch trong giao_thoa.py",
+      "file": "../../../phase0/giao_thoa.py",
+      "lines": "9-25",
+      "text": "Mỗi mạch chạy 4096 shots (hàm `dem`, dòng 6-7). Ba mạch chỉ khác nhau ở cổng H thứ hai và một phép đo xen giữa.",
+      "steps": [
+        {
+          "lines": "10-11",
+          "text": "Mạch A: H rồi đo. Kỳ vọng khoảng $2048 \\pm 32$ mỗi bên."
+        },
+        {
+          "lines": "15-16",
+          "text": "Mạch B: H, H rồi đo. Hai đường tới |1⟩ triệt tiêu: kỳ vọng cả 4096 lần ra '0'."
+        },
+        {
+          "lines": "20-25",
+          "text": "Mạch C: đo vào `giua`, rồi H, đo vào `cuoi`. Đo giữa chừng làm mất giao thoa: `cuoi` kỳ vọng khoảng $2048 \\pm 32$ mỗi bên."
+        }
+      ],
+      "source": "Khóa học · phase0/giao_thoa.py dòng 9-25; số đếm là giá trị kỳ vọng tính tay, chưa chạy thật",
+      "notes": "File này cần Qiskit và Qiskit Aer, nên phải cài môi trường ở phần Thực hành trước khi chạy. Các con số trên slide là kỳ vọng tính tay, chưa phải lần chạy thật.\n\nMạch C dùng hai thanh ghi cổ điển: `giua` ghi kết quả đo giữa chừng, `cuoi` ghi kết quả cuối; dòng 25 chỉ in counts của `cuoi`. Sau phép đo giữa chừng, qubit ở $|0\\rangle$ hoặc $|1\\rangle$; cổng H sau đó biến nó thành $|+\\rangle$ hoặc $|-\\rangle$, cả hai đều cho 50/50. Không còn hai đường cùng tới một đích để triệt tiêu.\n\nVới simulator lý tưởng, mạch B cho đúng 4096 lần '0'. Trên máy thật có nhiễu thì có thể xuất hiện một ít '1' (học ở M10).\n\nSai số: 4096 shots, $p = 0.5$ cho $\\sigma = \\sqrt{4096 \\cdot 0.25} = 32$."
+    },
+    {
+      "type": "analogy",
+      "title": "Tung đồng xu hai lần khác áp H hai lần ở đâu?",
+      "known": {
+        "label": "Tung đồng xu hai lần",
+        "icon": "ph:coin-duotone"
+      },
+      "concept": {
+        "label": "Áp H hai lần lên |0⟩",
+        "icon": "ph:wave-sine-duotone"
+      },
+      "pairs": [
+        {
+          "known": "Lần một: sấp, ngửa mỗi bên 1/2",
+          "concept": "H lần một: biên độ $\\tfrac{1}{\\sqrt2}$, $\\tfrac{1}{\\sqrt2}$, đo thì 50/50"
+        },
+        {
+          "known": "Xác suất không âm, chỉ cộng dồn",
+          "concept": "Biên độ có dấu: $+\\tfrac12$ và $-\\tfrac12$ triệt tiêu"
+        },
+        {
+          "known": "Lần hai: vẫn 50/50",
+          "concept": "H lần hai: về |0⟩, chắc chắn ra 0"
+        },
+        {
+          "known": "Nhìn trộm giữa chừng: chẳng đổi gì",
+          "concept": "Đo giữa chừng: mất giao thoa, lại 50/50"
+        }
+      ],
+      "limit": "Đồng xu bị che đã nằm sẵn một mặt, ta chỉ chưa biết. Nếu |+⟩ cũng chỉ là 'chưa biết' thì H, H phải ra 50/50, nhưng mạch B cho 0 chắc chắn.",
+      "source": "Roadmap M2 · Kiến thức cốt lõi, Hiểu lầm 1-2 [Khóa học]",
+      "notes": "Đồng xu là mô hình xác suất cổ điển: các xác suất chỉ cộng dồn và không bao giờ âm. Tung hai lần thì vẫn 50/50.\n\nCổng H tác động lên biên độ, và biên độ có dấu. Hai đường tới $|1\\rangle$ mang $+\\tfrac12$ và $-\\tfrac12$ nên triệt tiêu. Với xác suất thì hai đường $\\tfrac14 + \\tfrac14$ chỉ có thể cộng thành $\\tfrac12$.\n\nGiới hạn của phép so sánh là điểm quan trọng nhất. Hiểu lầm 2: 'chồng chập chỉ là ta chưa biết, như đồng xu bị che'. Nếu vậy thì 'H, H' phải ra 50/50, nhưng mạch B cho 0 chắc chắn. Hiểu lầm 1: 'chồng chập là vừa 0 vừa 1'. Cách nói đó cũng không giải thích được vì sao nhánh $|1\\rangle$ biến mất. Hãy mô tả bằng biên độ."
+    },
+    {
+      "type": "quiz",
+      "eyebrow": "Kiểm tra nhanh",
+      "question": "Hộp A: qubit ở $|+\\rangle$. Hộp B: qubit ở $|0\\rangle$ hoặc $|1\\rangle$, mỗi khả năng 1/2, như đồng xu bị che. Áp H rồi đo. Điều nào đúng?",
+      "options": [
+        {
+          "text": "Cả hai cho 50/50, vì cả hai đều 'vừa 0 vừa 1'",
+          "explain": "Hiểu lầm 1. Hộp A qua H thành $|0\\rangle$, ra 0 chắc chắn."
+        },
+        {
+          "text": "A ra 0 chắc chắn; B vẫn 50/50",
+          "correct": true,
+          "explain": "A: $H|+\\rangle = |0\\rangle$. B: nhánh $|0\\rangle$ thành $|+\\rangle$, nhánh $|1\\rangle$ thành $|-\\rangle$, nhánh nào cũng 50/50."
+        },
+        {
+          "text": "Cả hai ra 0 chắc chắn, vì $|+\\rangle$ chỉ là 'chưa biết 0 hay 1'",
+          "explain": "Hiểu lầm 2. Nếu $|+\\rangle$ chỉ là chưa biết thì nó phải hành xử như hộp B, mà B qua H vẫn 50/50."
+        },
+        {
+          "text": "Không thí nghiệm nào phân biệt được hai hộp",
+          "explain": "Đo ngay thì cùng 50/50, nhưng áp H rồi đo thì khác hẳn."
+        }
+      ],
+      "explanation": "Chồng chập không phải 'vừa 0 vừa 1', cũng không phải 'chưa biết': nó là một vector biên độ, và biên độ giao thoa được.",
+      "icon": "ph:package-duotone",
+      "source": "Roadmap M2 · Hiểu lầm 1-2 [Khóa học]; Watrous, Lesson 1 Sec. 1.2, tr. 22, 25 (F10)",
+      "notes": "Hộp B là một hỗn hợp cổ điển: qubit thật sự đang ở $|0\\rangle$ hoặc ở $|1\\rangle$, ta chỉ không biết là cái nào. Tính từng trường hợp: $H|0\\rangle = |+\\rangle$ cho 50/50, $H|1\\rangle = |-\\rangle$ cũng cho 50/50, nên cả hộp B cho 50/50.\n\nHộp A là chồng chập: một vector biên độ duy nhất $(\\tfrac{1}{\\sqrt2}, \\tfrac{1}{\\sqrt2})$, và $H|+\\rangle = |0\\rangle$ (F10). Đo ngay thì hai hộp giống hệt nhau; một cổng H làm chúng khác hẳn."
+    },
+    {
+      "type": "split",
+      "eyebrow": "Counts",
+      "title": "Máy thật chỉ cho counts",
+      "text": "**Sampler** chạy mạch nhiều lần (shots) và đếm mỗi chuỗi bit xuất hiện bao nhiêu lần. Vector trạng thái chỉ đọc được khi **mô phỏng**.",
+      "items": [
+        "Một shot cho một chuỗi bit, không cho biên độ",
+        "Vector trạng thái: chỉ có trong mô phỏng",
+        "Ký tự phải nhất của chuỗi là qubit 0"
+      ],
+      "code": {
+        "file": "../../../phase0/h_test.py",
+        "lines": "17-23"
+      },
+      "source": "Qiskit docs, Introduction to primitives, dòng 89-93 (F68); Bit ordering, dòng 71, 153-193 (F26); docs/bang-tra-cong.md mục 6",
+      "notes": "Sampler là một trong hai primitive của Qiskit: nó lấy mẫu thanh ghi đầu ra của mạch (F68). Trong `h_test.py`, `SamplerV2` của Qiskit Aer chạy mạch 4096 lần (dòng 21-22), và dòng 23 đọc counts của thanh ghi `meas` mà `measure_all()` tạo ra.\n\nMột shot là một lần chạy lại toàn bộ mạch từ $|0\\rangle$ rồi đo: nó cho đúng một chuỗi bit. Biên độ không hiện ra trực tiếp; ta chỉ ước lượng $|\\alpha|^2$, $|\\beta|^2$ từ tần suất. Vector trạng thái thì chỉ đọc được trong mô phỏng: qsim của bạn giữ nó trong `state`, Qiskit có lớp `Statevector` (docs/bang-tra-cong.md mục 6 ghi rõ chỉ simulator mới cho phép).\n\nQuy ước little-endian (F26): với nhiều qubit, ký tự phải nhất của chuỗi kết quả là qubit 0. qsim theo cùng quy ước (khung chú thích dòng 11-21 của `qsim.py`)."
+    },
+    {
+      "type": "formula",
+      "eyebrow": "Sai số thống kê",
+      "title": "Ghi dự đoán kèm sai số",
+      "formula": "\\sigma = \\sqrt{N\\,p\\,(1-p)}",
+      "legend": [
+        {
+          "symbol": "N",
+          "meaning": "số shots"
+        },
+        {
+          "symbol": "p",
+          "meaning": "xác suất của kết quả đang đếm"
+        },
+        {
+          "symbol": "\\sigma",
+          "meaning": "độ lệch chuẩn của số đếm quanh $Np$"
+        }
+      ],
+      "text": "Ví dụ: $N = 1000$, $p = 0.5$ cho $\\sigma = \\sqrt{250} \\approx 16$, nên dự đoán $500 \\pm 16$; lệch quá $3\\sigma \\approx 47$ mới đáng ngờ.",
+      "source": "Mở rộng · phân phối nhị thức; Roadmap M2 · Hiểu lầm 3",
+      "notes": "Mỗi shot là một phép thử độc lập với xác suất $p$, nên số lần ra một kết quả trong $N$ shots theo phân phối nhị thức: trung bình $Np$, độ lệch chuẩn $\\sqrt{Np(1-p)}$ (Mở rộng, không có trong tài liệu khóa).\n\nHiểu lầm 3 của module là 'counts là xác suất chính xác'. Thật ra 1000 shots với $p = 0.5$ dao động khoảng $\\pm 16$ quanh 500: theo xấp xỉ chuẩn, khoảng 2/3 số lần chạy rơi trong $500 \\pm 16$, và rất hiếm khi ra ngoài $\\pm 3\\sigma$.\n\nThói quen cần tập: trước khi chạy, ghi dự đoán dạng $Np \\pm \\sigma$. Sau khi chạy, tính số thật lệch bao nhiêu $\\sigma$. Ngoài $3\\sigma$ thì nghi code sai trước khi nghi may rủi."
+    },
+    {
+      "type": "anchors",
+      "id": "neo-m2b",
+      "title": "Bốn hình ảnh cho bài M2b",
+      "items": [
+        {
+          "term": "Giao thoa triệt tiêu",
+          "hook": "Hai người đẩy chiếc xe từ hai đầu với cùng một lực: xe đứng im",
+          "meaning": "Hai đường tới |1⟩ mang $+\\tfrac12$ và $-\\tfrac12$: cộng lại bằng 0",
+          "icon": "ph:arrows-in-duotone"
+        },
+        {
+          "term": "Đo giữa chừng",
+          "hook": "Rào chắn ở ngã ba: chỉ còn một lối, hai lối không còn gặp nhau",
+          "meaning": "Đo làm sập về |0⟩ hoặc |1⟩; H sau đó cho 50/50",
+          "icon": "tabler:barrier-block"
+        },
+        {
+          "term": "Counts có sai số",
+          "hook": "Rải 1000 hạt gạo vào hai bát: gần bằng nhau, hiếm khi đúng 500",
+          "meaning": "Counts dao động quanh $Np$, độ lệch chuẩn $\\sqrt{Np(1-p)}$",
+          "icon": "ph:bowl-food-duotone"
+        },
+        {
+          "term": "Vector trạng thái",
+          "hook": "Sổ đáp án chỉ có ở phòng tập, phòng thi thì không",
+          "meaning": "Biên độ chỉ đọc được khi mô phỏng; máy thật cho counts",
+          "icon": "ph:eye-slash-duotone"
+        }
+      ],
+      "notes": "Nhìn từng hình trong vài giây, gắn nó với ý bên cạnh. Cuối bài bạn sẽ gặp lại bốn hình này với ý bị che.\n\nHình đẩy xe chỉ đúng một nửa: hai lực ngược chiều triệt tiêu giống hai biên độ ngược dấu. Nhưng biên độ là số phức, có thể lệch nhau một góc bất kỳ chứ không chỉ cùng chiều hoặc ngược chiều (bài tập H, T, H ở M2a)."
+    },
+    {
+      "type": "notebook",
+      "title": "Giao thoa và counts",
+      "page": "M2b",
+      "lines": [
+        "# Giao thoa",
+        "= HH|0\\rangle = \\tfrac12(|0\\rangle + |1\\rangle) + \\tfrac12(|0\\rangle - |1\\rangle) = |0\\rangle",
+        "Cùng đích: cộng biên độ trước, bình phương sau",
+        "H, đo, H: đo làm sập về |0⟩ hoặc |1⟩, kết quả cuối 50/50",
+        "! Xác suất không âm nên không triệt tiêu; biên độ thì có",
+        "# Counts",
+        "= \\sigma = \\sqrt{Np(1-p)}, \\quad N = 1000,\\ p = 0.5 \\Rightarrow 500 \\pm 16",
+        "@ Hai người đẩy xe hai đầu = triệt tiêu; rào ở ngã ba = đo giữa chừng"
+      ],
+      "source": "Roadmap M2 · Kiến thức cốt lõi [Khóa học]; Watrous, Lesson 1 Sec. 1.2, tr. 26 (F12); sai số: Mở rộng",
+      "notes": "Chép tay từng dòng. Dòng có dấu chấm than là điều phải thuộc; dòng neo trí nhớ ghi ở lề vở, cạnh ý nó neo vào."
+    },
+    {
+      "type": "section",
+      "title": "Thực hành",
+      "subtitle": "Khởi động → Cốt lõi → Thử thách",
+      "icon": "ph:flask-duotone"
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Khởi động",
+      "title": "Cài môi trường Qiskit",
+      "level": "easy",
+      "problem": "Tạo venv Python 3.11 trên ổ C: rồi cài đúng các gói đã ghim trong `requirements.txt` (README, mục Cài môi trường). Kiểm tra phiên bản trước khi chạy bất kỳ script nào.",
+      "code": {
+        "file": "../../../requirements.txt",
+        "lines": "6-9",
+        "lang": "text"
+      },
+      "time": 300,
+      "hints": [
+        "Đặt venv ở `$env:USERPROFILE\\venvs\\quantum`, không đặt trong thư mục khóa học trên SSD. Hai lệnh tạo và cài nằm ở README, mục Cài môi trường (cũng chép ở dòng 2-4 của requirements.txt).",
+        "Kiểm tra bằng python của venv: `python -c \"import qiskit, qiskit_aer; print(qiskit.__version__, qiskit_aer.__version__)\"`"
+      ],
+      "answer": "DoD: lệnh kiểm tra in `2.5.1 0.17.2`, khớp dòng 6-7 của `requirements.txt`.",
+      "source": "Khóa học · requirements.txt dòng 6-9; README.md mục Cài môi trường",
+      "notes": "Máy này chưa cài Qiskit, nên đây là việc đầu tiên của tầng Khởi động. Ghim đúng phiên bản vì bộ kata được dựng và kiểm với Qiskit 2.5.1 và Aer 0.17.2 (katas/README.md).\n\nVenv đặt trên ổ C: vì SSD định dạng exFAT với cluster 512 KB, mà venv có hàng chục nghìn file nhỏ. Nếu PowerShell chặn script kích hoạt, cứ gọi thẳng `$env:USERPROFILE\\venvs\\quantum\\Scripts\\python.exe`.\n\nĐừng di chuyển thư mục venv sau khi tạo: venv lưu đường dẫn tuyệt đối; muốn đổi chỗ thì tạo lại rồi cài lại từ `requirements.txt`.\n\nNếu `pip install` báo lỗi, chép nguyên thông báo lỗi vào vở trước khi tìm cách sửa."
+    },
+    {
+      "type": "predict",
+      "eyebrow": "Dự đoán · Khởi động",
+      "title": "h_test.py: 4096 shots",
+      "question": "`h_test.py` chạy mạch một H rồi đo, 4096 shots (dòng 22). Dự đoán số lần '0' và '1' dạng $Np \\pm \\sigma$.",
+      "file": "../../../phase0/h_test.py",
+      "lines": "17-23",
+      "command": "python phase0/h_test.py",
+      "output": "Kỳ vọng tính tay (chưa phải bản chạy thật):\n'0': khoảng 2048 ± 32\n'1': khoảng 2048 ± 32\nhai số cộng lại đúng 4096",
+      "explain": "$Np = 4096 \\cdot 0.5 = 2048$ và $\\sigma = \\sqrt{4096 \\cdot 0.25} = 32$. DoD: số đếm thật nằm trong $2048 \\pm 96$ ($\\pm 3\\sigma$).",
+      "source": "Khóa học · phase0/h_test.py dòng 17-23; kết quả là kỳ vọng tính tay, chưa chạy thật",
+      "notes": "Ghi dự đoán vào vở trước khi chạy, dạng $2048 \\pm 32$. Sau khi chạy, chép số thật cạnh dự đoán và tính lệch bao nhiêu $\\sigma$.\n\nKhung bên phải là kỳ vọng tính tay, không phải đầu ra thật: đầu ra thật là một dict kiểu `{'0': ..., '1': ...}` (thứ tự khóa có thể khác) và sau đó là hình vẽ mạch của dòng 24. Hai số đếm gần như chắc chắn không đúng 2048; nếu cả hai lần chạy liên tiếp đều ra đúng 2048 thì mới đáng ngờ.\n\nDoD của tầng Khởi động: `import qiskit, qiskit_aer` in đúng bản ghim, và số đếm thật nằm trong $\\pm 3\\sigma$ của dự đoán."
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Cốt lõi 1",
+      "title": "Bốn kata về qubit và phép đo",
+      "level": "medium",
+      "problem": "Làm theo thứ tự: **005** tạo $|+\\rangle$ từ $|0\\rangle$; **006** sinh một bit ngẫu nhiên 50/50; **062** qubit chắc chắn ở $|0\\rangle$ hoặc $|1\\rangle$, trả `True` nếu là $|1\\rangle$; **063** đưa qubit ở trạng thái bất kỳ về $|0\\rangle$.",
+      "code": {
+        "lang": "bash",
+        "code": "python katas/qk.py run 5\npython katas/qk.py run 6\npython katas/qk.py run 62\npython katas/qk.py run 63"
+      },
+      "time": 300,
+      "hints": [
+        "062: phép đo theo cơ sở chuẩn trên $|0\\rangle$ hoặc $|1\\rangle$ cho kết quả nào, với xác suất bao nhiêu?",
+        "063: đo xong bạn biết qubit ở đâu. Nếu ra 1 thì cần làm gì để về $|0\\rangle$?"
+      ],
+      "answer": "DoD: cả bốn lệnh báo `PASS`. Vật lộn ít nhất 10 phút mỗi bài rồi mới mở `python katas/qk.py hint <id>`.",
+      "source": "Khóa học · katas/README.md mục Dùng, dòng 1-30 (F70); đề kata 005, 006, 062, 063",
+      "notes": "Các file đề nằm ở `katas/exercises/02-qubit-dau-tien/` (005, 006) và `katas/exercises/04-do-luong/Measurements/` (062, 063). Viết code vào chỗ `# Your code here`, xóa dòng `pass`, lưu file rồi chấm. Lệnh `python katas/qk.py watch` tự chấm mỗi khi lưu.\n\nKata 006 nối thẳng với bài này: một bit ngẫu nhiên 50/50 chính là quy tắc Born với $|\\alpha|^2 = |\\beta|^2 = \\tfrac12$. Kata 063 nối với ý 'đo xong thì trạng thái sập về $|a\\rangle$'.\n\nKata 063 cần áp một cổng tùy theo kết quả đo. Qiskit 2.x không còn `c_if`, nên đừng chép theo tutorial cũ. Nếu bí sau 10 phút, mở `python katas/qk.py hint 63` từng mức; chỉ mở `solution` khi đã thử hết các mức hint."
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Cốt lõi 2",
+      "title": "qsim: TODO 4.1 và 4.2",
+      "level": "medium",
+      "problem": "Cài `probabilities()` (TODO 4.1) và `sample()` (TODO 4.2) theo docstring dòng 131-142 của `qsim/qsim.py`, rồi chạy phép thử tay 25/75.",
+      "code": {
+        "lang": "python",
+        "code": "import numpy as np\nfrom qsim import QSim\ns = QSim(1)\ns.state = np.array([0.5, 0.75**0.5],\n                   dtype=complex)\nprint(s.probabilities())\nprint(s.sample(20000, seed=7))"
+      },
+      "time": 300,
+      "hints": [
+        "`probabilities()`: mảng trả về dài bao nhiêu? Phần tử thứ i liên hệ thế nào với `state[i]` theo quy tắc Born?",
+        "`sample()`: cần gì để bốc chỉ số i đúng theo xác suất $p_i$? Đổi i thành chuỗi bit dài n thế nào để qubit 0 nằm bên phải? Docstring dòng 140 có gợi ý."
+      ],
+      "answer": "DoD: `probabilities()` xấp xỉ `[0.25, 0.75]`; tần suất '1' trong $0.75 \\pm 0.01$ (kỳ vọng khoảng $15000 \\pm 61$ lần trên 20000); giải thích được vì sao ký tự phải nhất là qubit 0.",
+      "source": "Khóa học · qsim/qsim.py dòng 131-142 (TODO 4.1, 4.2), dòng 62-73 (F7); Roadmap M2 · Thực hành Cốt lõi",
+      "notes": "Phép thử tay đặt thẳng `state` nên không cần cổng nào, chỉ cần TODO 1.5 (khởi tạo `QSim`) đã xong từ M1. Các test chính thức của Mốc 4 (`test_moc4_*`) dùng `h` và `cx`, tức cần Mốc 2-3; vì vậy ở M2 ta kiểm bằng phép thử tay, còn pytest để dành tới khi xong Mốc 3.\n\nTrạng thái $(0.5, \\sqrt{0.75})$ có $P(0) = 0.25$, $P(1) = 0.75$. Với 20000 shots, số lần '1' dao động quanh 15000 với $\\sigma = \\sqrt{20000 \\cdot 0.75 \\cdot 0.25} \\approx 61$, tức tần suất lệch cỡ 0.003. Ngưỡng DoD $\\pm 0.01$ rộng hơn $3\\sigma$, nên bản cài đúng gần như chắc chắn qua; lệch lớn hơn là dấu hiệu lỗi thật (quên bình phương độ lớn, hoặc đảo thứ tự bit).\n\n`sample()` không được làm sập `state`: nó mô phỏng chạy lại mạch nhiều lần (docstring dòng 136). Đo có sụp đổ là việc của `measure()` (TODO 4.3), để dành sau."
+    },
+    {
+      "type": "exercise",
+      "eyebrow": "Thử thách",
+      "title": "Hai mạch, hai histogram",
+      "level": "hard",
+      "problem": "Chạy 'H, H, đo' và 'H, đo, H, đo', mỗi mạch 1000 shots. Ghi dự đoán kèm $\\sigma$ trước khi chạy, rồi viết 5 câu giải thích chênh lệch bằng biên độ.",
+      "code": {
+        "file": "../../../phase0/giao_thoa.py",
+        "lines": "4-7"
+      },
+      "time": 300,
+      "hints": [
+        "Hàm `dem` nhận tham số `shots`. Muốn 1000 shots thì gọi thế nào?",
+        "Ngay sau phép đo giữa chừng, trạng thái là gì? Còn mấy đường cùng dẫn tới $|1\\rangle$?"
+      ],
+      "answer": "DoD: hai histogram và 5 câu có nhắc tới triệt tiêu biên độ. Kỳ vọng: mạch 1 cho 1000 lần '0' (simulator lý tưởng); lần đo cuối của mạch 2 khoảng $500 \\pm 16$ mỗi bên.",
+      "source": "Roadmap M2 · Thực hành Thử thách, Tự kiểm tra câu 2; Khóa học · phase0/giao_thoa.py dòng 4-7",
+      "notes": "Đây là câu 2 của phần tự kiểm tra M2, làm bằng mạch thật. Histogram có thể vẽ bằng `plot_histogram` của `qiskit.visualization`, hoặc chỉ cần bảng số trong vở.\n\nKhung gợi ý cho 5 câu: (1) trạng thái sau H đầu tiên; (2) ở mạch 1, hai đường tới $|1\\rangle$ mang biên độ gì; (3) vì sao chúng triệt tiêu; (4) ở mạch 2, phép đo giữa chừng làm gì với trạng thái; (5) vì sao H sau đó cho 50/50. Câu nào chưa nói được bằng biên độ thì quay lại slide sơ đồ đường đi.\n\nNếu chồng chập chỉ là 'chưa biết' như đồng xu bị che, hai mạch phải cho cùng kết quả. Chênh lệch bạn đo được là bằng chứng ngược lại."
+    },
+    {
+      "type": "quiz",
+      "eyebrow": "Tự kiểm tra",
+      "question": "Đo $|+\\rangle$ với 100 shots, được 56 lần '0'. Kết luận nào đúng?",
+      "options": [
+        {
+          "text": "Có lỗi: xác suất là 1/2 nên phải ra đúng 50",
+          "explain": "Hiểu lầm 3: counts là mẫu ngẫu nhiên, không phải xác suất chính xác."
+        },
+        {
+          "text": "Bình thường: $\\sigma = \\sqrt{100 \\cdot 0.5 \\cdot 0.5} = 5$, lệch 6 chỉ khoảng $1.2\\sigma$",
+          "correct": true,
+          "explain": "Đúng. Ngoài $50 \\pm 15$ ($3\\sigma$) mới đáng ngờ."
+        },
+        {
+          "text": "Trạng thái thật có $P(0) = 0.56$ chính xác",
+          "explain": "100 shots chỉ ước lượng p với sai số cỡ 0.05, không xác định được tới 0.01."
+        },
+        {
+          "text": "Các shot giao thoa với nhau nên số đếm lệch",
+          "explain": "Mỗi shot chạy lại mạch từ đầu, độc lập với nhau; không có giao thoa giữa các shot."
+        }
+      ],
+      "explanation": "Với p = 0.5 và 100 shots, $\\sigma = 5$: dự đoán đúng là khoảng $50 \\pm 5$.",
+      "icon": "ph:chart-bar-duotone",
+      "source": "Roadmap M2 · Tự kiểm tra câu 5, Hiểu lầm 3; sai số: Mở rộng · phân phối nhị thức",
+      "notes": "Câu 5 của phần tự kiểm tra M2, thêm một số đếm cụ thể. Lệch $|56 - 50| = 6$, chia cho $\\sigma = 5$ được 1.2: hoàn toàn bình thường. Nếu ra 70 lần '0' (lệch $4\\sigma$) thì mới nên nghi mạch hoặc code."
+    },
+    {
+      "type": "anchors",
+      "recall": true,
+      "title": "Bốn hình ảnh: ý nào nằm sau mỗi hình?",
+      "items": [
+        {
+          "term": "Giao thoa triệt tiêu",
+          "hook": "Hai người đẩy chiếc xe từ hai đầu với cùng một lực: xe đứng im",
+          "meaning": "Hai đường tới |1⟩ mang $+\\tfrac12$ và $-\\tfrac12$: cộng lại bằng 0",
+          "icon": "ph:arrows-in-duotone"
+        },
+        {
+          "term": "Đo giữa chừng",
+          "hook": "Rào chắn ở ngã ba: chỉ còn một lối, hai lối không còn gặp nhau",
+          "meaning": "Đo làm sập về |0⟩ hoặc |1⟩; H sau đó cho 50/50",
+          "icon": "tabler:barrier-block"
+        },
+        {
+          "term": "Counts có sai số",
+          "hook": "Rải 1000 hạt gạo vào hai bát: gần bằng nhau, hiếm khi đúng 500",
+          "meaning": "Counts dao động quanh $Np$, độ lệch chuẩn $\\sqrt{Np(1-p)}$",
+          "icon": "ph:bowl-food-duotone"
+        },
+        {
+          "term": "Vector trạng thái",
+          "hook": "Sổ đáp án chỉ có ở phòng tập, phòng thi thì không",
+          "meaning": "Biên độ chỉ đọc được khi mô phỏng; máy thật cho counts",
+          "icon": "ph:eye-slash-duotone"
+        }
+      ],
+      "notes": "Nhìn hình và câu móc, nói ý ra thành tiếng rồi bấm → để kiểm tra. Hình nào chưa gợi ra ý thì đọc lại slide lý thuyết tương ứng và chép lại dòng trong vở."
+    },
+    {
+      "type": "summary",
+      "title": "Ghi nhớ",
+      "items": [
+        "H, H trả |0⟩: hai đường tới |1⟩ mang +1/2 và −1/2, triệt tiêu",
+        "H, đo, H: đo làm sập trạng thái, mất giao thoa, kết quả 50/50",
+        "Xác suất không âm nên đồng xu không giao thoa được",
+        "Máy thật cho counts qua Sampler; vector trạng thái chỉ có khi mô phỏng",
+        "Ghi dự đoán kèm σ = √(Np(1−p)) trước khi chạy",
+        "Checkpoint: 4 kata pass, sample() qua phép thử 25/75"
+      ],
+      "notes": "Checkpoint của module M2:\n- Kata 005, 006, 062, 063 pass.\n- `sample()` qua phép thử 25/75.\n- Xong `phase0/thuc_hanh_tuong_tac.py` chương 1, 3, 5.\n- Giải thích 'H, H' và 'H, đo, H' mà không nhìn ghi chú.\n\nThử thêm trên bàn thí nghiệm: [bài 7, Giao thoa triệt tiêu (H·H = I)](../../../slides/practice.html#ch-7), [bài 2, Đảo pha tạo |−⟩](../../../slides/practice.html#ch-2), [Quả cầu Bloch](../../../slides/practice.html#bloch).\n\nBài sau (M3a): các cổng một qubit và quả cầu Bloch.\n\nCâu hỏi tự kiểm: vì sao một phép đo xen giữa làm 'H, H' mất tác dụng? Với 400 shots và p = 0.5, bạn dự đoán số lần '0' là bao nhiêu, kèm sai số?"
+    }
+  ],
+  "scene": "quantum"
+}

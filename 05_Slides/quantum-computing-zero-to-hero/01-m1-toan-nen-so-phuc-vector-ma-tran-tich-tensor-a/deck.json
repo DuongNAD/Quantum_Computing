@@ -1,0 +1,401 @@
+{
+  "title": "M1a. Số phức, vector và ma trận unitary",
+  "lang": "vi",
+  "scene": "geometry",
+  "slides": [
+    {
+      "type": "title",
+      "id": "mo-dau",
+      "title": "Số phức, vector\nvà ma trận ++unitary++",
+      "subtitle": "Mọi phép tính trong khóa là nhân một ma trận phức nhỏ với một vector. Bài này dựng nền cho việc đó.",
+      "icon": "ph:function-duotone",
+      "source": "ROADMAP M1 · Vì sao học, Đầu ra",
+      "notes": "Mục tiêu của bài M1a (khoảng 20 phút):\n\n- Chuyển qua lại $a+bi \\leftrightarrow re^{i\\varphi}$, tính $|z|$, $\\arg z$, $\\bar z$ không cần máy.\n- Tính tích trong có liên hợp và hiểu vì sao `u @ v` sai với vector phức.\n- Viết đúng thứ tự ma trận của một mạch và kiểm tra $U^\\dagger U = I$.\n\nBài M1b tiếp theo lo phần tích tensor và toàn bộ phần thực hành của module (kata 001-004, TODO 1.5 của qsim, bài chứng minh thử thách).\n\nCách học: đọc từng slide, chép trang vở ra giấy, rồi làm phần luyện tập ở cuối trước khi xem đáp án."
+    },
+    {
+      "type": "flashcards",
+      "id": "kiem-nen",
+      "eyebrow": "Trước khi bắt đầu",
+      "title": "Kiểm nền: tự trả lời rồi lật thẻ",
+      "cards": [
+        {
+          "front": "$\\cos(\\pi/4)$ bằng bao nhiêu?",
+          "back": "$\\sqrt2/2 \\approx 0.7071$",
+          "icon": "ph:function-duotone"
+        },
+        {
+          "front": "Số 6 viết bằng 3 bit? Bit số 1 (đếm từ phải, từ 0) bằng mấy?",
+          "back": "`110`; bit số 1 bằng 1.",
+          "icon": "ph:grid-four-duotone"
+        },
+        {
+          "front": "$1 \\oplus 1 \\oplus 0$ bằng mấy?",
+          "back": "$0$",
+          "icon": "ph:puzzle-piece-duotone"
+        },
+        {
+          "front": "`np.array([[0,1],[1,0]]) @ np.array([1,0])` cho gì?",
+          "back": "`array([0, 1])`",
+          "icon": "ph:stack-duotone"
+        },
+        {
+          "front": "$\\log_2 1024$ bằng mấy?",
+          "back": "$10$",
+          "icon": "ph:target-duotone"
+        }
+      ],
+      "source": "ROADMAP.md · mục 2.3 Kiến thức nền cần có, Tự kiểm tra nhanh",
+      "notes": "Đây là bài đầu tiên của khóa nên chưa có bài trước để ôn. Thay vào đó, kiểm nhanh phần nền mà khóa giả định bạn đã có: lượng giác, số nhị phân, XOR, phép `@` của NumPy và log cơ số 2.\n\nTự trả lời từng câu ra giấy rồi mới lật thẻ. Sai từ hai câu trở lên thì dành khoảng 30 phút ôn lượng giác hoặc NumPy trước khi học tiếp (theo ROADMAP mục 2.3).\n\nCâu 2 quan trọng cho cả khóa: Qiskit đếm bit từ phải sang, bit số 0 là ký tự phải nhất của chuỗi."
+    },
+    {
+      "type": "agenda",
+      "title": "Lộ trình bài"
+    },
+    {
+      "type": "diagram",
+      "id": "mo-hinh",
+      "eyebrow": "Mô hình tư duy",
+      "title": "Trạng thái là vector, cổng là ma trận",
+      "code": "flowchart TD\n  A([\"Trạng thái: vector cột, chuẩn 1\"]) --> B[\"Cổng U: ma trận unitary\"]\n  B --> C([\"Trạng thái mới, chuẩn vẫn 1\"])\n  C --> D[\"Đo: xác suất = |biên độ|²\"]",
+      "text": "Cả khóa lặp lại một việc: nhân **ma trận unitary** với **vector số phức có chuẩn 1**, rồi lấy bình phương độ lớn khi đo.",
+      "steps": true,
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 17, 21, 23 (F1, F8, F3)",
+      "notes": "Vector trạng thái lượng tử là vector cột số phức có tổng bình phương độ lớn các phần tử bằng 1, tức chuẩn Euclid bằng 1 (Watrous, tr. 17).\n\nCổng lượng tử là ma trận unitary. Watrous chỉ ra: một ma trận là unitary khi và chỉ khi nó giữ nguyên chuẩn của mọi vector (tr. 23). Vì vậy nhân một cổng vào một trạng thái hợp lệ luôn ra một trạng thái hợp lệ.\n\nKhi đo theo cơ sở chuẩn, mỗi kết quả xuất hiện với xác suất bằng bình phương độ lớn của phần tử tương ứng (quy tắc Born, tr. 21; học kỹ ở M2).\n\nVì sao phải là số phức chứ không chỉ số thực? Vì biên độ mang pha. Pha không hiện trong xác suất của từng kết quả nhưng quyết định giao thoa. Hai phần tiếp theo dựng đúng hai công cụ đó: số phức, rồi vector và ma trận.",
+      "scene": "none"
+    },
+    {
+      "type": "section",
+      "title": "Số phức",
+      "subtitle": "Một số, hai cách nhìn: tọa độ hoặc độ dài và góc",
+      "icon": "ph:arrows-clockwise-duotone"
+    },
+    {
+      "type": "formula",
+      "id": "so-phuc",
+      "eyebrow": "Hai cách viết một số phức",
+      "title": "Tọa độ, hoặc độ dài và góc",
+      "formula": "z = a + bi = r\\,e^{i\\varphi}",
+      "legend": [
+        {
+          "symbol": "r = |z| = \\sqrt{a^2+b^2}",
+          "meaning": "độ dài (module)"
+        },
+        {
+          "symbol": "\\varphi = \\arg z",
+          "meaning": "pha (góc), tính bằng atan2(b, a)"
+        },
+        {
+          "symbol": "\\bar z = a - bi",
+          "meaning": "liên hợp (conjugate): lật dấu phần ảo"
+        },
+        {
+          "symbol": "|z|^2 = z\\bar z = a^2+b^2",
+          "meaning": "đại lượng cho ra xác suất"
+        }
+      ],
+      "text": "Cùng một điểm trên mặt phẳng phức: tọa độ $(a, b)$, hoặc độ dài $r$ và góc $\\varphi$.",
+      "source": "docs/ky-hieu-toan.md · mục 3, dòng 42-52",
+      "notes": "Ví dụ tính tay: $z = 1 + i\\sqrt3$.\n\n- $r = \\sqrt{1 + 3} = 2$.\n- Điểm $(1, \\sqrt3)$ nằm ở góc phần tư thứ nhất và $\\tan\\varphi = \\sqrt3$, nên $\\varphi = \\pi/3$.\n- Vậy $z = 2e^{i\\pi/3}$.\n- $\\bar z = 1 - i\\sqrt3$ và $z\\bar z = 1 + 3 = 4 = r^2$.\n\nVì sao dùng atan2(b, a) chứ không dùng arctan(b/a)? arctan chỉ trả góc trong khoảng $(-\\pi/2, \\pi/2)$ nên không phân biệt được $(1, 1)$ với $(-1, -1)$; atan2 nhìn dấu của cả a và b nên đặt góc vào đúng góc phần tư.\n\nGhi nhớ: $|z|^2 = z\\bar z$, không phải $z^2$. Ví dụ $z = 2i$ thì $z^2 = -4$, còn $z\\bar z = 2i\\cdot(-2i) = 4$.\n\nCác số cụ thể trong phần khởi động của bài M1b ($|3+4i|$, $\\arg(i)$, ...) cố ý không giải ở đây: bạn sẽ tự dự đoán chúng.",
+      "scene": "none"
+    },
+    {
+      "type": "split",
+      "id": "pha-la-quay",
+      "eyebrow": "Công thức Euler",
+      "title": "Nhân với $e^{i\\varphi}$ là quay",
+      "text": "$e^{i\\varphi} = \\cos\\varphi + i\\sin\\varphi$ có độ dài 1. Nhân $z$ với nó thì **góc cộng thêm $\\varphi$, độ dài giữ nguyên**.",
+      "items": [
+        {
+          "text": "$e^{i\\pi} = -1$: quay nửa vòng",
+          "icon": "ph:arrows-clockwise-duotone"
+        },
+        {
+          "text": "Pha không hiện trong $|z|^2$ nhưng quyết định giao thoa",
+          "icon": "ph:lightning-duotone"
+        },
+        {
+          "text": "Python viết số ảo là `1j`, không phải `j`",
+          "icon": "ph:pencil-duotone"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' fill='none' stroke-width='3' stroke-linecap='round' font-family='sans-serif'><line x1='40' y1='190' x2='360' y2='190' stroke='#94a3b8' opacity='.7'/><line x1='200' y1='345' x2='200' y2='35' stroke='#94a3b8' opacity='.7'/><circle cx='200' cy='190' r='140' stroke='#94a3b8' stroke-dasharray='6 9' opacity='.8'/><line x1='200' y1='190' x2='331.6' y2='142.1' stroke='#5eead4' stroke-width='5'/><circle cx='331.6' cy='142.1' r='8' fill='#5eead4'/><line x1='200' y1='190' x2='224.3' y2='52.1' stroke='#f59e0b' stroke-width='5'/><circle cx='224.3' cy='52.1' r='8' fill='#f59e0b'/><path d='M256.4 169.5 A60 60 0 0 0 210.4 130.9' stroke='#f59e0b' stroke-dasharray='5 6'/><g stroke='none' font-size='26'><text x='345' y='136' fill='#5eead4'>z</text><text x='240' y='128' fill='#f59e0b'>φ</text><text x='240' y='50' fill='#f59e0b'>e<tspan dy='-11' font-size='17'>iφ</tspan><tspan dy='11'>z</tspan></text><text x='345' y='216' font-size='18' fill='#94a3b8'>Re</text><text x='166' y='40' font-size='18' fill='#94a3b8'>Im</text><text x='200' y='378' font-size='18' fill='#cbd5e1' text-anchor='middle'>cùng đường tròn: độ dài giữ nguyên</text></g></svg>",
+        "fit": "contain",
+        "alt": "Mặt phẳng phức: mũi tên z quay thêm góc phi thành e mũ i phi nhân z, hai mũi tên cùng nằm trên một đường tròn nên độ dài không đổi"
+      },
+      "source": "docs/ky-hieu-toan.md · mục 3, dòng 52-56; ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Vì sao nhân là quay? Viết $z = re^{i\\theta}$. Khi đó $e^{i\\varphi}z = re^{i(\\theta+\\varphi)}$: độ dài vẫn là $r$, góc tăng thêm $\\varphi$. Tổng quát, nhân hai số phức thì **nhân độ dài, cộng góc**.\n\nHệ quả cho lượng tử: $|e^{i\\varphi}z|^2 = |z|^2$, nên nhân một biên độ với một pha không đổi xác suất của riêng biên độ đó. Nhưng khi hai biên độ cùng đổ vào một kết quả, chúng **cộng** với nhau như hai mũi tên: cùng hướng thì dài ra, ngược hướng thì triệt tiêu. Đó là giao thoa, và pha quyết định hướng của mũi tên (M2 sẽ cho bạn thấy giao thoa trong một mạch thật).\n\nTrong Python, `1j` là đơn vị ảo. Viết `j` trơn thì Python hiểu là tên biến và báo lỗi nếu chưa có biến đó; phải có số đứng trước chữ j.",
+      "scene": "none"
+    },
+    {
+      "type": "section",
+      "title": "Vector và ma trận",
+      "subtitle": "Tích trong, thứ tự cổng và ma trận unitary",
+      "icon": "ph:grid-four-duotone"
+    },
+    {
+      "type": "formula",
+      "id": "tich-trong",
+      "eyebrow": "Tích trong (inner product)",
+      "title": "Liên hợp vector thứ nhất",
+      "formula": "\\langle u|v\\rangle = \\sum_k \\bar u_k\\, v_k",
+      "legend": [
+        {
+          "symbol": "\\langle u|",
+          "meaning": "bra: chuyển vị liên hợp của ket $|u\\rangle$"
+        },
+        {
+          "symbol": "\\bar u_k",
+          "meaning": "liên hợp từng phần tử của vector thứ nhất"
+        },
+        {
+          "symbol": "\\|v\\| = \\sqrt{\\langle v|v\\rangle}",
+          "meaning": "chuẩn; trạng thái hợp lệ có chuẩn 1"
+        },
+        {
+          "symbol": "\\langle u|v\\rangle = 0",
+          "meaning": "hai vector trực giao"
+        }
+      ],
+      "text": "Nhờ liên hợp, $\\langle v|v\\rangle = \\sum_k |v_k|^2$ là một số thực không âm.",
+      "source": "Watrous, Lesson 3 Sec. 3.2, tr. 77 (F4); Lesson 1 Sec. 1.2, tr. 17 (F1); docs/ky-hieu-toan.md · mục 1",
+      "notes": "Ket $|v\\rangle$ là vector cột; bra $\\langle v|$ là vector hàng, thu được bằng cách chuyển vị rồi liên hợp từng phần tử. Tích trong $\\langle u|v\\rangle$ là bra nhân ket, nên các phần tử của vector **thứ nhất** bị liên hợp.\n\nVì sao bắt buộc liên hợp? Ta muốn $\\langle v|v\\rangle$ là bình phương độ dài, tức một số thực không âm. Với $v_k = a + bi$: $\\bar v_k v_k = a^2 + b^2 \\ge 0$. Không liên hợp thì $v_k v_k = a^2 - b^2 + 2abi$, có thể âm hoặc phức. Ví dụ $(1, i)$ không liên hợp cho $1 + i^2 = 0$: một vector khác 0 lại có \"độ dài\" bằng 0, vô lý.\n\nTrạng thái hợp lệ có $\\|v\\| = 1$, tức tổng các $|v_k|^2$ bằng 1. Tích trong bằng 0 nghĩa là hai trạng thái trực giao.",
+      "scene": "none"
+    },
+    {
+      "type": "predict",
+      "id": "du-doan-vdot",
+      "eyebrow": "Dự đoán rồi chạy",
+      "title": "`u @ v` hay `np.vdot(u, v)`?",
+      "question": "Hai dòng `print` in ra gì? Theo dòng nào thì $u \\perp v$?",
+      "lang": "python",
+      "code": "import numpy as np\nu = np.array([1, 1j])   # (1, i)\nv = np.array([1, -1j])  # (1, -i)\nprint(u @ v)\nprint(np.vdot(u, v))",
+      "output": "(2+0j)\n0j",
+      "explain": "`@` không liên hợp: $1 + i\\cdot(-i) = 2$. `np.vdot` liên hợp $u$ trước: $1 + (-i)(-i) = 0$, nên $u \\perp v$.",
+      "hints": [
+        "$\\bar i$ bằng bao nhiêu, và `@` có tự lấy liên hợp không?"
+      ],
+      "source": "Đoạn code ví dụ viết cho slide; đầu ra lấy từ lần chạy thật (Python 3.11, NumPy 2.2.6) · ROADMAP M1 · Kiến thức cốt lõi, Hiểu lầm 1",
+      "notes": "Đây là lỗi phổ biến nhất khi chuyển từ vector thực sang vector phức: với số thực, `u @ v` và tích trong trùng nhau nên thói quen cũ không bị phạt. Với số phức thì khác.\n\n`np.vdot(u, v)` liên hợp đối số **thứ nhất**, khớp đúng định nghĩa $\\langle u|v\\rangle$. Cách tự kiểm: tính $\\langle v|v\\rangle$ của một vector bất kỳ; kết quả phải là số thực dương. Nếu ra số âm hoặc có phần ảo thì bạn đã quên liên hợp.\n\nMuốn tự chạy: dán sáu dòng này vào một file nháp hoặc cửa sổ Python tương tác. Ghi lỗi sai (nếu có) vào sổ lỗi: dự đoán của bạn, kết quả thật, và quy tắc đúng.",
+      "scene": "none"
+    },
+    {
+      "type": "split",
+      "id": "thu-tu-cong",
+      "eyebrow": "Thứ tự ma trận",
+      "title": "Mạch \"A rồi B\" có ma trận $BA$",
+      "text": "Ma trận tác động từ **phải sang trái**: cổng áp trước đứng sát vector. Đọc mạch từ trái sang phải, viết ma trận từ phải sang trái.",
+      "items": [
+        {
+          "text": "$B(A|\\psi\\rangle) = (BA)|\\psi\\rangle$"
+        },
+        {
+          "text": "Hai cổng thường không giao hoán: $BA \\ne AB$"
+        },
+        {
+          "text": "A rồi B rồi C cho ma trận $CBA$"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 320' fill='none' stroke-width='3' stroke-linecap='round' font-family='sans-serif'><line x1='95' y1='90' x2='500' y2='90' stroke='#cbd5e1'/><rect x='160' y='50' width='80' height='80' rx='14' fill='#1e293b' stroke='#f59e0b'/><rect x='320' y='50' width='80' height='80' rx='14' fill='#1e293b' stroke='#5eead4'/><path d='M170 152 H390' stroke='#94a3b8'/><path d='M380 144 L392 152 L380 160' stroke='#94a3b8'/><path d='M390 212 H170' stroke='#94a3b8'/><path d='M180 204 L168 212 L180 220' stroke='#94a3b8'/><g stroke='none' text-anchor='middle'><text x='52' y='101' font-size='30' fill='#e2e8f0'>|ψ⟩</text><text x='200' y='101' font-size='32' font-weight='700' fill='#f59e0b'>A</text><text x='360' y='101' font-size='32' font-weight='700' fill='#5eead4'>B</text><text x='280' y='186' font-size='18' fill='#cbd5e1'>đọc mạch: trái sang phải</text><text x='280' y='262' font-size='36' fill='#e2e8f0'><tspan fill='#5eead4' font-weight='700'>B</tspan> · <tspan fill='#f59e0b' font-weight='700'>A</tspan> · |ψ⟩</text><text x='280' y='304' font-size='18' fill='#cbd5e1'>tác động: phải sang trái</text></g></svg>",
+        "alt": "Mạch: psi đi qua cổng A rồi cổng B; bên dưới là biểu thức B nhân A nhân psi, A đứng sát psi"
+      },
+      "source": "ROADMAP M1 · Kiến thức cốt lõi, Hiểu lầm 2; docs/ky-hieu-toan.md · mục 8 (đọc mạch từ trái sang phải)",
+      "notes": "Trong sơ đồ mạch, thời gian chạy từ trái sang phải: $|\\psi\\rangle$ gặp A trước, rồi mới gặp B. Viết bằng đại số: trạng thái sau A là $A|\\psi\\rangle$; B tác động lên kết quả đó nên ra $B(A|\\psi\\rangle)$. Phép nhân ma trận có tính kết hợp, nên đó chính là $(BA)|\\psi\\rangle$.\n\nVì vậy ma trận tổng viết theo thứ tự **ngược** với thứ tự đọc mạch. Thói quen viết $AB$ theo thứ tự đọc là sai, và vì hai cổng thường không giao hoán nên sai này đổi kết quả thật (quiz ở phần luyện tập cho bạn thấy một ví dụ).\n\nCách tự kiểm: viết ma trận tổng xong, thử tay trên $|0\\rangle$ và so với việc áp từng cổng một.",
+      "scene": "none"
+    },
+    {
+      "type": "formula",
+      "id": "unitary",
+      "eyebrow": "Cổng lượng tử hợp lệ",
+      "title": "Ma trận unitary",
+      "formula": "U^\\dagger U = I = U U^\\dagger",
+      "legend": [
+        {
+          "symbol": "U^\\dagger",
+          "meaning": "chuyển vị rồi liên hợp từng phần tử (đọc: U dagger)"
+        },
+        {
+          "symbol": "U^{-1} = U^\\dagger",
+          "meaning": "cổng nào cũng đảo ngược được bằng dagger của nó"
+        },
+        {
+          "symbol": "\\|Uv\\| = \\|v\\|",
+          "meaning": "giữ nguyên chuẩn của mọi vector"
+        }
+      ],
+      "text": "U là unitary **khi và chỉ khi** U giữ nguyên chuẩn: trạng thái vào hợp lệ thì trạng thái ra cũng hợp lệ.",
+      "source": "Watrous, Lesson 1 Sec. 1.2, tr. 22-23 (F2, F3); docs/ky-hieu-toan.md · mục 4, dòng 64-72",
+      "notes": "$U^\\dagger$ (đọc là U dagger) là chuyển vị liên hợp: đổi hàng thành cột rồi lật dấu phần ảo của từng phần tử. Ma trận vuông $U$ là unitary khi $U^\\dagger U = I$ (và khi đó cũng có $UU^\\dagger = I$).\n\nHai hệ quả dùng suốt khóa:\n\n- Nghịch đảo của một cổng chính là dagger của nó, nên mọi mạch chỉ gồm cổng unitary đều chạy ngược được.\n- Unitary giữ nguyên chuẩn: $\\|Uv\\| = \\|v\\|$ với mọi $v$. Đó là lý do trạng thái sau cổng vẫn có tổng xác suất bằng 1. Bài M1b có một thử thách: tự chứng minh điều này từ $U^\\dagger U = I$.\n\nVí dụ quen thuộc trong qsim.py: X đổi chỗ hai phần tử, nên $X^\\dagger = X$ và $XX = I$.\n\nCách kiểm trong NumPy mà file qsim.py gợi ý ở TODO 1.1: nhân $U$ với chuyển vị liên hợp của nó rồi so với ma trận đơn vị.",
+      "scene": "none"
+    },
+    {
+      "type": "palace",
+      "id": "nha-m1a",
+      "title": "Một vòng quanh nhà",
+      "subtitle": "Sáu ý của bài M1a, sáu chỗ quen trong nhà bạn",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "Trạng thái: vector cột, chuẩn 1",
+          "hook": "Tấm thảm chùi chân dài đúng một mét: ai bước vào cũng đứng thẳng thành cột",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "Số phức: độ dài r, góc φ",
+          "hook": "Mỗi chiếc giày là một mũi tên: dây giày dài r, mũi giày chỉ góc φ",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "Nhân pha: quay, không đổi độ dài",
+          "hook": "Ngồi lên sofa xoay: ghế quay tròn mà bạn không cao lên, không thấp đi",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "Ti vi",
+          "item": "Tích trong: liên hợp vector đầu",
+          "hook": "Cái remote thứ nhất phải soi gương lật phần ảo thì ti vi mới chịu bật",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "Mạch A rồi B: ma trận BA",
+          "hook": "Đĩa A đặt trước nằm sát mặt bàn, đĩa B chồng lên: nhìn xuống thấy B trước",
+          "icon": "ph:fork-knife-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "Unitary: tua ngược được bằng dagger",
+          "hook": "Tủ lạnh có nút U dagger: món vừa đông đá bấm một cái là về như cũ",
+          "icon": "ph:snowflake-duotone"
+        }
+      ],
+      "source": "Neo trí nhớ cho F1, F2, F3, F4 và ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Đi chậm từng trạm. Ở mỗi trạm, nhắm mắt hình dung cảnh trong câu móc nối thật rõ (màu sắc, kích thước, chuyển động), rồi nói to ý cần nhớ.\n\nVì sao các cảnh này khớp với ý:\n\n- Thảm dài đúng một mét, người đứng thành cột: vector cột có chuẩn 1.\n- Chiếc giày là mũi tên: số phức là độ dài cộng góc.\n- Sofa xoay mà bạn không đổi chiều cao: nhân $e^{i\\varphi}$ chỉ quay.\n- Remote thứ nhất soi gương: vector thứ nhất bị liên hợp.\n- Đĩa đặt trước nằm sát bàn: cổng áp trước đứng sát vector, ngoài cùng bên trái là cổng áp sau cùng.\n- Nút U dagger trên tủ lạnh: $U^\\dagger$ gỡ tác dụng của $U$.\n\nCuối bài bạn sẽ đi lại vòng này với các ý bị che."
+    },
+    {
+      "type": "notebook",
+      "id": "vo-m1a",
+      "title": "Số phức, tích trong, unitary",
+      "page": "M1a",
+      "lines": [
+        "Trạng thái: vector cột số phức, chuẩn 1. Cổng: ma trận unitary.",
+        "= z = a+bi = re^{i\\varphi},\\quad |z|^2 = z\\bar z = a^2+b^2",
+        "= e^{i\\varphi} = \\cos\\varphi + i\\sin\\varphi",
+        "Nhân $e^{i\\varphi}$: quay, độ dài giữ nguyên. Python viết `1j`.",
+        "= \\langle u|v\\rangle = \\textstyle\\sum_k \\bar u_k v_k",
+        "! Tích trong dùng `np.vdot(u, v)`, không dùng `u @ v`.",
+        "! Mạch A rồi B có ma trận BA; unitary: $U^\\dagger U = I$.",
+        "@ Sofa xoay = nhân pha; chồng đĩa trên bàn ăn = BA"
+      ],
+      "source": "Polaris outline M1 · Trang vở gợi ý; ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Chép từng dòng ra vở bằng tay khi nó hiện ra. Dòng có dấu chấm than là dòng phải thuộc; dòng cuối là móc nối trí nhớ, ghi ở lề cạnh ý tương ứng.\n\nTự kiểm sau khi chép: che trang vở, viết lại công thức tích trong và quy tắc thứ tự ma trận từ trí nhớ."
+    },
+    {
+      "type": "section",
+      "title": "Luyện tập",
+      "subtitle": "Tự trả lời trước, xem giải thích sau",
+      "icon": "ph:target-duotone"
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-1-tru-i",
+      "eyebrow": "Tự kiểm tra 1",
+      "question": "$|1-i|$ và $\\arg(1-i)$ bằng bao nhiêu?",
+      "options": [
+        {
+          "text": "$\\sqrt2$ và $-\\pi/4$",
+          "explain": "$\\sqrt{1^2 + (-1)^2} = \\sqrt2$; điểm $(1, -1)$ nằm dưới trục thực nên góc là $-\\pi/4$."
+        },
+        {
+          "text": "$\\sqrt2$ và $\\pi/4$",
+          "explain": "Đó là góc của $1 + i$. Phần ảo âm nên điểm nằm dưới trục thực, góc âm."
+        },
+        {
+          "text": "$2$ và $-\\pi/4$",
+          "explain": "$2$ là $|z|^2$; độ dài phải lấy căn."
+        },
+        {
+          "text": "$0$ và $-\\pi/4$",
+          "explain": "Nhầm khi bình phương cả $i$: $1 + (-i)^2 = 0$. Công thức dùng $a^2 + b^2$ với $b = -1$ là số thực."
+        }
+      ],
+      "answer": 0,
+      "explanation": "Với $a = 1$, $b = -1$: $|z| = \\sqrt{a^2+b^2} = \\sqrt2$ và $\\arg z = \\text{atan2}(-1, 1) = -\\pi/4$ (viết cách khác là $7\\pi/4$, cùng một góc).",
+      "icon": "ph:function-duotone",
+      "source": "ROADMAP M1 · Tự kiểm tra câu 1; docs/ky-hieu-toan.md · mục 3",
+      "notes": "Vẽ điểm $(1, -1)$ lên mặt phẳng phức trước khi tính: nhìn hình là biết góc âm và độ dài bằng đường chéo hình vuông cạnh 1."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-2-thu-tu",
+      "eyebrow": "Tự kiểm tra 2",
+      "question": "Mạch áp **X rồi H** lên $|0\\rangle$. Biết X đổi $|0\\rangle \\leftrightarrow |1\\rangle$, H đưa $|0\\rangle \\mapsto (1,1)/\\sqrt2$ và $|1\\rangle \\mapsto (1,-1)/\\sqrt2$. Ma trận tổng và trạng thái cuối là gì?",
+      "options": [
+        {
+          "text": "$HX$, trạng thái cuối $(1, -1)/\\sqrt2$",
+          "explain": "X áp trước nên đứng sát vector: $HX|0\\rangle = H|1\\rangle$."
+        },
+        {
+          "text": "$XH$, trạng thái cuối $(1, 1)/\\sqrt2$",
+          "explain": "Viết theo thứ tự đọc mạch là ngược; $XH$ là mạch H rồi X."
+        },
+        {
+          "text": "$XH$ hay $HX$ đều như nhau",
+          "explain": "Hai cổng thường không giao hoán: ở đây hai thứ tự cho hai trạng thái khác dấu."
+        }
+      ],
+      "answer": 0,
+      "explanation": "Cổng áp trước đứng bên phải: $HX|0\\rangle = H|1\\rangle = (1, -1)/\\sqrt2$. Thứ tự ngược cho $XH|0\\rangle = X(1, 1)/\\sqrt2 = (1, 1)/\\sqrt2$, một trạng thái khác.",
+      "icon": "ph:stack-duotone",
+      "source": "ROADMAP M1 · Hiểu lầm 2; qsim/qsim.py dòng 35, 38 (X và H)",
+      "notes": "Tự kiểm lại bằng tay theo hai cách: áp từng cổng một lên vector, rồi nhân ma trận tổng với vector. Hai cách phải ra cùng kết quả; nếu khác thì thứ tự ma trận đã bị viết ngược."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-unitary",
+      "eyebrow": "Bài tập",
+      "title": "Ma trận nào là cổng hợp lệ?",
+      "level": "medium",
+      "problem": "Tính $U^\\dagger U$ cho $A = \\tfrac{1}{\\sqrt2}\\begin{pmatrix}1 & i\\\\ i & 1\\end{pmatrix}$ và $B = \\begin{pmatrix}1 & 1\\\\ 0 & 1\\end{pmatrix}$. Ma trận nào là unitary?",
+      "time": 240,
+      "hints": [
+        "Viết $A^\\dagger$: chuyển vị rồi lật dấu phần ảo.",
+        "Với B, thử tính $B|1\\rangle$: chuẩn còn bằng 1 không?"
+      ],
+      "solution": [
+        "$A^\\dagger A = \\tfrac12\\begin{pmatrix}1 & -i\\\\ -i & 1\\end{pmatrix}\\begin{pmatrix}1 & i\\\\ i & 1\\end{pmatrix} = \\tfrac12\\begin{pmatrix}2 & 0\\\\ 0 & 2\\end{pmatrix} = I$",
+        "$B^\\dagger B = \\begin{pmatrix}1 & 0\\\\ 1 & 1\\end{pmatrix}\\begin{pmatrix}1 & 1\\\\ 0 & 1\\end{pmatrix} = \\begin{pmatrix}1 & 1\\\\ 1 & 2\\end{pmatrix} \\ne I$",
+        "Kiểm chéo: $B|1\\rangle = (1, 1)$ có chuẩn $\\sqrt2 \\ne 1$"
+      ],
+      "answer": "Chỉ **A** là unitary; B không phải cổng lượng tử.",
+      "source": "Mở rộng · bài luyện áp dụng F2, F3 (Watrous, Lesson 1 Sec. 1.2, tr. 22-23)",
+      "notes": "Bài này luyện hai cách nhìn của cùng một định nghĩa: kiểm $U^\\dagger U = I$ bằng đại số, hoặc tìm một vector bị đổi chuẩn.\n\nChi tiết phép nhân $A^\\dagger A$ (bỏ thừa số $\\tfrac12$): phần tử (1,1) là $1\\cdot1 + (-i)(i) = 1 + 1 = 2$; phần tử (1,2) là $1\\cdot i + (-i)\\cdot1 = 0$; phần tử (2,1) là $(-i)\\cdot1 + 1\\cdot i = 0$; phần tử (2,2) là $(-i)(i) + 1 = 2$.\n\nMột vector bị đổi chuẩn là đủ để kết luận ma trận không unitary; còn muốn khẳng định là unitary thì phải kiểm $U^\\dagger U = I$ (hoặc chứng minh mọi vector giữ chuẩn).\n\nLưu ý $(-i)(i) = -i^2 = 1$: đây là chỗ hay nhầm dấu nhất.",
+      "scene": "none"
+    },
+    {
+      "type": "palace",
+      "from": "nha-m1a",
+      "mode": "recall",
+      "title": "Đi lại một vòng quanh nhà",
+      "notes": "Ở mỗi trạm, nói to ý cần nhớ trước khi bấm mũi tên để kiểm. Trạm nào chưa nhớ thì quay lại slide tương ứng và đọc phần ghi chú."
+    },
+    {
+      "type": "summary",
+      "id": "tong-ket-m1a",
+      "title": "Ghi nhớ",
+      "items": [
+        "Trạng thái là vector cột số phức có chuẩn 1; cổng là ma trận unitary",
+        "$z = a+bi = re^{i\\varphi}$ và $|z|^2 = z\\bar z$",
+        "Nhân $e^{i\\varphi}$ là quay: độ dài giữ nguyên",
+        "Tích trong liên hợp vector thứ nhất: `np.vdot`, không phải `@`",
+        "Mạch A rồi B có ma trận $BA$",
+        "Unitary: $U^\\dagger U = I$, giữ nguyên chuẩn và đảo ngược được"
+      ],
+      "source": "ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Bài tiếp theo (M1b): tích tensor để ghép hai hệ, rồi phần thực hành của module: khởi động với 5 dự đoán, kata 001-004, tensor tính tay, TODO 1.5 của qsim và bài chứng minh thử thách.\n\nTrước khi sang M1b, trả lời được không cần nhìn: vì sao tích trong phải liên hợp vector thứ nhất?"
+    }
+  ]
+}

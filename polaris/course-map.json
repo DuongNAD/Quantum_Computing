@@ -1,0 +1,204 @@
+{
+  "courseDir": "D:\\02_Learning_Knowledge\\Quantum_Computing\\05_Slides\\quantum-computing-zero-to-hero",
+  "updated": "2026-12-10",
+  "lessons": [
+    {
+      "module": "M1",
+      "part": "a",
+      "dir": "01-m1-toan-nen-so-phuc-vector-ma-tran-tich-tensor-a",
+      "title": "M1 - Toán nền: số phức, vector, ma trận, tích tensor: Khái niệm cốt lõi",
+      "theme": "aurora",
+      "icon": "ph:arrows-clockwise-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M1",
+      "part": "b",
+      "dir": "02-m1-toan-nen-so-phuc-vector-ma-tran-tich-tensor-b",
+      "title": "M1 - Toán nền: số phức, vector, ma trận, tích tensor: Thực hành và Mổ xẻ",
+      "theme": "daylight",
+      "icon": "ph:bug-beetle-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M2",
+      "part": "a",
+      "dir": "03-m2-qubit-bien-do-va-phep-do-a",
+      "title": "M2 - Qubit, biên độ và phép đo: Khái niệm cốt lõi",
+      "theme": "titanium",
+      "icon": "ph:wrench-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M2",
+      "part": "b",
+      "dir": "04-m2-qubit-bien-do-va-phep-do-b",
+      "title": "M2 - Qubit, biên độ và phép đo: Thực hành và Mổ xẻ",
+      "theme": "ocean",
+      "icon": "ph:shield-check-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M3",
+      "part": "a",
+      "dir": "05-m3-cong-1-qubit-va-qua-cau-bloch-a",
+      "title": "M3 - Cổng 1 qubit và quả cầu Bloch: Khái niệm cốt lõi",
+      "theme": "sunset",
+      "icon": "ph:cpu-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M3",
+      "part": "b",
+      "dir": "06-m3-cong-1-qubit-va-qua-cau-bloch-b",
+      "title": "M3 - Cổng 1 qubit và quả cầu Bloch: Thực hành và Mổ xẻ",
+      "theme": "forest",
+      "icon": "ph:plugs-connected-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M4",
+      "part": "a",
+      "dir": "07-m4-he-nhieu-qubit-va-vuong-viu-a",
+      "title": "M4 - Hệ nhiều qubit và vướng víu: Khái niệm cốt lõi",
+      "theme": "paper",
+      "icon": "ph:magnifying-glass-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M4",
+      "part": "b",
+      "dir": "08-m4-he-nhieu-qubit-va-vuong-viu-b",
+      "title": "M4 - Hệ nhiều qubit và vướng víu: Thực hành và Mổ xẻ",
+      "theme": "liquid",
+      "icon": "ph:code-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M5",
+      "part": "a",
+      "dir": "09-m5-mo-hinh-mach-va-qiskit-co-ban-a",
+      "title": "M5 - Mô hình mạch và Qiskit cơ bản: Khái niệm cốt lõi",
+      "theme": "aurora",
+      "icon": "ph:cloud-sun-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M5",
+      "part": "b",
+      "dir": "10-m5-mo-hinh-mach-va-qiskit-co-ban-b",
+      "title": "M5 - Mô hình mạch và Qiskit cơ bản: Thực hành và Mổ xẻ",
+      "theme": "daylight",
+      "icon": "ph:tree-structure-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M6",
+      "part": "a",
+      "dir": "11-m6-giao-thuc-superdense-coding-va-teleportation-a",
+      "title": "M6 - Giao thức: superdense coding và teleportation: Khái niệm cốt lõi",
+      "theme": "titanium",
+      "icon": "ph:shield-warning-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M6",
+      "part": "b",
+      "dir": "12-m6-giao-thuc-superdense-coding-va-teleportation-b",
+      "title": "M6 - Giao thức: superdense coding và teleportation: Thực hành và Mổ xẻ",
+      "theme": "ocean",
+      "icon": "ph:flag-checkered-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M7",
+      "part": "a",
+      "dir": "13-m7-oracle-phase-kickback-deutsch-jozsa-bernstein-vazirani-a",
+      "title": "M7 - Oracle, phase kickback, Deutsch-Jozsa, Bernstein-Vazirani: Khái niệm cốt lõi",
+      "theme": "sunset",
+      "icon": "ph:books-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M7",
+      "part": "b",
+      "dir": "14-m7-oracle-phase-kickback-deutsch-jozsa-bernstein-vazirani-b",
+      "title": "M7 - Oracle, phase kickback, Deutsch-Jozsa, Bernstein-Vazirani: Thực hành và Mổ xẻ",
+      "theme": "forest",
+      "icon": "ph:arrows-clockwise-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M8",
+      "part": "a",
+      "dir": "15-m8-thuat-toan-grover-a",
+      "title": "M8 - Thuật toán Grover: Khái niệm cốt lõi",
+      "theme": "paper",
+      "icon": "ph:bug-beetle-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M8",
+      "part": "b",
+      "dir": "16-m8-thuat-toan-grover-b",
+      "title": "M8 - Thuật toán Grover: Thực hành và Mổ xẻ",
+      "theme": "liquid",
+      "icon": "ph:wrench-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M9",
+      "part": "a",
+      "dir": "17-m9-qft-uoc-luong-pha-va-phac-thao-shor-a",
+      "title": "M9 - QFT, ước lượng pha và phác thảo Shor: Khái niệm cốt lõi",
+      "theme": "aurora",
+      "icon": "ph:shield-check-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M9",
+      "part": "b",
+      "dir": "18-m9-qft-uoc-luong-pha-va-phac-thao-shor-b",
+      "title": "M9 - QFT, ước lượng pha và phác thảo Shor: Thực hành và Mổ xẻ",
+      "theme": "daylight",
+      "icon": "ph:cpu-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M10",
+      "part": "a",
+      "dir": "19-m10-nhieu-va-nhap-mon-sua-loi-luong-tu-a",
+      "title": "M10 - Nhiễu và nhập môn sửa lỗi lượng tử: Khái niệm cốt lõi",
+      "theme": "titanium",
+      "icon": "ph:plugs-connected-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M10",
+      "part": "b",
+      "dir": "20-m10-nhieu-va-nhap-mon-sua-loi-luong-tu-b",
+      "title": "M10 - Nhiễu và nhập môn sửa lỗi lượng tử: Thực hành và Mổ xẻ",
+      "theme": "ocean",
+      "icon": "ph:magnifying-glass-duotone",
+      "minutes": 25
+    },
+    {
+      "module": "M11",
+      "part": "a",
+      "dir": "21-m11-chay-mach-trong-qiskit-transpile-primitives-backend-gia-lap-a",
+      "title": "M11 - Chạy mạch trong Qiskit: transpile, primitives, backend giả lập: Khái niệm cốt lõi",
+      "theme": "sunset",
+      "icon": "ph:code-duotone",
+      "minutes": 20
+    },
+    {
+      "module": "M11",
+      "part": "b",
+      "dir": "22-m11-chay-mach-trong-qiskit-transpile-primitives-backend-gia-lap-b",
+      "title": "M11 - Chạy mạch trong Qiskit: transpile, primitives, backend giả lập: Thực hành và Mổ xẻ",
+      "theme": "forest",
+      "icon": "ph:cloud-sun-duotone",
+      "minutes": 25
+    }
+  ]
+}

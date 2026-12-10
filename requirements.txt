@@ -1,7 +1,7 @@
-# Môi trường Quantum Zero→Hero — Python 3.11+
-# Cài lại từ đầu:
-#   python3.11 -m venv .venv && source .venv/bin/activate
-#   pip install -r requirements.txt
+# Môi trường Quantum Computing từ số 0 — Python 3.11
+# Cài lại từ đầu: xem README.md, mục "Cài môi trường" (Windows, PowerShell):
+#   py -3.11 -m venv $env:USERPROFILE\venvs\quantum    (venv ở ổ C:, không đặt trên SSD)
+#   & $env:USERPROFILE\venvs\quantum\Scripts\python.exe -m pip install -r requirements.txt
 
 qiskit==2.5.1
 qiskit-aer==0.17.2

@@ -204,7 +204,7 @@
   function fmtAngle(t) {
     const u = t / Math.PI;
     const r = Math.round(u * 8) / 8;
-    if (FRAC[Math.abs(r)]) return (r < 0 ? "−" : "") + FRAC[Math.abs(r)];
+    if (Math.abs(u - r) < 1e-9 && FRAC[Math.abs(r)]) return (r < 0 ? "−" : "") + FRAC[Math.abs(r)];
     return u.toFixed(2) + "π";
   }
 
@@ -344,8 +344,10 @@
   function renderBloch(box, st) {
     const v = bloch(st);
     const R = 68, cx = 88, cy = 88;
-    /* chiếu đẳng cự: nhìn từ hướng (1, -1, 0.6) cho dễ đọc cả 3 trục */
-    const px = function (x, y, z) { return [cx + (x * 0.87 - y * 0.5) * R, cy - (z - (x * 0.29 + y * 0.5) * 0.42) * R]; };
+    /* chiếu trực giao nghiêng: +y sang phải, +z hướng lên, +x hướng về phía người xem
+       (xuống-trái); hệ tay phải: phải × lên = hướng về người xem. Đường xích đạo là
+       ellipse rx = R, ry = 0.3R. */
+    const px = function (x, y, z) { return [cx + (-x * 0.5 + y * 0.87) * R, cy - (z - (x * 0.87 + y * 0.5) * 0.3) * R]; };
     const tip = px(v.x, v.y, v.z);
     const axis = function (x, y, z, lab, col) {
       const a = px(-x, -y, -z), b = px(x, y, z);
@@ -357,7 +359,7 @@
     box.innerHTML =
       '<svg viewBox="0 0 176 176" class="ql-bloch-svg">' +
       '<ellipse cx="88" cy="88" rx="' + R + '" ry="' + R + '" fill="rgba(94,234,212,.045)" stroke="rgba(255,255,255,.14)"/>' +
-      '<ellipse cx="88" cy="88" rx="' + R + '" ry="' + (R * 0.34).toFixed(1) + '" fill="none" stroke="rgba(255,255,255,.10)"/>' +
+      '<ellipse cx="88" cy="88" rx="' + R + '" ry="' + (R * 0.3).toFixed(1) + '" fill="none" stroke="rgba(255,255,255,.10)"/>' +
       axis(1, 0, 0, "x", "#6f7a92") + axis(0, 1, 0, "y", "#6f7a92") + axis(0, 0, 1, "z", "#6f7a92") +
       '<text x="88" y="14" fill="#5eead4" font-size="11" text-anchor="middle">|0⟩</text>' +
       '<text x="88" y="172" fill="#c4a2ff" font-size="11" text-anchor="middle">|1⟩</text>' +
@@ -371,7 +373,15 @@
 
   /* ── histogram shots ────────────────────────────────────────────────── */
   function renderHist(box, W, st) {
-    const counts = sample(st, W.shots);
+    /* Có cổng M giữa mạch: mỗi lần đo là một lần chạy lại cả mạch (sập trạng thái ngẫu nhiên). */
+    const upto = W.step === null ? undefined : W.step;
+    const counts = W.gates.some(function (g) { return g.op === "M"; })
+      ? (function () {
+          const c = new Int32Array(1 << W.n);
+          for (let s = 0; s < W.shots; s++) c[sample(run(W.n, W.gates, upto), 1).indexOf(1)]++;
+          return c;
+        })()
+      : sample(st, W.shots);
     const n = st.n;
     box.innerHTML = "";
     const head = el("div", "ql-hist-head",
@@ -392,11 +402,13 @@
 
   /* ── mã Qiskit tương ứng, để nối slide với việc gõ code thật ────────── */
   function qiskitCode(W) {
-    const L = ["from qiskit import QuantumCircuit", "", "qc = QuantumCircuit(" + W.n + ")"];
+    const hasM = W.gates.some(function (g) { return g.op === "M"; });
+    const L = ["from qiskit import QuantumCircuit", "from math import pi", "",
+      "qc = QuantumCircuit(" + W.n + (hasM ? ", " + W.n : "") + ")"];
     W.gates.forEach(function (g) {
-      const a = g.arg !== undefined && g.arg !== null ? (g.arg / Math.PI).toFixed(3) + "*np.pi, " : "";
+      const a = g.arg !== undefined && g.arg !== null ? (g.arg / Math.PI).toFixed(3) + "*pi, " : "";
       if (g.op === "SWAP") L.push("qc.swap(" + g.t + ", " + g.t2 + ")");
-      else if (g.op === "M") L.push("qc.measure_all()   # đo giữa mạch");
+      else if (g.op === "M") L.push("qc.measure(" + g.t + ", " + g.t + ")   # đo giữa mạch");
       else if (g.ctrl && g.ctrl.length) L.push("qc." + (g.op === "X" ? "cx" : "cz") + "(" + g.ctrl[0] + ", " + g.t + ")");
       else L.push("qc." + g.op.toLowerCase() + "(" + a + g.t + ")");
     });
@@ -473,8 +485,13 @@
     root.appendChild(codeWrap);
 
     /* ── thao tác ─────────────────────────────────────────────────────── */
+    W.notice = function (t) { W.noticeText = t; draw(); };
     W.add = function (op, arg) {
-      if (W.gates.length >= 12) return;
+      W.noticeText = "";
+      if (W.gates.length >= 16) {
+        if (W.notice) W.notice("Tối đa 16 cổng");
+        return;
+      }
       const two = op === "CX" || op === "CZ" || op === "SWAP";
       if (two && W.n < 2) return;
       let g;
@@ -492,13 +509,13 @@
       draw();
     };
     W.loadGates = function (strOrArray) {
-      W.gates = typeof strOrArray === "string" ? parseGates(strOrArray) : strOrArray.slice();
+      W.noticeText = ""; W.gates = typeof strOrArray === "string" ? parseGates(strOrArray) : strOrArray.slice();
       W.step = null;
       draw();
     };
-    W.removeAt = function (k) { W.gates.splice(k, 1); W.step = null; draw(); };
-    W.reset = function () { W.gates = initial.slice(); W.step = null; draw(); };
-    W.clear = function () { W.gates = []; W.step = null; draw(); };
+    W.removeAt = function (k) { W.noticeText = ""; W.gates.splice(k, 1); W.step = null; draw(); };
+    W.reset = function () { W.noticeText = ""; W.gates = initial.slice(); W.step = null; draw(); };
+    W.clear = function () { W.noticeText = ""; W.gates = []; W.step = null; draw(); };
 
     /* ── thanh công cụ ────────────────────────────────────────────────── */
     if (!W.lock) {
@@ -667,14 +684,19 @@
         msg += " (Biên độ đang mang một <b>pha toàn cục</b> — không quan sát được, bỏ qua nó.)";
       }
       readout.innerHTML = msg;
+      if (W.noticeText) {
+        const nb = el("div", "ql-notice", W.noticeText);
+        nb.style.color = "#ffb86b"; nb.style.marginTop = ".4rem";
+        readout.appendChild(nb);
+      }
 
       codePre.dataset.painted = "";
       codePre.textContent = qiskitCode(W);
       if (window.QZH && window.QZH.paintCode) window.QZH.paintCode();
+      if (histBox) renderHist(histBox, W, st);
     }
 
     draw();
-    if (histBox) renderHist(histBox, W, currentState());
   }
 
   function init(scope) {

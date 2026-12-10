@@ -3,10 +3,10 @@
    Phòng luyện tập & khám phá trực quan lượng tử tương tác:
      1) 12 Thử thách mạch lượng tử (Mini-Katas trực quan với tự chấm điểm)
      2) Quả cầu Bloch 3D / Isometric tương tác động
-     3) Bàn thí nghiệm Ghép cặp biên độ (Pairwise Indexing - Phase 1 & 3)
-     4) Vòng xoay không gian Grover & Khuếch đại biên độ (Phase 2)
-     5) Phòng thí nghiệm Mã sửa lỗi lượng tử (QEC Bit-Flip & Syndrome - Phase 4)
-     6) Trò chơi bất đẳng thức Bell CHSH (Bell Violation Game - Phase 4)
+     3) Bàn thí nghiệm Ghép cặp biên độ (Pairwise Indexing - M3)
+     4) Vòng xoay không gian Grover & Khuếch đại biên độ (M8)
+     5) Phòng thí nghiệm Mã sửa lỗi lượng tử (QEC Bit-Flip & Syndrome - M10)
+     6) Trò chơi bất đẳng thức Bell CHSH (Bell Violation Game - M6)
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -177,7 +177,7 @@
       level: "Nâng cao",
       qubits: 2,
       presetGates: "",
-      targetDesc: "|1-⟩ (q0=1, q1=|−⟩)",
+      targetDesc: "|−1⟩ (thứ tự Qiskit: q1=|−⟩ bên trái, q0=1 bên phải)",
       expected: () => makeTargetState(2, [[1, S2], [3, -S2]]),
       desc: "Thiết lập mạch Kickback: Đưa q0 vào |+⟩, q1 vào |−⟩, sau đó áp CX(control=q0, target=q1), rồi áp H lên q0. Chứng minh rằng cổng CNOT làm 'đá ngược' pha lên qubit điều khiển khiến q0 sụp đổ thành |1⟩!",
       hints: [
@@ -260,14 +260,14 @@
             message: "Thử thách yêu cầu thêm đúng 3 cổng CNOT đan xen (CX0-1, CX1-0, CX0-1) sau X0 để thực hiện phép tráo SWAP!"
           };
         }
+        // Chấp nhận mọi bộ 3 CNOT đan xen hợp lệ: CX0-1,CX1-0,CX0-1 hoặc CX1-0,CX0-1,CX1-0
         const is3Cnot = afterPreset.length === 3 &&
-          afterPreset[0] === "CX0-1" &&
-          afterPreset[1] === "CX1-0" &&
-          afterPreset[2] === "CX0-1";
+          afterPreset.every(function (s) { return /^CX[01]-[01]$/.test(s); }) &&
+          afterPreset[0] === afterPreset[2] && afterPreset[0] !== afterPreset[1];
         if (!is3Cnot) {
           return {
             valid: false,
-            message: "Thử thách yêu cầu dùng đúng 3 cổng CNOT đan xen (CX0-1, CX1-0, CX0-1) sau X0 để thực hiện phép tráo SWAP!"
+            message: "Thử thách yêu cầu dùng đúng 3 cổng CNOT đan xen (CX0-1, CX1-0, CX0-1 hoặc CX1-0, CX0-1, CX1-0) sau X0 để thực hiện phép tráo SWAP!"
           };
         }
         return { valid: true };
@@ -282,6 +282,12 @@
       presetGates: "",
       targetDesc: "Đo q0, q1 ra chính xác 11 (index 3 trong 2 qubit)",
       expected: () => makeTargetState(3, [[3, S2], [7, -S2]]),
+      // Chỉ chấm thanh ghi nhập q0, q1: xác suất biên Σ|ψ_i|² với (i & 3) == 3 (ancilla q2 bỏ qua)
+      gradeFidelity: (st) => {
+        let p = 0;
+        for (let i = 0; i < st.N; i++) if ((i & 3) === 3) p += st.re[i] * st.re[i] + st.im[i] * st.im[i];
+        return p;
+      },
       desc: "Thuật toán Bernstein-Vazirani: Tìm chuỗi bí mật s=11 chỉ trong 1 lần gọi hàm f(x) = s·x! Qubit 0,1 là thanh ghi nhập, Qubit 2 là ancilla.",
       hints: [
         "1. Tạo superposition: H0, H1.",
@@ -326,7 +332,9 @@
         gStrs = (gStrs && Array.isArray(gStrs)) ? gStrs : (gates || []).map(gateToString);
         const czCount = gStrs.filter(s => s === "CZ0-1" || s === "CZ1-0").length;
         const hCount = gStrs.filter(s => s === "H0" || s === "H1").length;
-        const hasX = gStrs.includes("X0") && gStrs.includes("X1");
+        // Diffuser dạng X (X0,X1) hoặc dạng Z (Z0,Z1): Z⊗Z·CZ = phản xạ quanh |00⟩ (sai khác pha toàn cục)
+        const hasX = (gStrs.includes("X0") && gStrs.includes("X1")) ||
+                     (gStrs.includes("Z0") && gStrs.includes("Z1"));
         const endsWithH = gStrs.length >= 2 && (gStrs[gStrs.length - 1] === "H0" || gStrs[gStrs.length - 1] === "H1");
         if (czCount < 2 || hCount < 6 || !hasX || !endsWithH) {
           return {
@@ -375,7 +383,7 @@
       presetGates: "H0, CX0-1, CX0-2, X1",
       targetDesc: "Mã hóa |+⟩ thành (|000⟩ + |111⟩)/√2 rồi sửa lỗi lật bit",
       expected: () => makeTargetState(3, [[0, S2], [7, S2]]),
-      desc: "Mạch đã mã hoá 1 qubit thành 3 qubit logic và bị lỗi lật bit X lên q1 (H0, CX0-1, CX0-2, X1). Hãy thêm cổng sửa lỗi để khôi phục trạng thái về chuẩn (|000⟩+|111⟩)/√2!",
+      desc: "Mạch đã mã hoá một qubit logic vào ba qubit vật lý và bị lỗi lật bit X lên q1 (H0, CX0-1, CX0-2, X1). Hãy thêm cổng sửa lỗi để khôi phục trạng thái về chuẩn (|000⟩+|111⟩)/√2!",
       hints: [
         "Mạch ban đầu: H0, CX0-1, CX0-2, X1 (đang bị lỗi ở q1).",
         "Vì biết lỗi đang ở q1, chỉ cần áp thêm 1 cổng X lên q1 (X1) để hoàn nguyên bit!",
@@ -554,7 +562,9 @@
     const currentState = window.QLab.Sim.run(ch.qubits, gates);
     const expectedState = ch.expected();
 
-    const fidelity = computeFidelity(currentState, expectedState);
+    const fidelity = typeof ch.gradeFidelity === "function"
+      ? ch.gradeFidelity(currentState)
+      : computeFidelity(currentState, expectedState);
     const pct = Math.min(100, Math.max(0, fidelity * 100));
 
     if (meterEl) meterEl.style.width = pct.toFixed(1) + "%";
@@ -883,10 +893,7 @@
         blochState.phi = blochState.phi + Math.PI;
         break;
       case 'H':
-        if (Math.abs(blochState.theta) < 0.05) { blochState.theta = Math.PI / 2; blochState.phi = 0; }
-        else if (Math.abs(blochState.theta - Math.PI) < 0.05) { blochState.theta = Math.PI / 2; blochState.phi = Math.PI; }
-        else if (Math.abs(blochState.theta - Math.PI / 2) < 0.05 && Math.abs(blochState.phi) < 0.05) { blochState.theta = 0; }
-        else {
+        {
           const v = blochTargetVector;
           const nx = v.z, ny = -v.y, nz = v.x;
           blochState.theta = Math.acos(Math.max(-1, Math.min(1, nz)));
@@ -1098,16 +1105,24 @@
 
     if (elProb) elProb.innerText = (targetProb * 100).toFixed(1) + "%";
     if (elAngle) elAngle.innerText = (curAngle * 180 / Math.PI).toFixed(1) + "°";
-    if (elOptK) elOptK.innerText = optK;
+    if (elOptK) elOptK.innerText = optK + " vòng";
     if (elSlider) elSlider.value = groverK;
+    const elSliderVal = document.getElementById("grover-slider-val");
+    if (elSliderVal) elSliderVal.innerText = groverK;
 
     if (elBadge) {
       if (groverK === optK) {
         elBadge.className = "elab-badge success";
         elBadge.innerText = "⭐ TỐI ƯU CỰC ĐẠI!";
       } else if (groverK > optK) {
-        elBadge.className = "elab-badge danger";
-        elBadge.innerText = "⚠ QUÁ VÒNG (OVER-ROTATION) — XÁC SUẤT BỊ TỤT!";
+        const optProb = Math.sin((2 * optK + 1) * theta) ** 2;
+        if (targetProb < optProb - 1e-9) {
+          elBadge.className = "elab-badge danger";
+          elBadge.innerText = "⚠ QUÁ VÒNG (OVER-ROTATION) — XÁC SUẤT BỊ TỤT!";
+        } else {
+          elBadge.className = "elab-badge";
+          elBadge.innerText = `Xác suất hồi phục ở vòng sau — tốn thêm ${groverK - optK} truy vấn so với tối ưu`;
+        }
       } else {
         elBadge.className = "elab-badge";
         elBadge.innerText = `Vòng ${groverK} / ${optK}`;
@@ -1297,10 +1312,10 @@
         </div>
 
         <div class="qec-step-card">
-          <h4>3. Đo Hội Chứng (Syndrome Measurement)</h4>
+          <h4>3. Đo Hội Chứng (Syndrome Measurement) — thứ tự (q0⊕q1, q1⊕q2)</h4>
           <div class="row">
             <button onclick="runQecSyndrome()" class="ql-btn primary">▶ Đo Hội Chứng Ancilla</button>
-            <span class="qec-syn-val">${qecSyndrome ? `Hội chứng: <b>[${qecSyndrome}]</b>` : 'Chưa đo'}</span>
+            <span class="qec-syn-val">${qecSyndrome ? `Hội chứng (q0⊕q1, q1⊕q2): <b>[${qecSyndrome}]</b>` : 'Chưa đo'}</span>
           </div>
           ${qecSyndrome ? `
             <div class="qec-diagnosis">
@@ -1312,7 +1327,7 @@
           ` : ''}
           ${qecCorrected ? `
             <div class="qec-success-box">
-              ✨ <b>Thành công:</b> Cổng Pauli X đã được áp đúng lên Qubit ${qecErrorQubit}, phục hồi trạng thái nguyên vẹn 100%!
+              ✨ <b>Thành công:</b> Cổng Pauli X đã được áp lên Qubit ${qecErrorQubit}, sửa được lỗi lật bit đơn này. Mã 3-qubit sửa được mọi lỗi lật bit đơn lẻ; nếu hai qubit cùng bị lật, bộ giải mã sẽ sửa sai và gây lỗi logic.
             </div>
           ` : ''}
         </div>
@@ -1337,6 +1352,16 @@
   }
   window.setChshStrategy = setChshStrategy;
 
+  // Chiến lược lượng tử: đo Bell pair |Φ⁺⟩ với góc đo thật. P(a = b) = cos²(A[x] − B[y]);
+  // thắng khi a⊕b = x·y, tỉ lệ thắng = cos²(π/8) ≈ 0.854.
+  const CHSH_A = [0, Math.PI / 4];
+  const CHSH_B = [Math.PI / 8, -Math.PI / 8];
+  function chshQuantumAnswer(x, y) {
+    const a = Math.random() < 0.5 ? 0 : 1;
+    const b = Math.random() < Math.cos(CHSH_A[x] - CHSH_B[y]) ** 2 ? a : a ^ 1;
+    return [a, b];
+  }
+
   function playChshRound() {
     const x = Math.random() < 0.5 ? 0 : 1;
     const y = Math.random() < 0.5 ? 0 : 1;
@@ -1345,15 +1370,7 @@
     if (chshStrategy === 'classical') {
       a = 0; b = 0;
     } else {
-      const winProb = Math.cos(Math.PI / 8) ** 2;
-      const isWin = Math.random() < winProb;
-      if (isWin) {
-        a = Math.random() < 0.5 ? 0 : 1;
-        b = a ^ (x * y);
-      } else {
-        a = Math.random() < 0.5 ? 0 : 1;
-        b = a ^ ((x * y) ^ 1);
-      }
+      [a, b] = chshQuantumAnswer(x, y);
     }
 
     const won = (a ^ b) === (x * y);
@@ -1376,15 +1393,7 @@
       if (chshStrategy === 'classical') {
         a = 0; b = 0;
       } else {
-        const winProb = Math.cos(Math.PI / 8) ** 2;
-        const isWin = Math.random() < winProb;
-        if (isWin) {
-          a = Math.random() < 0.5 ? 0 : 1;
-          b = a ^ (x * y);
-        } else {
-          a = Math.random() < 0.5 ? 0 : 1;
-          b = a ^ ((x * y) ^ 1);
-        }
+        [a, b] = chshQuantumAnswer(x, y);
       }
       chshRounds++;
       const won = (a ^ b) === (x * y);
@@ -1393,7 +1402,7 @@
         batchLast.push({ round: chshRounds, x, y, a, b, won });
       }
     }
-    for (let i = batchLast.length - 1; i >= 0; i--) {
+    for (let i = 0; i < batchLast.length; i++) {
       chshHistory.unshift(batchLast[i]);
     }
     while (chshHistory.length > 8) chshHistory.pop();

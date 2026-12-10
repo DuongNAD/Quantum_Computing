@@ -1,0 +1,61 @@
+{
+  "subject": "Quantum Computing từ số 0",
+  "slug": "quantum-computing-zero-to-hero",
+  "goal": "Người biết Python và toán phổ thông, sau khóa học, tính tay được trạng thái và xác suất đo của mạch 1-3 qubit, có simulator state-vector tự viết (qsim) khớp Qiskit, cài đặt và giải thích được các giao thức và thuật toán kinh điển (superdense coding, teleportation, Deutsch-Jozsa, Bernstein-Vazirani, Grover, QFT, ước lượng pha), làm tay phần cổ điển của Shor cho N = 15, và mô phỏng được nhiễu cùng mã sửa lỗi bit-flip.",
+  "outcomes": [
+    {
+      "id": "O1",
+      "text": "Tính tay trạng thái và xác suất đo của mạch 1-3 qubit (số phức, vector, ma trận, tích tensor, quy tắc Born), rồi kiểm bằng Statevector.",
+      "check": "Đúng ít nhất 8/10 câu tính tay ở buổi ôn xen kẽ, mỗi câu có số liệu khớp Statevector."
+    },
+    {
+      "id": "O2",
+      "text": "Tự viết simulator state-vector qsim bằng NumPy theo cách ghép cặp biên độ, khớp Qiskit trên mạch ngẫu nhiên.",
+      "check": "python -m pytest qsim/test_qsim.py -q báo 39 passed."
+    },
+    {
+      "id": "O3",
+      "text": "Cài bằng Qiskit và giải thích được superdense coding, teleportation, Deutsch-Jozsa, Bernstein-Vazirani, Grover, QFT và ước lượng pha; làm tay phần cổ điển của Shor cho N = 15.",
+      "check": "Các kata lõi của M6-M9 pass trong katas/qk.py, kèm bảng dự đoán và kết quả cho DJ, Grover và QPE, và một trang tính Shor N = 15 làm tay."
+    },
+    {
+      "id": "O4",
+      "text": "Mô phỏng nhiễu bằng Aer, giải thích mã lặp 3 qubit (mã hóa, đo syndrome, sửa, giải mã) và tỉ lệ lỗi logic.",
+      "check": "Bảng nhiễu 3 cấu hình có dự đoán trước khi chạy và các kata lõi QEC của M10 pass."
+    },
+    {
+      "id": "O5",
+      "text": "Chạy trọn quy trình Qiskit: transpile cho backend giả lập, SamplerV2, EstimatorV2, và trình bày một thuật toán từ đầu đến cuối.",
+      "check": "Notebook Dự án 2 chạy lại được từ đầu, có bảng dự đoán và kết quả lý tưởng và có nhiễu, kèm một trang phân tích."
+    }
+  ],
+  "start": "2027-01-04",
+  "hoursPerWeek": 3,
+  "sourcesOfTruth": [
+    "Watrous, Understanding Quantum Information and Computation (IBM Quantum Learning, arXiv:2507.11536)",
+    "de Wolf, Quantum Computing: Lecture Notes (arXiv:1907.09415)",
+    "Qiskit SDK documentation (quantum.cloud.ibm.com/docs)",
+    "Bộ bài katas/ (Qiskit-QuantumKatas, Apache-2.0) và qsim/test_qsim.py trong thư mục này"
+  ],
+  "scope": {
+    "in": [
+      "Toán nền: số phức, vector, ma trận, tích tensor, xác suất",
+      "Qubit, phép đo, cổng 1 qubit, quả cầu Bloch",
+      "Hệ nhiều qubit, vướng víu, mô hình mạch",
+      "Simulator state-vector tự viết (qsim)",
+      "Superdense coding, teleportation",
+      "Oracle, Deutsch-Jozsa, Bernstein-Vazirani, Grover",
+      "QFT, ước lượng pha, phác thảo Shor",
+      "Nhiễu và mã lặp 3 qubit",
+      "Qiskit 2.x: transpile, SamplerV2, EstimatorV2"
+    ],
+    "out": [
+      "Simulator bằng Rust",
+      "Quantum machine learning",
+      "Mã surface và giải mã QEC quy mô lớn",
+      "Đóng góp mã nguồn mở",
+      "Vật lý phần cứng qubit"
+    ]
+  },
+  "roadmapPath": "Roadmaps/ROADMAP.md"
+}

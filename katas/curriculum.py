@@ -5,7 +5,7 @@ Bộ bài gốc (qiskit-community/Qiskit-QuantumKatas) là một dataset benchma
 các task nằm lộn xộn, không có thứ tự sư phạm. File này áp một lộ trình lên
 chúng: 8 bậc, mỗi bậc chỉ mở ra khi bậc trước có nghĩa.
 
-Mỗi bậc gắn với một phase trong lo-trinh-quantum-zero-to-hero.md.
+Mỗi bậc gắn với các module trong Roadmaps/ROADMAP.md (lộ trình v3).
 """
 
 # (thư mục, tên hiển thị, phase tương ứng, mô tả, [danh sách topic theo thứ tự])

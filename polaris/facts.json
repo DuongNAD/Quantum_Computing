@@ -1,0 +1,740 @@
+[
+  {
+    "id": "F1",
+    "claim": "Vector trạng thái lượng tử là vector cột số phức có chuẩn Euclid $\\|v\\| = 1$: tổng bình phương độ lớn các phần tử là $1$.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 17]",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M2"
+    ]
+  },
+  {
+    "id": "F2",
+    "claim": "Ma trận vuông U là unitary khi $U^\\dagger U = I = UU^\\dagger$, trong đó $U^\\dagger$ là chuyển vị liên hợp (chuyển vị rồi lấy liên hợp phức từng phần tử).",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 22-23]",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M3"
+    ]
+  },
+  {
+    "id": "F3",
+    "claim": "U là unitary khi và chỉ khi U giữ nguyên chuẩn Euclid của mọi vector, nên nhân U với một vector trạng thái lượng tử luôn cho một vector trạng thái lượng tử.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 23]",
+    "label": "course",
+    "modules": [
+      "M1"
+    ]
+  },
+  {
+    "id": "F4",
+    "claim": "Vector bra $\\langle\\psi|$ là chuyển vị liên hợp của vector ket $|\\psi\\rangle$, nên tích trong $\\langle\\psi|\\phi\\rangle$ lấy liên hợp các phần tử của vector thứ nhất.",
+    "source": "S2",
+    "locator": "Lesson 3, Sec. 3.2 [p. 77]",
+    "label": "course",
+    "modules": [
+      "M1"
+    ]
+  },
+  {
+    "id": "F5",
+    "claim": "Tích tensor của hai vector cột được xếp theo thứ tự từ điển của cặp chỉ số, thường viết gọn $|\\phi\\rangle|\\psi\\rangle$, và có tính song tuyến tính (tuyến tính theo từng đối số).",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.1 [p. 35]",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M4"
+    ]
+  },
+  {
+    "id": "F6",
+    "claim": "Tích tensor của ma trận có tính nhân: $(M\\otimes N)(|\\phi\\rangle\\otimes|\\psi\\rangle) = M|\\phi\\rangle\\otimes N|\\psi\\rangle$.",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.1 [p. 44-45]",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M4"
+    ]
+  },
+  {
+    "id": "F7",
+    "claim": "Trong qsim, trạng thái của n qubit là mảng `2**n` số phức, `state[i]` là biên độ của trạng thái cơ sở $|i\\rangle$; khởi tạo là toàn $0$ trừ phần tử đầu là $1$ (`TODO 1.5`).",
+    "source": "S7",
+    "locator": "lines 62-73",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M3"
+    ]
+  },
+  {
+    "id": "F8",
+    "claim": "Quy tắc Born cho phép đo theo cơ sở chuẩn: mỗi trạng thái cổ điển xuất hiện với xác suất bằng bình phương độ lớn của phần tử tương ứng trong vector trạng thái.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 21]",
+    "label": "course",
+    "modules": [
+      "M2"
+    ]
+  },
+  {
+    "id": "F9",
+    "claim": "Sau khi phép đo theo cơ sở chuẩn cho kết quả a, trạng thái của hệ được đo trở thành $|a\\rangle$.",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.2 [p. 53]",
+    "label": "course",
+    "modules": [
+      "M2",
+      "M4"
+    ]
+  },
+  {
+    "id": "F10",
+    "claim": "$|+\\rangle$ và $|-\\rangle$ cho cùng thống kê khi đo theo cơ sở chuẩn, nhưng nếu áp Hadamard rồi mới đo thì $|+\\rangle$ chắc chắn cho kết quả $0$ còn $|-\\rangle$ chắc chắn cho kết quả $1$.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 22, p. 25]",
+    "label": "course",
+    "modules": [
+      "M2"
+    ]
+  },
+  {
+    "id": "F11",
+    "claim": "Hai trạng thái chỉ khác nhau một pha toàn cục (nhân cả vector với một số trên vòng tròn đơn vị) là không phân biệt được bằng bất kỳ phép toán nào; còn đổi dấu chỉ một phần tử là pha tương đối và phân biệt được.",
+    "source": "S2",
+    "locator": "Lesson 3, Sec. 3.3 [p. 88-89]",
+    "label": "course",
+    "modules": [
+      "M2",
+      "M3"
+    ]
+  },
+  {
+    "id": "F12",
+    "claim": "Khi tính tác động của nhiều cổng lên một vector trạng thái, các số hạng cùng một trạng thái cơ sở được cộng biên độ với nhau và có thể triệt tiêu; ví dụ trong bài tính H rồi T rồi H trên $|0\\rangle$.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 26]",
+    "label": "course",
+    "modules": [
+      "M2"
+    ]
+  },
+  {
+    "id": "F13",
+    "claim": "Các cổng một qubit cơ bản: các ma trận Pauli I, X, Y, Z; Hadamard $H = \\tfrac{1}{\\sqrt2}\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$; cổng pha $P_\\theta = \\operatorname{diag}(1, e^{i\\theta})$ với $S = P_{\\pi/2}$ và $T = P_{\\pi/4}$.",
+    "source": "S2",
+    "locator": "Lesson 1, Sec. 1.2 [p. 23-24]",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F14",
+    "claim": "Cổng pha $R_\\phi = \\operatorname{diag}(1, e^{i\\phi})$; Z là trường hợp riêng $R_\\pi$ vì $e^{i\\pi} = -1$, và $R_{\\pi/4}$ thường được gọi là cổng T.",
+    "source": "S1",
+    "locator": "Sec. 1.4 [p. 21]",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F15",
+    "claim": "Một phép lật bit kẹp giữa hai Hadamard bằng một phép lật pha: $HXH = Z$.",
+    "source": "S1",
+    "locator": "Chapter 1, Exercise 3 [p. 23]",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F16",
+    "claim": "Mọi trạng thái thuần của một qubit, bỏ pha toàn cục, viết được thành $\\cos(\\theta/2)|0\\rangle + e^{i\\varphi}\\sin(\\theta/2)|1\\rangle$ với $0\\le\\theta\\le\\pi$, $0\\le\\varphi<2\\pi$: một điểm trên quả cầu Bloch.",
+    "source": "S12",
+    "locator": "Sec. Definition, line 23",
+    "label": "extension",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F17",
+    "claim": "Các cổng quay $R_x(\\theta) = e^{-i\\theta X/2} = \\cos(\\theta/2)I - i\\sin(\\theta/2)X$, tương tự cho $R_y$, $R_z$, quay quả cầu Bloch một góc $\\theta$ quanh trục tương ứng.",
+    "source": "S12",
+    "locator": "Sec. Rotation operators, line 106",
+    "label": "extension",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F18",
+    "claim": "Qiskit định nghĩa $RZ(\\phi) = \\exp(-i\\tfrac{\\phi}{2}Z) = \\operatorname{diag}(e^{-i\\phi/2}, e^{i\\phi/2})$, chỉ khác cổng U1 (cổng pha) một thừa số pha: $U1(\\phi) = e^{i\\phi/2}RZ(\\phi)$.",
+    "source": "S10",
+    "locator": "lines 53-65",
+    "label": "course",
+    "modules": [
+      "M3",
+      "M5"
+    ]
+  },
+  {
+    "id": "F19",
+    "claim": "Test `test_moc1_cong_quay` yêu cầu `rx`, `ry`, `rz` unitary và `rx(pi) = -1j*X`, `ry(pi) = -1j*Y`, `rz(pi) = -1j*Z`, tức cổng quay phải dùng đúng quy ước pha của Qiskit.",
+    "source": "S6",
+    "locator": "lines 44-52",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F20",
+    "claim": "`apply_1q(U, t)` không được dựng ma trận `2**n x 2**n`: với mỗi chỉ số i có bit t bằng $0$, đặt `j = i + 2**t`, rồi biến đổi cặp biên độ (state[i], state[j]) bằng U như một vector hai chiều; phải đọc hai giá trị ra biến tạm trước khi ghi đè.",
+    "source": "S7",
+    "locator": "lines 78-92",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F21",
+    "claim": "Test `test_moc2_khong_dung_ma_tran_day_du` chạy `QSim(15)` với cổng H trên mọi qubit; cách dựng ma trận đầy đủ sẽ treo hoặc hết bộ nhớ ở đây.",
+    "source": "S6",
+    "locator": "lines 99-104",
+    "label": "course",
+    "modules": [
+      "M3"
+    ]
+  },
+  {
+    "id": "F22",
+    "claim": "Với vector trạng thái lượng tử, vướng víu tương đương với không phải trạng thái tích: mọi vector trạng thái không viết được thành tích tensor đều biểu diễn trạng thái vướng víu.",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.2 [p. 49]",
+    "label": "course",
+    "modules": [
+      "M4"
+    ]
+  },
+  {
+    "id": "F23",
+    "claim": "Bốn trạng thái Bell $|\\phi^\\pm\\rangle = (|00\\rangle\\pm|11\\rangle)/\\sqrt2$, $|\\psi^\\pm\\rangle = (|01\\rangle\\pm|10\\rangle)/\\sqrt2$ đều không phải trạng thái tích và lập thành một cơ sở của hai qubit (cơ sở Bell).",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.2 [p. 50]",
+    "label": "course",
+    "modules": [
+      "M4",
+      "M6"
+    ]
+  },
+  {
+    "id": "F24",
+    "claim": "Đo riêng hệ X trong cặp (X, Y): xác suất ra a là tổng $\\sum_b|\\alpha_{ab}|^2$; sau đó giữ các số hạng có X = a rồi chia cho chuẩn của phần còn lại để được vector trạng thái có chuẩn $1$.",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.2 [p. 53-54]",
+    "label": "course",
+    "modules": [
+      "M4"
+    ]
+  },
+  {
+    "id": "F25",
+    "claim": "Xác suất của mỗi kết quả khi đo hệ X không thể phụ thuộc việc hệ Y có được đo hay không, vì nếu phụ thuộc thì sẽ truyền tin nhanh hơn ánh sáng được.",
+    "source": "S2",
+    "locator": "Lesson 2, Sec. 2.2 [p. 53]",
+    "label": "course",
+    "modules": [
+      "M4",
+      "M6"
+    ]
+  },
+  {
+    "id": "F26",
+    "claim": "Qiskit dùng quy ước little-endian: khi đọc dãy bit như một số, bit $0$ là bit ít ý nghĩa nhất, và trong chuỗi kết quả bit $0$ đứng phải nhất, bit $n-1$ đứng trái nhất.",
+    "source": "S3",
+    "locator": "Sec. Bit ordering, lines 71, 153-193",
+    "label": "course",
+    "modules": [
+      "M4",
+      "M5"
+    ]
+  },
+  {
+    "id": "F27",
+    "claim": "Đề kata `067` dùng thứ tự mảng gốc Q#: trạng thái $|10\\rangle$ nghĩa là `qs[0]` ở $|1\\rangle$ và `qs[1]` ở $|0\\rangle$, ngược với cách Qiskit in chuỗi kết quả.",
+    "source": "S15",
+    "locator": "lines 15-22",
+    "label": "course",
+    "modules": [
+      "M4"
+    ]
+  },
+  {
+    "id": "F28",
+    "claim": "Trong qsim, qubit q là bit thứ q (tính từ phải) của chỉ số trạng thái cơ sở, cùng quy ước với Qiskit.",
+    "source": "S7",
+    "locator": "line 14",
+    "label": "course",
+    "modules": [
+      "M3",
+      "M4"
+    ]
+  },
+  {
+    "id": "F29",
+    "claim": "CNOT trong qsim: duyệt mọi chỉ số i, chỉ hoán đổi state[i] với chỉ số lật bit t khi bit c của i bằng $1$ và bit t bằng $0$, để mỗi cặp chỉ bị đổi đúng một lần; CZ nhân $-1$ vào các chỉ số có cả bit c và bit t bằng $1$.",
+    "source": "S7",
+    "locator": "lines 108-118",
+    "label": "course",
+    "modules": [
+      "M4"
+    ]
+  },
+  {
+    "id": "F30",
+    "claim": "Trong sơ đồ mạch lượng tử, thông tin đi từ trái sang phải: cổng bên trái thực hiện trước, và cả mạch là hợp của các phép theo đúng thứ tự đó.",
+    "source": "S2",
+    "locator": "Lesson 3, Sec. 3.1 [p. 70]",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  },
+  {
+    "id": "F31",
+    "claim": "Tập gồm CNOT, Hadamard và cổng pha $T = R_{\\pi/4}$ là phổ dụng theo nghĩa xấp xỉ: mọi unitary xấp xỉ được tùy ý tốt, và xấp xỉ một cổng một hoặc hai qubit tới sai số $\\varepsilon$ chỉ tốn $\\mathrm{polylog}(1/\\varepsilon)$ cổng.",
+    "source": "S1",
+    "locator": "Sec. 2.2 [p. 28]",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  },
+  {
+    "id": "F32",
+    "claim": "Cổng Toffoli (CCNOT) đủ cho tính toán cổ điển khả nghịch: với dây phụ có giá trị cố định, nó cài được AND (dây đích bắt đầu ở $0$) và NOT, nên cài được mọi mạch Boolean.",
+    "source": "S1",
+    "locator": "Sec. 1.4 [p. 21-22], lines on Toffoli",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  },
+  {
+    "id": "F33",
+    "claim": "Một hàm cổ điển f tính được hiệu quả thì cài được thành unitary $|z\\rangle|0\\rangle\\mapsto|z\\rangle|f(z)\\rangle$, và áp lên chồng chập mọi đầu vào (tạo bằng n cổng Hadamard) cho chồng chập mọi cặp $|z\\rangle|f(z)\\rangle$.",
+    "source": "S1",
+    "locator": "Sec. 2.1 [p. 28]",
+    "label": "course",
+    "modules": [
+      "M5",
+      "M7"
+    ]
+  },
+  {
+    "id": "F34",
+    "claim": "Mốc cuối (`Mốc 5`) của qsim so trạng thái của qsim với `Statevector` của Qiskit trên mạch ngẫu nhiên (`test_khop_qiskit_mach_ngau_nhien`, nhiều seed) và một mạch lớn (`test_khop_qiskit_mach_lon`).",
+    "source": "S6",
+    "locator": "lines 205-261",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  },
+  {
+    "id": "F35",
+    "claim": "So sánh hai `Operator` bằng `==` kiểm từng phần tử ma trận, nên hai unitary chỉ khác nhau một pha toàn cục bị coi là khác; cần một phép so bỏ qua pha toàn cục.",
+    "source": "S19",
+    "locator": "Sec. Comparison of operators, line 624",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  },
+  {
+    "id": "F36",
+    "claim": "Định lý không sao chép: không thể tạo bản sao hoàn hảo của một trạng thái lượng tử chưa biết; CNOT sao chép được trạng thái cơ sở chuẩn nhưng không sao chép được $|+\\rangle$.",
+    "source": "S2",
+    "locator": "Lesson 3, Sec. 3.3 [p. 90-91]",
+    "label": "course",
+    "modules": [
+      "M5",
+      "M6",
+      "M10"
+    ]
+  },
+  {
+    "id": "F37",
+    "claim": "Teleportation: Alice chuyển một qubit cho Bob bằng một e-bit chia sẻ trước cộng hai bit liên lạc cổ điển; thứ được chuyển là thông tin lượng tử, không phải vật chất.",
+    "source": "S2",
+    "locator": "Lesson 4, Sec. 4.1 [p. 99]",
+    "label": "course",
+    "modules": [
+      "M6"
+    ]
+  },
+  {
+    "id": "F38",
+    "claim": "Trong teleportation, qubit bên Alice bị phá hủy: giao thức di chuyển qubit từ Alice sang Bob chứ không sao chép; nếu qubit của Alice vướng víu với qubit khác thì Bob nhận được qubit vướng víu đúng như vậy.",
+    "source": "S1",
+    "locator": "Sec. 1.5 [p. 22-23]",
+    "label": "course",
+    "modules": [
+      "M6"
+    ]
+  },
+  {
+    "id": "F39",
+    "claim": "Superdense coding cho phép truyền hai bit cổ điển bằng một qubit liên lạc lượng tử, với chi phí một e-bit vướng víu chia sẻ trước.",
+    "source": "S2",
+    "locator": "Lesson 4, Sec. 4.2 [p. 107-108]",
+    "label": "course",
+    "modules": [
+      "M6"
+    ]
+  },
+  {
+    "id": "F40",
+    "claim": "Trong trò chơi CHSH, chiến lược cổ điển (tất định hay ngẫu nhiên) thắng với xác suất tối đa $3/4$.",
+    "source": "S2",
+    "locator": "Lesson 4, Sec. 4.3 [p. 114]",
+    "label": "course",
+    "modules": [
+      "M6"
+    ],
+    "crossCheck": [
+      "S16"
+    ]
+  },
+  {
+    "id": "F41",
+    "claim": "Chiến lược dùng một e-bit thắng trò chơi CHSH với xác suất $\\cos^2(\\pi/8)\\approx 0.854$, cao hơn mọi chiến lược cổ điển và là tối ưu cho chiến lược lượng tử.",
+    "source": "S2",
+    "locator": "Lesson 4, Sec. 4.3 [p. 121]",
+    "label": "course",
+    "modules": [
+      "M6"
+    ],
+    "crossCheck": [
+      "S16"
+    ]
+  },
+  {
+    "id": "F42",
+    "claim": "Đề kata `102` quy định: Alice trả về bộ hai bit, bit thứ nhất là kết quả đo qubit thông điệp, bit thứ hai là kết quả đo qubit của Alice.",
+    "source": "S14",
+    "locator": "lines 14-21",
+    "label": "course",
+    "modules": [
+      "M6"
+    ]
+  },
+  {
+    "id": "F43",
+    "claim": "Trong Qiskit `2.x`, điều khiển cổ điển theo kết quả đo viết bằng khối `with qc.if_test((clbit, 1)):`.",
+    "source": "S18",
+    "locator": "Sec. If statement, lines 73, 119",
+    "label": "course",
+    "modules": [
+      "M6"
+    ]
+  },
+  {
+    "id": "F44",
+    "claim": "Phase kickback: khi qubit đích ở $|-\\rangle$, cổng truy vấn $U_f$ giữ nguyên qubit đích ở $|-\\rangle$ và đẩy dấu $(-1)^{f(x)}$ lên thanh ghi đầu vào.",
+    "source": "S2",
+    "locator": "Lesson 5 [p. 138]",
+    "label": "course",
+    "modules": [
+      "M7"
+    ]
+  },
+  {
+    "id": "F45",
+    "claim": "Thuật toán Deutsch-Jozsa: bắt đầu từ $|0^n\\rangle$, áp Hadamard lên từng qubit, một truy vấn pha, áp Hadamard lần nữa rồi đo; ra toàn $0$ khi và chỉ khi f hằng.",
+    "source": "S1",
+    "locator": "Sec. 2.4 [p. 30]",
+    "label": "course",
+    "modules": [
+      "M7"
+    ]
+  },
+  {
+    "id": "F46",
+    "claim": "Thuật toán cổ điển tất định cho bài Deutsch-Jozsa cần $2^{n-1}+1$ truy vấn ở trường hợp xấu nhất, nhưng thuật toán cổ điển ngẫu nhiên giải được với xác suất rất cao chỉ bằng vài truy vấn.",
+    "source": "S2",
+    "locator": "Lesson 5 [p. 143-144]",
+    "label": "course",
+    "modules": [
+      "M7"
+    ]
+  },
+  {
+    "id": "F47",
+    "claim": "Mạch Deutsch-Jozsa giải bài Bernstein-Vazirani ($f(x) = s\\cdot x \\bmod 2$) bằng một truy vấn, còn mọi thuật toán truy vấn cổ điển cần ít nhất n truy vấn.",
+    "source": "S2",
+    "locator": "Lesson 5 [p. 145-147]",
+    "label": "course",
+    "modules": [
+      "M7"
+    ]
+  },
+  {
+    "id": "F48",
+    "claim": "Thuật toán Simon cho lợi thế theo hàm mũ của lượng tử so với cổ điển, kể cả thuật toán cổ điển ngẫu nhiên.",
+    "source": "S2",
+    "locator": "Lesson 5 [p. 148]",
+    "label": "course",
+    "modules": [
+      "M7"
+    ],
+    "crossCheck": [
+      "S1"
+    ]
+  },
+  {
+    "id": "F49",
+    "claim": "Trong Grover, trạng thái đều ban đầu là $|U\\rangle = \\sin\\theta|G\\rangle + \\cos\\theta|B\\rangle$ với $\\theta = \\arcsin\\sqrt{t/N}$ (t lời giải trong N phần tử); mỗi vòng Grover là tích của hai phép phản xạ.",
+    "source": "S1",
+    "locator": "Sec. 7.2 [p. 66]",
+    "label": "course",
+    "modules": [
+      "M8"
+    ]
+  },
+  {
+    "id": "F50",
+    "claim": "Sau k vòng Grover, trạng thái là $\\sin((2k+1)\\theta)|G\\rangle + \\cos((2k+1)\\theta)|B\\rangle$, nên xác suất thấy lời giải là $P_k = \\sin^2((2k+1)\\theta)$.",
+    "source": "S1",
+    "locator": "Sec. 7.2 [p. 67]",
+    "label": "course",
+    "modules": [
+      "M8"
+    ]
+  },
+  {
+    "id": "F51",
+    "claim": "Mỗi vòng Grover dùng một truy vấn và $O(\\log N)$ cổng khác; cả thuật toán cần cỡ $\\sqrt N$ truy vấn.",
+    "source": "S1",
+    "locator": "Sec. 7.2 [p. 65]",
+    "label": "course",
+    "modules": [
+      "M8"
+    ]
+  },
+  {
+    "id": "F52",
+    "claim": "Mọi thuật toán lượng tử tính OR của N bit với sai số tối đa $1/3$ cần $\\Omega(\\sqrt N)$ truy vấn, nên Grover tối ưu (sai khác hằng số) về số truy vấn.",
+    "source": "S1",
+    "locator": "Sec. 11.2 [p. 104]",
+    "label": "course",
+    "modules": [
+      "M8"
+    ]
+  },
+  {
+    "id": "F53",
+    "claim": "Grover là trường hợp riêng của khuếch đại biên độ (amplitude amplification), áp cho thuật toán $H^{\\otimes n}$ có xác suất thành công $t/N$.",
+    "source": "S1",
+    "locator": "Sec. 7.3 [p. 69]",
+    "label": "course",
+    "modules": [
+      "M8"
+    ]
+  },
+  {
+    "id": "F54",
+    "claim": "Biến đổi Fourier lượng tử trên $N = 2^n$ chiều là ma trận unitary $N\\times N$ có mọi phần tử cùng độ lớn $1/\\sqrt N$; với $N = 2$ nó chính là Hadamard. Các hệ số Fourier chỉ nằm trong biên độ, không được ghi ra ở đâu cả.",
+    "source": "S1",
+    "locator": "Sec. 4.4 [p. 41-44]",
+    "label": "course",
+    "modules": [
+      "M9"
+    ]
+  },
+  {
+    "id": "F55",
+    "claim": "Mạch QFT trên n qubit áp tối đa n cổng lên mỗi qubit nên dùng tối đa $n^2$ cổng, phần lớn là cổng pha có điều khiển.",
+    "source": "S1",
+    "locator": "Sec. 4.5 [p. 45]",
+    "label": "course",
+    "modules": [
+      "M9"
+    ]
+  },
+  {
+    "id": "F56",
+    "claim": "Ước lượng pha: với $U|\\psi\\rangle = e^{2\\pi i\\phi}|\\psi\\rangle$, thuật toán dùng các lũy thừa $U^{2^j}$ có điều khiển và QFT ngược để ước lượng $\\phi$; muốn sai số $\\pm\\varepsilon$ thì cần $\\lceil\\log(1/\\varepsilon)\\rceil$ bit.",
+    "source": "S1",
+    "locator": "Sec. 4.6 [p. 45-46]",
+    "label": "course",
+    "modules": [
+      "M9"
+    ]
+  },
+  {
+    "id": "F57",
+    "claim": "Shor quy phân tích thừa số về tìm chu kỳ: chọn x ngẫu nhiên nguyên tố cùng nhau với N, tìm chu kỳ r của $x^a \\bmod N$; nếu r chẵn và $x^{r/2}\\not\\equiv -1$ thì $\\gcd(x^{r/2}\\pm1, N)$ cho ước thật của N.",
+    "source": "S1",
+    "locator": "Sec. 5.2 [p. 49-50]",
+    "label": "course",
+    "modules": [
+      "M9"
+    ]
+  },
+  {
+    "id": "F58",
+    "claim": "Phần lượng tử của Shor cho một số gần với $c/r$; phân số liên tục (continued fractions) khôi phục r từ số đó, và ước tìm được kiểm tra lại hiệu quả.",
+    "source": "S1",
+    "locator": "Sec. 5.3-5.4 [p. 50-53]",
+    "label": "course",
+    "modules": [
+      "M9"
+    ]
+  },
+  {
+    "id": "F59",
+    "claim": "Mã lặp cổ điển không chuyển thẳng sang lượng tử được vì định lý không sao chép; mã bit-flip mã hóa $\\alpha|0\\rangle+\\beta|1\\rangle$ thành $\\alpha|000\\rangle+\\beta|111\\rangle$ rồi dùng phép đo syndrome để tìm qubit bị lật.",
+    "source": "S11",
+    "locator": "Sec. Bit-flip code, lines 59-66",
+    "label": "extension",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F60",
+    "claim": "Nếu mỗi qubit bị lật độc lập với xác suất p, không lật có xác suất $(1-p)^3$, lật đúng một qubit $3p(1-p)^2$, hai qubit $3p^2(1-p)$, ba qubit $p^3$; thủ tục sửa đúng khi có không hoặc một lần lật và sai khi nhiều hơn.",
+    "source": "S11",
+    "locator": "Sec. Bit-flip code, lines 66-69",
+    "label": "extension",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F61",
+    "claim": "Trong cơ sở Hadamard, lật bit thành lật dấu và ngược lại, nên mã bit-flip kẹp thêm cổng H thành mã sửa lỗi lật pha.",
+    "source": "S11",
+    "locator": "Sec. Sign-flip code, line 79",
+    "label": "extension",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F62",
+    "claim": "Mã Shor chống được cả lỗi lật bit, lật dấu hoặc cả hai trên một qubit logic bằng cách lồng mã lặp chống lật pha và mã lặp chống lật bit.",
+    "source": "S11",
+    "locator": "Sec. Shor code, lines 85-88",
+    "label": "extension",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F63",
+    "claim": "Định lý ngưỡng lượng tử: khi tỉ lệ lỗi vật lý dưới một ngưỡng, ghép tầng các mã sửa lỗi làm lỗi logic nhỏ đi tùy ý, nên tính toán lượng tử dài tùy ý là khả thi về nguyên tắc.",
+    "source": "S11",
+    "locator": "Sec. General codes, line 41",
+    "label": "extension",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F64",
+    "claim": "Đề kata `342` quy định syndrome của mã bit-flip: `(0,0)` không lỗi, `(1,0)` lỗi ở `q0`, `(1,1)` lỗi ở `q1`, `(0,1)` lỗi ở `q2`, và phép đo không được làm sập trạng thái logic.",
+    "source": "S13",
+    "locator": "lines 13-16",
+    "label": "course",
+    "modules": [
+      "M10"
+    ]
+  },
+  {
+    "id": "F65",
+    "claim": "Qiskit Aer xây mô hình nhiễu bằng `NoiseModel`: `depolarizing_error(p, n)` là kênh depolarizing n qubit, gắn vào cổng bằng `add_all_qubit_quantum_error`; `ReadoutError` nhận ma trận xác suất `[[1 - p1given0, p1given0], [p0given1, 1 - p0given1]]`.",
+    "source": "S4",
+    "locator": "Sec. Build noise models, lines 113, 167, 485, 514",
+    "label": "course",
+    "modules": [
+      "M10",
+      "M11"
+    ]
+  },
+  {
+    "id": "F66",
+    "claim": "`NoiseModel.from_backend(backend)` tạo mô hình nhiễu từ tham số hiệu chuẩn của một backend, dùng được với backend giả lập.",
+    "source": "S4",
+    "locator": "Sec. Build noise models, line 140",
+    "label": "course",
+    "modules": [
+      "M10",
+      "M11"
+    ]
+  },
+  {
+    "id": "F67",
+    "claim": "Transpile là biến mạch đầu vào thành dạng chạy được trên thiết bị; `generate_preset_pass_manager(optimization_level=..., backend=backend)` tạo pass manager có sẵn theo backend đích.",
+    "source": "S9",
+    "locator": "Sec. Transpile with pass managers, lines 70, 84-103",
+    "label": "course",
+    "modules": [
+      "M11"
+    ]
+  },
+  {
+    "id": "F68",
+    "claim": "Hai primitive của Qiskit: Sampler lấy mẫu thanh ghi đầu ra của mạch, Estimator tính giá trị kỳ vọng của observable trên trạng thái do mạch tạo; các hướng dẫn hiện hành dùng giao diện V2 (`BaseSamplerV2`, `BaseEstimatorV2`).",
+    "source": "S17",
+    "locator": "Sec. Introduction to primitives, lines 89-93, 109",
+    "label": "course",
+    "modules": [
+      "M11"
+    ]
+  },
+  {
+    "id": "F69",
+    "claim": "Giao diện primitives thay cho `backend.run`: Sampler cho truy cập phần cứng trực tiếp như `backend.run` trước đây.",
+    "source": "S17",
+    "locator": "Sec. Introduction to primitives, line 72",
+    "label": "course",
+    "modules": [
+      "M11"
+    ]
+  },
+  {
+    "id": "F70",
+    "claim": "Bộ kata trong `katas/` lấy từ Qiskit-QuantumKatas (`Apache-2.0`), được xếp thành bậc và chấm tự động bằng `qk.py` (`run`, `watch`, `hint`, `solution`); quy tắc tự đặt là vật lộn ít nhất `10` phút rồi mới mở `hint`.",
+    "source": "S8",
+    "locator": "Sec. intro and Dùng, lines 1-30",
+    "label": "course",
+    "modules": [
+      "M1",
+      "M2",
+      "M3"
+    ]
+  },
+  {
+    "id": "F71",
+    "claim": "README của qsim có bảng đọc độ lệch khi so với Qiskit: lệch cỡ sai số máy là đúng, lệch lớn thường do sai endian, lệch dấu hoặc pha thường do cổng quay.",
+    "source": "S5",
+    "locator": "Sec. bảng độ lệch",
+    "label": "course",
+    "modules": [
+      "M5"
+    ]
+  }
+]

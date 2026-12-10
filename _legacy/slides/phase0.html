@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phase 0 — Khởi động · Quantum Zero→Hero</title>
-<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="../../slides/assets/theme.css">
 </head>
 <body data-deck="phase0">
 <div class="deck">
@@ -19,7 +19,7 @@
       <span class="chip cyan">~45 phút</span>
       <span class="chip">Không cần biết toán trước</span>
       <span class="chip violet">6 bài thực hành</span>
-      <a class="chip amber" href="practice.html" target="_blank" style="text-decoration:none">⚡ Phòng Luyện Tập &amp; Katas ↗</a>
+      <a class="chip amber" href="../../slides/practice.html" target="_blank" style="text-decoration:none">⚡ Phòng Luyện Tập &amp; Katas ↗</a>
     </div>
     <p class="kbd-hint">Dùng phím <kbd>→</kbd> để đi tiếp · <kbd>O</kbd> xem tổng quan · <kbd>?</kbd> xem phím tắt</p>
   </div>
@@ -157,7 +157,7 @@ python -c "import qiskit, qiskit_aer; print(qiskit.__version__, qiskit_aer.__ver
       <div class="card frag">
         <h3>Quả cầu Bloch</h3>
         <p class="tiny">Mọi trạng thái 1 qubit là một điểm trên mặt cầu này. Đỉnh = <span class="ket">|0⟩</span>, đáy = <span class="ket">|1⟩</span>, xích đạo = các chồng chập 50/50.</p>
-        <div style="margin-top:0.35rem"><a class="tiny" href="practice.html#bloch" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600">🌐 Mở Quả Cầu Bloch 3D Tương Tác ↗</a></div>
+        <div style="margin-top:0.35rem"><a class="tiny" href="../../slides/practice.html#bloch" target="_blank" style="color:var(--cyan);text-decoration:none;font-weight:600">🌐 Mở Quả Cầu Bloch 3D Tương Tác ↗</a></div>
       </div>
     </div>
 
@@ -243,7 +243,7 @@ python -c "import qiskit, qiskit_aer; print(qiskit.__version__, qiskit_aer.__ver
         <span class="ex-tag">Thực hành 0.2</span>
         <span class="ex-title">Chạy cổng H và đếm kết quả</span>
         <span class="chip">5 phút</span>
-        <a class="tiny" href="practice.html#ch-1" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử trên web (Mini-Kata 1) ↗</a>
+        <a class="tiny" href="../../slides/practice.html#ch-1" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử trên web (Mini-Kata 1) ↗</a>
       </div>
       <div class="ex-body">
         <p>Tạo file <code>h_test.py</code> rồi chạy <code>python h_test.py</code>:</p>
@@ -378,7 +378,7 @@ print(qc.draw("text"))</pre>
         <span class="ex-tag">Thực hành 0.3</span>
         <span class="ex-title">Ba mạch, ba kết quả</span>
         <span class="chip">10 phút</span>
-        <a class="tiny" href="practice.html#ch-7" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử mạch H·H = I (Mini-Kata 7) ↗</a>
+        <a class="tiny" href="../../slides/practice.html#ch-7" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử mạch H·H = I (Mini-Kata 7) ↗</a>
       </div>
       <div class="ex-body">
         <p>Chạy file này. <b>Đừng đọc kết quả trước</b> — hãy đoán từng dòng rồi so.</p>
@@ -607,7 +607,7 @@ C  H,đo,H -> {'1': 2042, '0': 2054}</pre>
         <span class="ex-tag">Thực hành 0.4</span>
         <span class="ex-title">bell_test.py — bài nộp chính thức</span>
         <span class="chip">10 phút</span>
-        <a class="tiny" href="practice.html#ch-3" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử tạo cặp Bell (Mini-Kata 3–5) ↗</a>
+        <a class="tiny" href="../../slides/practice.html#ch-3" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-weight:600">⚡ Thử tạo cặp Bell (Mini-Kata 3–5) ↗</a>
       </div>
       <div class="ex-body">
         <div class="code-head"><div class="dots"><i></i><i></i><i></i></div><span>bell_test.py</span></div>
@@ -690,7 +690,7 @@ print(Statevector(qc).data.round(3))   # bỏ measure_all() đi trước khi ch�
           <span class="elab-tag">Trực Quan Hóa</span>
           <span class="elab-title">Phòng Thí Nghiệm & Mô Phỏng Entanglement</span>
         </div>
-        <a class="tiny" href="practice.html" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-size:0.78rem">Mở phòng luyện tập đầy đủ ↗</a>
+        <a class="tiny" href="../../slides/practice.html" target="_blank" style="color:var(--cyan);text-decoration:none;margin-left:auto;font-size:0.78rem">Mở phòng luyện tập đầy đủ ↗</a>
       </div>
       <div class="elab-tabs">
           <button onclick="switchElabTab('intuition')" id="elab-tab-intuition" class="elab-tab-btn active">
@@ -712,7 +712,6 @@ print(Statevector(qc).data.round(3))   # bỏ measure_all() đi trước khi ch�
             🎯 6. Mini Quiz
           </button>
         </div>
-      </div>
 
       <!-- TAB 1: CỔ ĐIỂN VS LƯỢNG TỬ (CANVAS) -->
       <div id="elab-pane-intuition" class="elab-pane active">
@@ -1128,7 +1127,7 @@ python qk.py run        # chấm bài đang làm</pre>
         <p>Bài đầu tiên là <code>tutorials/ComplexArithmetic/1</code> — tính module của số phức. Thuần Python, chưa động tới qubit. Mục đích là để bạn quen vòng lặp <b>đọc đề → viết code → chấm</b>.</p>
         <p><b>Mục tiêu Phase 0:</b> xong <b>Bậc 1 (4 bài)</b> và <b>Bậc 2 (21 bài)</b>. Bậc 2 là toàn bộ cổng 1-qubit — chính là thứ bạn vừa học ở deck này.</p>
         <div class="note" style="margin-top:0.7rem">
-          💡 <b>Muốn luyện tập ngay trên trình duyệt?</b> Mở <a href="practice.html#challenges" target="_blank" style="color:var(--cyan);font-weight:700">12 Thử thách mạch (Mini-Katas trực quan)</a> có sẵn tự động chấm điểm, gợi ý 3 mức và lời giải mẫu.
+          💡 <b>Muốn luyện tập ngay trên trình duyệt?</b> Mở <a href="../../slides/practice.html#challenges" target="_blank" style="color:var(--cyan);font-weight:700">12 Thử thách mạch (Mini-Katas trực quan)</a> có sẵn tự động chấm điểm, gợi ý 3 mức và lời giải mẫu.
         </div>
       </div>
       <details class="reveal"><summary>Chế độ watch — cách dùng thoải mái nhất</summary>
@@ -1174,7 +1173,7 @@ python qk.py run        # chấm bài đang làm</pre>
         <tr><td><b>Born rule</b></td><td>Born rule</td><td>P(kết quả) = |biên độ|². Quy tắc nối toán với thực nghiệm.</td></tr>
       </table>
     </div>
-    <div class="note">Bản đầy đủ hơn (60+ mục, có cả ký hiệu toán và cách phát âm) nằm ở <a href="../docs/thuat-ngu.md">docs/thuat-ngu.md</a>. Bảng tra cổng và ma trận: <a href="../docs/bang-tra-cong.md">docs/bang-tra-cong.md</a>.</div>
+    <div class="note">Bản đầy đủ hơn (60+ mục, có cả ký hiệu toán và cách phát âm) nằm ở <a href="../../docs/thuat-ngu.md">docs/thuat-ngu.md</a>. Bảng tra cổng và ma trận: <a href="../../docs/bang-tra-cong.md">docs/bang-tra-cong.md</a>.</div>
   </div>
 </div>
 
@@ -1207,16 +1206,16 @@ python qk.py run        # chấm bài đang làm</pre>
     </div>
     <div class="row" style="justify-content:center;margin-top:.5rem;gap:0.6rem;flex-wrap:wrap">
       <a class="btn" href="index.html" style="background:var(--surface);border:1px solid var(--line);color:var(--text-2);border-radius:99px;padding:.55rem 1.1rem">⌂ Trang chủ</a>
-      <a class="btn" href="practice.html" style="background:rgba(94,234,212,.14);border:1px solid var(--cyan-dim);color:var(--cyan);border-radius:99px;padding:.55rem 1.1rem;font-weight:700">⚡ Phòng Luyện Tập &amp; Mini-Katas ↗</a>
+      <a class="btn" href="../../slides/practice.html" style="background:rgba(94,234,212,.14);border:1px solid var(--cyan-dim);color:var(--cyan);border-radius:99px;padding:.55rem 1.1rem;font-weight:700">⚡ Phòng Luyện Tập &amp; Mini-Katas ↗</a>
       <a class="btn" href="phase1.html" style="background:rgba(129,140,248,.14);border:1px solid rgba(129,140,248,.4);color:var(--indigo,#818cf8);border-radius:99px;padding:.55rem 1.1rem">Phase 1 · Tự viết simulator →</a>
     </div>
   </div>
 </div>
 
 </div>
-<script src="assets/qlab.js"></script>
+<script src="../../slides/assets/qlab.js"></script>
 <script src="assets/entangle_lab.js"></script>
-<script src="assets/practice_lab.js"></script>
+<script src="../../slides/assets/practice_lab.js"></script>
 <script src="assets/deck.js"></script>
 </body>
 </html>

@@ -1,0 +1,411 @@
+{
+  "title": "M1b. Tích tensor và thực hành toán nền",
+  "lang": "vi",
+  "scene": "quantum",
+  "slides": [
+    {
+      "type": "title",
+      "id": "mo-dau",
+      "title": "Tích tensor:\nghép hai hệ thành ++một++",
+      "subtitle": "Hai qubit cần bốn biên độ. Bốn số đó sinh ra thế nào, và khi nào không tách lại được?",
+      "icon": "ph:grid-four-duotone",
+      "source": "ROADMAP M1 · Kiến thức cốt lõi, Thực hành",
+      "notes": "Mục tiêu của bài M1b (khoảng 25 phút đọc, cộng thời gian làm bài thực hành):\n\n- Tính tay tích tensor của vector và ma trận 2×2, khớp `np.kron`.\n- Hiểu vì sao n qubit cần $2^n$ biên độ, đúng là mảng `state` của qsim.\n- Thấy một trạng thái hai qubit không viết được thành tích: mầm của vướng víu.\n- Hoàn thành checkpoint của module M1: kata 001-004, TODO 1.5 của qsim, hai phép tensor tính tay.\n\nBài mở đầu bằng một vòng ôn bài M1a, rồi tới lý thuyết tích tensor, cuối cùng là phần thực hành từ dễ đến khó."
+    },
+    {
+      "type": "palace",
+      "id": "on-m1a",
+      "mode": "recall",
+      "title": "Ôn bài M1a: một vòng quanh nhà",
+      "subtitle": "Nhớ ý ở mỗi trạm trước khi lật",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "Trạng thái: vector cột, chuẩn 1",
+          "hook": "Tấm thảm chùi chân dài đúng một mét: ai bước vào cũng đứng thẳng thành cột",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "Số phức: độ dài r, góc φ",
+          "hook": "Mỗi chiếc giày là một mũi tên: dây giày dài r, mũi giày chỉ góc φ",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "Nhân pha: quay, không đổi độ dài",
+          "hook": "Ngồi lên sofa xoay: ghế quay tròn mà bạn không cao lên, không thấp đi",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "Ti vi",
+          "item": "Tích trong: liên hợp vector đầu",
+          "hook": "Cái remote thứ nhất phải soi gương lật phần ảo thì ti vi mới chịu bật",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "Mạch A rồi B: ma trận BA",
+          "hook": "Đĩa A đặt trước nằm sát mặt bàn, đĩa B chồng lên: nhìn xuống thấy B trước",
+          "icon": "ph:fork-knife-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "Unitary: tua ngược được bằng dagger",
+          "hook": "Tủ lạnh có nút U dagger: món vừa đông đá bấm một cái là về như cũ",
+          "icon": "ph:snowflake-duotone"
+        }
+      ],
+      "source": "Bài M1a · lâu đài ký ức \"Một vòng quanh nhà\"",
+      "notes": "Đây là vòng ôn của bài M1a, cùng sáu trạm trong nhà bạn. Ở mỗi trạm, nói to ý cần nhớ rồi mới bấm mũi tên để kiểm, sau đó tự chấm Nhớ hoặc Chưa nhớ.\n\nTrạm nào chưa nhớ thì mở lại bài M1a, đọc phần ghi chú của slide tương ứng trước khi học tiếp. Bài này dùng nhiều nhất hai trạm: tích trong có liên hợp (cho kata 004) và thứ tự ma trận (cho câu tự kiểm tra)."
+    },
+    {
+      "type": "section",
+      "title": "Tích tensor",
+      "subtitle": "Ghép hai hệ, đếm biên độ, và một trạng thái không tách được",
+      "icon": "ph:grid-four-duotone"
+    },
+    {
+      "type": "split",
+      "id": "tensor-vector",
+      "eyebrow": "Ghép hai hệ",
+      "title": "Tích tensor của hai vector",
+      "text": "Mỗi phần tử của vector trái nhân với **cả** vector phải, rồi xếp theo thứ tự từ điển của cặp chỉ số: 00, 01, 10, 11.",
+      "items": [
+        {
+          "text": "$(a, b)\\otimes(c, d) = (ac,\\ ad,\\ bc,\\ bd)$"
+        },
+        {
+          "text": "$|0\\rangle\\otimes|1\\rangle = (0, 1, 0, 0) = |01\\rangle$"
+        },
+        {
+          "text": "Viết gọn: $|\\phi\\rangle\\otimes|\\psi\\rangle = |\\phi\\rangle|\\psi\\rangle$"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 360' fill='none' stroke-width='3' font-family='sans-serif'><rect x='175' y='85' width='220' height='200' rx='16' stroke='#475569'/><line x1='285' y1='85' x2='285' y2='285' stroke='#475569'/><line x1='175' y1='185' x2='395' y2='185' stroke='#475569'/><g stroke='none' text-anchor='middle' fill='#0f172a'><text x='120' y='62' font-size='34' fill='#d97706'>⊗</text><text x='230' y='64' font-size='30' font-style='italic' fill='#0d9488'>c</text><text x='340' y='64' font-size='30' font-style='italic' fill='#0d9488'>d</text><text x='130' y='146' font-size='30' font-style='italic' fill='#2563eb'>a</text><text x='130' y='246' font-size='30' font-style='italic' fill='#2563eb'>b</text><text x='230' y='148' font-size='32'>ac</text><text x='340' y='148' font-size='32'>ad</text><text x='230' y='248' font-size='32'>bc</text><text x='340' y='248' font-size='32'>bd</text><text x='200' y='112' font-size='15' fill='#64748b'>00</text><text x='310' y='112' font-size='15' fill='#64748b'>01</text><text x='200' y='212' font-size='15' fill='#64748b'>10</text><text x='310' y='212' font-size='15' fill='#64748b'>11</text><text x='285' y='330' font-size='18' fill='#334155'>đọc theo hàng: 00, 01, 10, 11</text></g></svg>",
+        "fit": "contain",
+        "alt": "Bảng 2 nhân 2: hàng a, b; cột c, d; bốn ô ac, ad, bc, bd đánh chỉ số 00, 01, 10, 11, đọc theo hàng"
+      },
+      "source": "Watrous, Lesson 2 Sec. 2.1, tr. 35 (F5); docs/ky-hieu-toan.md · mục 5, dòng 77-80",
+      "notes": "Tích tensor ghép hai hệ độc lập thành một hệ lớn. Với hai vector cột, mỗi phần tử của vector thứ nhất nhân với toàn bộ vector thứ hai, và các tích được xếp theo thứ tự từ điển của cặp chỉ số (Watrous, tr. 35): cặp (0,0) trước, rồi (0,1), (1,0), (1,1). Đọc bảng trên hình theo từng hàng là ra đúng thứ tự đó.\n\nVí dụ khác: $|1\\rangle\\otimes|1\\rangle = (0, 1)\\otimes(0, 1) = (0, 0, 0, 1) = |11\\rangle$.\n\nTích tensor song tuyến tính: tuyến tính theo từng đối số. Ví dụ $(\\alpha u)\\otimes v = \\alpha(u\\otimes v)$ và $(u + u')\\otimes v = u\\otimes v + u'\\otimes v$.\n\nTheo quy ước Qiskit, $|q_1 q_0\\rangle = |q_1\\rangle\\otimes|q_0\\rangle$: thừa số bên phải là qubit 0, ứng với ký tự phải nhất của chuỗi bit (docs/ky-hieu-toan.md mục 5-6).",
+      "scene": "none"
+    },
+    {
+      "type": "formula",
+      "id": "tensor-ma-tran",
+      "eyebrow": "Tích tensor của ma trận",
+      "title": "Mỗi bên lo hệ của mình",
+      "formula": "(A\\otimes B)(|u\\rangle\\otimes|v\\rangle) = A|u\\rangle\\otimes B|v\\rangle",
+      "legend": [
+        {
+          "symbol": "A\\otimes B",
+          "meaning": "ma trận khối: phần tử $a_{ij}$ của A nhân cả ma trận B"
+        },
+        {
+          "symbol": "A|u\\rangle",
+          "meaning": "A chỉ tác động lên hệ thứ nhất"
+        },
+        {
+          "symbol": "B|v\\rangle",
+          "meaning": "B chỉ tác động lên hệ thứ hai"
+        }
+      ],
+      "text": "Áp hai cổng lên hai hệ độc lập: tính riêng từng bên rồi ghép lại, kết quả như nhau.",
+      "source": "Watrous, Lesson 2 Sec. 2.1, tr. 44-45 (F6); docs/ky-hieu-toan.md · mục 5, dòng 83-88",
+      "notes": "Với ma trận, tích tensor là tích Kronecker: thay mỗi phần tử $a_{ij}$ của A bằng khối $a_{ij}B$. Hai ma trận 2×2 cho một ma trận 4×4.\n\nTính chất nhân (Watrous, tr. 44-45): $(A\\otimes B)(|u\\rangle\\otimes|v\\rangle) = A|u\\rangle\\otimes B|v\\rangle$. Ý nghĩa: cổng A trên hệ thứ nhất và cổng B trên hệ thứ hai chạy song song, không ảnh hưởng tới nhau.\n\nVí dụ kiểm được bằng tay: $(X\\otimes I)(|0\\rangle\\otimes|1\\rangle) = X|0\\rangle\\otimes I|1\\rangle = |1\\rangle\\otimes|1\\rangle = |11\\rangle$, tức vector $(0, 0, 0, 1)$.\n\nĐừng nhầm với nhân ma trận: $BA$ là hai cổng nối tiếp trên **cùng** một hệ; $A\\otimes B$ là hai cổng song song trên **hai** hệ khác nhau."
+    },
+    {
+      "type": "predict",
+      "id": "du-doan-kron",
+      "eyebrow": "Dự đoán rồi chạy",
+      "title": "Đổi chỗ hai thừa số của `np.kron`",
+      "question": "Dự đoán hai dòng in ra. Hai kết quả có bằng nhau không?",
+      "lang": "python",
+      "code": "import numpy as np\na = np.array([1, 2])\nb = np.array([3, 4])\nprint(np.kron(a, b))\nprint(np.kron(b, a))",
+      "output": "[3 4 6 8]\n[3 6 4 8]",
+      "explain": "`np.kron(a, b)` $= (1\\cdot b,\\ 2\\cdot b) = (3, 4, 6, 8)$; đổi chỗ thì $(3\\cdot a,\\ 4\\cdot a) = (3, 6, 4, 8)$. Cùng các số nhưng **khác vị trí**.",
+      "hints": [
+        "Viết $(a_0 b,\\ a_1 b)$: mỗi phần tử của vector trái nhân cả vector phải."
+      ],
+      "source": "Đoạn code ví dụ viết cho slide; đầu ra lấy từ lần chạy thật (Python 3.11, NumPy 2.2.6) · ROADMAP M1 · Hiểu lầm 3",
+      "notes": "Hiểu lầm hay gặp: \"`np.kron(A, B)` và `np.kron(B, A)` như nhau\". Không đúng: cùng các số nhưng xếp khác chỗ, và chỗ đó chính là chỉ số trạng thái cơ sở.\n\nThứ tự quyết định qubit nào là bit cao, qubit nào là bit thấp. Theo quy ước Qiskit (little-endian), thừa số bên trái chiếm bit cao, thừa số bên phải nhất là qubit 0. Vì vậy hai qubit viết là `np.kron(q1, q0)`.\n\nCách tự kiểm (docs/ky-hieu-toan.md mục 5): ghi quy ước thứ tự ra giấy trước khi tính, rồi thử với một trạng thái bất đối xứng như $|0\\rangle\\otimes|1\\rangle$; kết quả phải là `[0, 1, 0, 0]`, tức $|01\\rangle$.\n\nMuốn tự chạy: dán năm dòng này vào một file nháp hoặc cửa sổ Python tương tác."
+    },
+    {
+      "type": "code",
+      "id": "qsim-state",
+      "eyebrow": "Nối vào qsim",
+      "title": "n qubit cần $2^n$ biên độ",
+      "file": "../../../qsim/qsim.py",
+      "lines": "62-73",
+      "text": "Mỗi qubit thêm vào nhân đôi độ dài vector: 1 qubit 2 số, 3 qubit 8 số, 10 qubit 1024 số.",
+      "steps": [
+        {
+          "lines": "65",
+          "text": "`state` là mảng $2^n$ số phức; `state[i]` là biên độ của $|i\\rangle$, với $i$ viết nhị phân và ký tự phải nhất là qubit 0."
+        },
+        {
+          "lines": "70-73",
+          "text": "TODO 1.5: chỗ bạn sẽ tự khởi tạo trạng thái ở phần thực hành. Hiện dòng 73 vẫn báo `NotImplementedError`."
+        }
+      ],
+      "source": "qsim/qsim.py dòng 62-73 (F7) và dòng 11-21 (quy ước little-endian)",
+      "notes": "Vì sao $2^n$? Mỗi qubit là một vector 2 phần tử. Ghép n qubit bằng tích tensor nhân độ dài lên: $2\\cdot2\\cdots2 = 2^n$. Mỗi qubit thêm vào làm số biên độ gấp đôi, nên mô phỏng state-vector tốn bộ nhớ tăng theo hàm mũ.\n\nTrong qsim, mảng `state` có đúng $2^n$ số phức; `state[i]` là biên độ của trạng thái cơ sở $|i\\rangle$. Khung đầu file qsim.py (dòng 11-21) chốt quy ước little-endian: qubit q là bit thứ q tính từ phải của chỉ số. Ví dụ chỉ số 6 = `110` nghĩa là q0 = 0, q1 = 1, q2 = 1.\n\nLớp `QSim` hiện vẫn báo `NotImplementedError` ở TODO 1.5, nên bài này chưa có trace chạy từng dòng. Bạn sẽ tự điền TODO đó trong phần thực hành.",
+      "scene": "none"
+    },
+    {
+      "type": "split",
+      "id": "khong-phai-tich",
+      "eyebrow": "Mầm của vướng víu",
+      "title": "$(1, 0, 0, 1)/\\sqrt2$ không phải một tích",
+      "text": "Giả sử nó bằng $(ac, ad, bc, bd)$. Cần $ad = 0$, nên $a = 0$ hoặc $d = 0$. Nhưng $ac \\ne 0$ đòi $a \\ne 0$, còn $bd \\ne 0$ đòi $d \\ne 0$. Mâu thuẫn.",
+      "items": [
+        {
+          "text": "Không tách được thành hai qubit riêng",
+          "icon": "ph:handshake-duotone"
+        },
+        {
+          "text": "Đây là mầm của vướng víu (entanglement), học kỹ ở M4",
+          "icon": "ph:atom-duotone"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 360' fill='none' stroke-width='3' font-family='sans-serif'><rect x='181' y='91' width='98' height='88' rx='10' fill='#f59e0b' fill-opacity='.25'/><rect x='291' y='191' width='98' height='88' rx='10' fill='#f59e0b' fill-opacity='.25'/><rect x='291' y='91' width='98' height='88' rx='10' fill='#ef4444' fill-opacity='.14'/><rect x='175' y='85' width='220' height='200' rx='16' stroke='#475569'/><line x1='285' y1='85' x2='285' y2='285' stroke='#475569'/><line x1='175' y1='185' x2='395' y2='185' stroke='#475569'/><g stroke='none' text-anchor='middle' fill='#0f172a'><text x='120' y='62' font-size='34' fill='#d97706'>⊗</text><text x='230' y='64' font-size='30' font-style='italic' fill='#0d9488'>c</text><text x='340' y='64' font-size='30' font-style='italic' fill='#0d9488'>d</text><text x='130' y='146' font-size='30' font-style='italic' fill='#2563eb'>a</text><text x='130' y='246' font-size='30' font-style='italic' fill='#2563eb'>b</text><text x='230' y='148' font-size='28'>1/√2</text><text x='340' y='148' font-size='30'>0</text><text x='230' y='248' font-size='30'>0</text><text x='340' y='248' font-size='28'>1/√2</text><text x='200' y='112' font-size='15' fill='#64748b'>ac</text><text x='310' y='112' font-size='15' fill='#64748b'>ad</text><text x='200' y='212' font-size='15' fill='#64748b'>bc</text><text x='310' y='212' font-size='15' fill='#64748b'>bd</text><text x='285' y='330' font-size='18' fill='#334155'>cần ad = 0, nhưng ac ≠ 0 và bd ≠ 0</text></g></svg>",
+        "fit": "contain",
+        "alt": "Bảng 2 nhân 2 với các ô ac, ad, bc, bd mang giá trị 1 trên căn 2, 0, 0, 1 trên căn 2; ô ad bằng 0 được tô đỏ"
+      },
+      "source": "ROADMAP M1 · Kiến thức cốt lõi; lập luận mâu thuẫn: Mở rộng",
+      "notes": "Một trạng thái hai qubit là trạng thái tích nếu viết được thành $(a, b)\\otimes(c, d) = (ac, ad, bc, bd)$. So từng ô với $(1, 0, 0, 1)/\\sqrt2$:\n\n- Ô $ad$ phải bằng 0, nên $a = 0$ hoặc $d = 0$.\n- Ô $ac$ phải bằng $1/\\sqrt2 \\ne 0$, nên $a \\ne 0$.\n- Ô $bd$ phải bằng $1/\\sqrt2 \\ne 0$, nên $d \\ne 0$.\n\nHai dòng cuối mâu thuẫn với dòng đầu, nên không có $a, b, c, d$ nào thỏa. Trạng thái này không tách thành \"qubit thứ nhất ở trạng thái này, qubit thứ hai ở trạng thái kia\". ROADMAP gọi đó là mầm của vướng víu; M4 sẽ dựng nó bằng mạch H rồi CNOT.\n\nLập luận mâu thuẫn ở đây là phần mở rộng tự viết cho slide, chỉ dùng định nghĩa tích tensor.",
+      "scene": "none"
+    },
+    {
+      "type": "palace",
+      "id": "duong-den-truong",
+      "title": "Trên đường đến trường",
+      "subtitle": "Năm ý về tích tensor, năm chỗ bạn đi qua mỗi ngày",
+      "stations": [
+        {
+          "place": "Cổng nhà",
+          "item": "Mỗi số trái nhân cả vector phải",
+          "hook": "Mỗi cánh cổng a, b mở ra đều thấy nguyên cả hàng rào c, d",
+          "icon": "ph:house-duotone"
+        },
+        {
+          "place": "Ngã tư",
+          "item": "Thứ tự kron: phải nhất là qubit 0",
+          "hook": "Biển số xe dừng ở ngã tư: số cuối bên phải là qubit 0, đổi chỗ là xe khác",
+          "icon": "ph:traffic-signal-duotone"
+        },
+        {
+          "place": "Hàng bánh mì",
+          "item": "$(A\\otimes B)(u\\otimes v) = Au\\otimes Bv$",
+          "hook": "Hai cô bán bánh mì làm song song: cô A lo pate, cô B lo rau, không đụng nhau",
+          "icon": "ph:bread-duotone"
+        },
+        {
+          "place": "Cây cầu",
+          "item": "n qubit cần $2^n$ biên độ",
+          "hook": "Mỗi nhịp cầu bước qua, số làn đường gấp đôi: mười nhịp đã thành 1024 làn",
+          "icon": "ph:bridge-duotone"
+        },
+        {
+          "place": "Cổng trường",
+          "item": "$(1,0,0,1)/\\sqrt2$ không tách được",
+          "hook": "Hai bạn khoác tay nhau qua cổng trường, không thể tách thành hai người đi riêng",
+          "icon": "ph:handshake-duotone"
+        }
+      ],
+      "source": "Neo trí nhớ cho F5, F6, F7 và ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Lần này dùng một tuyến đường mới: đường từ nhà bạn tới trường. Đi chậm từng trạm, hình dung cảnh thật rõ, rồi nói to ý cần nhớ.\n\nVì sao các cảnh khớp với ý:\n\n- Mỗi cánh cổng mở ra thấy cả hàng rào: mỗi phần tử của vector trái nhân với cả vector phải.\n- Biển số xe: đổi chỗ hai cụm số là thành xe khác, như đổi chỗ hai thừa số của `np.kron`; số cuối bên phải là qubit 0.\n- Hai cô bán bánh mì làm song song: A lo hệ thứ nhất, B lo hệ thứ hai.\n- Số làn đường gấp đôi sau mỗi nhịp cầu: mỗi qubit thêm vào nhân đôi số biên độ; $2^{10} = 1024$.\n- Hai bạn khoác tay không tách được: trạng thái $(1,0,0,1)/\\sqrt2$ không phải một tích.\n\nCuối bài bạn sẽ đi lại tuyến này với các ý bị che."
+    },
+    {
+      "type": "notebook",
+      "id": "vo-m1b",
+      "title": "Tích tensor",
+      "page": "M1b",
+      "lines": [
+        "= (a,b)\\otimes(c,d) = (ac,\\ ad,\\ bc,\\ bd)",
+        "Thứ tự từ điển 00, 01, 10, 11; $|0\\rangle\\otimes|1\\rangle = |01\\rangle$ = `[0, 1, 0, 0]`.",
+        "= (A\\otimes B)(u\\otimes v) = Au\\otimes Bv",
+        "n qubit cần $2^n$ biên độ: đúng là mảng `state` của qsim.",
+        "! Trong `np.kron`, thừa số phải nhất là qubit 0 (Qiskit).",
+        "! $(1,0,0,1)/\\sqrt2$ không viết được thành tích: mầm của vướng víu.",
+        "@ Hai bạn khoác tay ở cổng trường = trạng thái không tách được",
+        "Checkpoint: kata 001-004, qsim `-k khoi_tao`, hai phép tensor khớp `np.kron`."
+      ],
+      "source": "Polaris outline M1 · Trang vở gợi ý; ROADMAP M1 · Kiến thức cốt lõi",
+      "notes": "Chép từng dòng ra vở khi nó hiện ra. Dòng có dấu chấm than là dòng phải thuộc; dòng móc nối ghi ở lề cạnh ý tương ứng; dòng cuối là checkpoint của cả module M1, đánh dấu khi bạn làm xong phần thực hành.\n\nTự kiểm sau khi chép: che trang vở, viết lại $(a,b)\\otimes(c,d)$ và giải thích vì sao đổi chỗ hai thừa số làm đổi kết quả."
+    },
+    {
+      "type": "section",
+      "title": "Thực hành",
+      "subtitle": "Khởi động, cốt lõi, thử thách: làm trước, kiểm sau",
+      "icon": "ph:target-duotone"
+    },
+    {
+      "type": "exercise",
+      "id": "bt-khoi-dong",
+      "eyebrow": "Khởi động · 15 phút",
+      "title": "Năm dự đoán trên giấy",
+      "level": "easy",
+      "problem": "Viết dự đoán ra giấy **trước**, rồi mới kiểm bằng Python: $|3+4i|$, $\\arg(i)$, $(1+i)(1-i)$, $e^{i\\pi/2}$, và vector $(1, i)$ sau khi chuẩn hóa.\n\n**DoD:** 5/5 dự đoán ghi trước và khớp kết quả Python.",
+      "time": 900,
+      "hints": [
+        "Vẽ từng số lên mặt phẳng phức trước: độ dài và góc thường đọc được ngay từ hình.",
+        "Chuẩn của $(1, i)$ tính bằng tích trong nào: có liên hợp hay không?"
+      ],
+      "answer": "Cách tự kiểm: chạy từng phép tính trong Python và so với dự đoán đã ghi. Đạt khi 5/5 khớp; câu nào lệch thì ghi vào sổ lỗi.",
+      "source": "Polaris outline M1 · Thực hành, Khởi động; ROADMAP M1 · Thực hành",
+      "notes": "Slide này không có đáp án: đây là bài của bạn. Quy tắc duy nhất là dự đoán phải nằm trên giấy trước khi chạy Python.\n\nKhi kiểm, tự tìm cách biểu diễn từng phép tính trong Python (số ảo viết `1j`). Mỗi dự đoán lệch với kết quả máy thì ghi vào sổ lỗi: bạn nghĩ gì, máy ra gì, quy tắc đúng là gì.\n\nLàm xong cả năm câu thì đánh dấu DoD khởi động."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-kata",
+      "eyebrow": "Cốt lõi 1",
+      "title": "Kata 001-004: số phức và vector",
+      "level": "medium",
+      "problem": "Làm 4 kata bậc 1 trong `katas/exercises/01-toan-nen/` (chỉ cần NumPy): độ dài, pha, liên hợp, chuẩn hóa vector. Chạy lệnh chấm từ thư mục `Quantum_Computing`.\n\n**DoD:** cả 4 kata pass.",
+      "code": {
+        "lang": "bash",
+        "code": "python katas/qk.py run 1\npython katas/qk.py run 2\npython katas/qk.py run 3\npython katas/qk.py run 4"
+      },
+      "time": 600,
+      "hints": [
+        "Vật lộn ít nhất 10 phút mỗi bài rồi mới gõ `python katas/qk.py hint N`.",
+        "Kata 004: chuẩn của vector phức lấy từ tích trong nào? Thử lại với một vector có phần ảo."
+      ],
+      "answer": "Cách tự kiểm: `qk.py run N` báo pass cho cả bốn bài. `python katas/qk.py` hiện bảng tiến độ.",
+      "source": "katas/README.md dòng 12-24 và 39-42 (F70); katas/exercises/01-toan-nen",
+      "notes": "Bộ kata lấy từ Qiskit-QuantumKatas (Apache-2.0) và được chấm tự động bằng `qk.py`. Bốn bài đầu là bậc 1 \"Toán nền\": chưa có qubit nào, chỉ là NumPy.\n\nQuy tắc tự đặt trong katas/README.md: vật lộn ít nhất 10 phút rồi mới mở `hint`. Khi đã dùng `solution`, đọc hiểu rồi tự gõ lại, không copy-paste.\n\n`python katas/qk.py watch` tự chấm mỗi khi bạn lưu file, tiện khi sửa nhiều lần."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-thu-tu",
+      "eyebrow": "Tự kiểm tra",
+      "question": "Mạch áp **A rồi B rồi C** lên một trạng thái. Ma trận tổng là gì?",
+      "options": [
+        {
+          "text": "$CBA$",
+          "explain": "Cổng áp trước đứng sát vector, tức bên phải: $C(B(A|\\psi\\rangle))$."
+        },
+        {
+          "text": "$ABC$",
+          "explain": "Đó là viết theo thứ tự đọc mạch; ma trận tác động từ phải sang trái nên thứ tự bị đảo."
+        },
+        {
+          "text": "$A\\otimes B\\otimes C$",
+          "explain": "Tích tensor ghép các cổng chạy song song trên các hệ **khác nhau**; ba cổng nối tiếp trên cùng một hệ thì nhân ma trận."
+        },
+        {
+          "text": "Thứ tự nào cũng được",
+          "explain": "Cổng thường không giao hoán; bài M1a có ví dụ $HX \\ne XH$."
+        }
+      ],
+      "answer": 0,
+      "explanation": "$C\\big(B(A|\\psi\\rangle)\\big) = (CBA)|\\psi\\rangle$. Đọc mạch từ trái sang phải, viết ma trận từ phải sang trái.",
+      "icon": "ph:stack-duotone",
+      "source": "ROADMAP M1 · Tự kiểm tra câu 5, Hiểu lầm 2",
+      "notes": "Câu này nối hai bài: thứ tự nhân ma trận (M1a) và tích tensor (M1b). Nối tiếp trên cùng một hệ là nhân ma trận theo thứ tự ngược; song song trên hai hệ là tích tensor."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-tensor-tay",
+      "eyebrow": "Cốt lõi 2",
+      "title": "Tensor bằng tay, rồi so với `np.kron`",
+      "level": "medium",
+      "problem": "Tính tay $|0\\rangle\\otimes|+\\rangle$ (4 phần tử) và $H\\otimes I$ (ma trận 4×4), với $|+\\rangle = \\tfrac{1}{\\sqrt2}(1, 1)$ và $H = \\tfrac{1}{\\sqrt2}\\begin{pmatrix}1 & 1\\\\ 1 & -1\\end{pmatrix}$. Sau đó kiểm bằng `np.kron`.\n\n**DoD:** cả hai kết quả tay khớp `np.kron`.",
+      "time": 600,
+      "hints": [
+        "Vector: mỗi phần tử của vector trái nhân cả vector phải. $|0\\rangle$ có mấy phần tử khác 0?",
+        "Ma trận: thay mỗi $h_{ij}$ của H bằng khối $h_{ij}I$. Khối nào mang dấu trừ?"
+      ],
+      "answer": "Cách tự kiểm: so từng phần tử với `np.kron`, giữ đúng thứ tự đối số như trong biểu thức bạn viết.",
+      "source": "Polaris outline M1 · Thực hành, Cốt lõi; Watrous, Lesson 2 Sec. 2.1, tr. 35, 44-45 (F5, F6); qsim/qsim.py dòng 38 (H)",
+      "notes": "Slide này không có đáp án: tự tính trên giấy trước. Khi so với `np.kron`, nhớ thứ tự đối số phải khớp thứ tự bạn viết trong biểu thức ($|0\\rangle$ bên trái, H bên trái).\n\nThêm một bước tự kiểm: nhân ma trận $H\\otimes I$ bạn vừa tính với một vector cơ sở, rồi so với tính chất $(A\\otimes B)(u\\otimes v) = Au\\otimes Bv$. Hai cách phải ra cùng kết quả."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-qsim",
+      "eyebrow": "Cốt lõi 3",
+      "title": "TODO 1.5: khởi tạo $|0\\dots0\\rangle$",
+      "level": "medium",
+      "problem": "Điền TODO 1.5 (`qsim/qsim.py` dòng 70-73) để `QSim(n)` bắt đầu ở $|0\\dots0\\rangle$, bỏ dòng `raise`, rồi chạy từ thư mục `Quantum_Computing`:\n\n`python -m pytest qsim/test_qsim.py -k khoi_tao -q`\n\n**DoD:** báo `1 passed`.",
+      "time": 600,
+      "hints": [
+        "Test tạo `QSim(3)`: mảng cần bao nhiêu phần tử, và test đòi kiểu dữ liệu gì?",
+        "Chỉ số nào ứng với $|0\\dots0\\rangle$?"
+      ],
+      "answer": "Cách tự kiểm: pytest báo `1 passed`. Thấy `failed` thì đọc dòng thông báo assert: nó nói rõ điều kiện nào chưa đạt.",
+      "source": "qsim/qsim.py dòng 62-73 (F7); qsim/test_qsim.py dòng 55-60",
+      "notes": "Đọc test trước khi viết code: `test_moc1_khoi_tao_trang_thai` trong qsim/test_qsim.py (dòng 55-60) nói rõ ba điều nó kiểm. Viết sao cho cả ba điều đó đúng với mọi n, không chỉ n = 3.\n\nĐây là TODO đầu tiên bạn chạm vào trong qsim; các mốc sau (áp cổng, CNOT, đo) đều dựa trên mảng `state` này. Slide không có lời giải: nếu kẹt, đọc lại slide \"n qubit cần $2^n$ biên độ\"."
+    },
+    {
+      "type": "flashcards",
+      "id": "tu-kiem-tra",
+      "eyebrow": "Tự kiểm tra",
+      "title": "Trả lời to rồi mới lật thẻ",
+      "cards": [
+        {
+          "front": "$|1-i|$ và $\\arg(1-i)$ bằng bao nhiêu?",
+          "back": "$\\sqrt2$ và $-\\pi/4$",
+          "icon": "ph:function-duotone"
+        },
+        {
+          "front": "Vì sao tích trong phải liên hợp vector thứ nhất?",
+          "back": "Để $\\langle v|v\\rangle = \\sum_k |v_k|^2$ là số thực không âm; không liên hợp thì $(1, i)$ cho $1 + i^2 = 0$.",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "front": "Dự đoán `np.kron([1, 0], [0, 1])`",
+          "back": "`[0, 1, 0, 0]`, tức $|01\\rangle$",
+          "icon": "ph:grid-four-duotone"
+        },
+        {
+          "front": "Đo 1000 lần, $p(0) = 0.5$: ra 530 lần '0' có đáng ngờ? 600 lần?",
+          "back": "Độ lệch chuẩn $\\sqrt{1000\\cdot0.25}\\approx16$. 530 lệch 1.9 lần: bình thường. 600 lệch 6.3 lần: rất đáng ngờ.",
+          "icon": "ph:dice-five-duotone"
+        }
+      ],
+      "source": "ROADMAP M1 · Tự kiểm tra câu 1-4",
+      "notes": "Bốn câu này cùng câu thứ năm (quiz thứ tự ma trận ở trên) là bộ tự kiểm tra của module M1.\n\nCâu 4 là bước chuẩn bị cho M2: số lần ra '0' dao động quanh 500 với độ lệch chuẩn $\\sqrt{np(1-p)} = \\sqrt{250} \\approx 15.8$. Lệch dưới khoảng 2 lần độ lệch chuẩn là chuyện thường; lệch hơn 6 lần thì gần như không thể do may rủi, nên hãy nghi mạch hoặc code."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-thu-thach",
+      "eyebrow": "Thử thách · 30 phút",
+      "title": "Unitary giữ nguyên chuẩn",
+      "level": "hard",
+      "problem": "Chứng minh trong vài dòng: với mọi ma trận unitary $U$ và mọi vector $v$, $\\|Uv\\| = \\|v\\|$.\n\n**DoD:** lập luận dùng $U^\\dagger U = I$; trình bày cho DeepTutor xác nhận.",
+      "time": 900,
+      "hints": [
+        "Bình phương chuẩn $\\|w\\|^2$ viết được thành tích trong nào?",
+        "Khi lấy dagger của một tích hai ma trận, thứ tự các thừa số thay đổi ra sao?"
+      ],
+      "answer": "Cách tự kiểm: mỗi dấu bằng có lý do, $U^\\dagger U = I$ xuất hiện ở đúng một bước, rồi nhờ DeepTutor xác nhận.",
+      "source": "Polaris outline M1 · Thực hành, Thử thách; Watrous, Lesson 1 Sec. 1.2, tr. 23 (F3)",
+      "notes": "Slide này không có lời giải: viết lập luận của bạn ra giấy, mỗi bước một dòng và nêu rõ dùng tính chất nào.\n\nTiêu chí tự chấm trước khi nhờ DeepTutor xác nhận: lập luận có dùng $U^\\dagger U = I$; mỗi dấu bằng có lý do; kết luận nói về chuẩn chứ không chỉ bình phương chuẩn.\n\nWatrous (tr. 23) phát biểu điều ngược lại cũng đúng: ma trận giữ nguyên chuẩn của mọi vector thì là unitary. Chiều đó khó hơn và không nằm trong thử thách này."
+    },
+    {
+      "type": "palace",
+      "from": "duong-den-truong",
+      "mode": "recall",
+      "title": "Đi lại đường đến trường",
+      "notes": "Ở mỗi trạm, nói to ý cần nhớ trước khi bấm mũi tên để kiểm. Trạm nào chưa nhớ thì quay lại slide tương ứng và đọc phần ghi chú."
+    },
+    {
+      "type": "summary",
+      "id": "tong-ket-m1b",
+      "title": "Ghi nhớ",
+      "items": [
+        "$(a,b)\\otimes(c,d) = (ac, ad, bc, bd)$, xếp theo thứ tự từ điển",
+        "$(A\\otimes B)(u\\otimes v) = Au\\otimes Bv$: mỗi bên lo hệ của mình",
+        "n qubit cần $2^n$ biên độ, chính là mảng `state` của qsim",
+        "Đổi chỗ hai thừa số của `np.kron` là đổi kết quả; thừa số phải nhất là qubit 0",
+        "$(1,0,0,1)/\\sqrt2$ không tách được thành tích: mầm của vướng víu",
+        "Checkpoint M1: 4 kata pass, `-k khoi_tao` báo 1 passed, hai phép tensor khớp `np.kron`"
+      ],
+      "source": "ROADMAP M1 · Kiến thức cốt lõi, Thực hành",
+      "notes": "Module M1 xong khi đủ ba DoD cốt lõi: 4 kata pass; `python -m pytest qsim/test_qsim.py -k khoi_tao -q` báo 1 passed; hai phép tensor tính tay khớp `np.kron`. Thử thách chứng minh là phần cộng thêm.\n\nBài tiếp theo (M2a): qubit, biên độ và quy tắc Born. Từ M2, [phòng lab tương tác](../../../slides/practice.html) bắt đầu có ích.\n\nCâu hỏi mang theo: vì sao $2^n$ biên độ làm mô phỏng trên máy cổ điển chậm đi rất nhanh khi n tăng?"
+    }
+  ]
+}

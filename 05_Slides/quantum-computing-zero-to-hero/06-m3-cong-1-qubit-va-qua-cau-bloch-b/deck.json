@@ -1,0 +1,521 @@
+{
+  "title": "M3b. Ghép cặp biên độ trong qsim",
+  "subtitle": "Áp cổng lên qubit t mà không dựng ma trận đầy đủ; qsim Mốc 1-2.",
+  "lang": "vi",
+  "scene": "circuit",
+  "slides": [
+    {
+      "type": "title",
+      "id": "mo-dau",
+      "eyebrow": "M3b · Quantum Computing từ số 0",
+      "title": "Ghép cặp biên độ\ntrong ++qsim++",
+      "subtitle": "Áp một cổng lên qubit t mà không dựng ma trận 2ⁿ × 2ⁿ.",
+      "meta": "Tự học · 25 phút · Thực hành",
+      "icon": "ph:circuitry-duotone",
+      "source": "ROADMAP.md · Module M3",
+      "notes": "Bài M3b là phần thực hành của module M3 (khoảng 25 phút đọc, cộng thời gian làm kata và qsim rải trong 3 buổi). Sau bài này bạn cần:\n\n- liệt kê được các cặp chỉ số bị trộn khi áp cổng lên qubit t, với n bất kỳ;\n- cài qsim Mốc 1-2 (ma trận cổng, khởi tạo state, apply_1q bằng ghép cặp biên độ) với 15 test xanh;\n- giải thích miệng trong 2 phút vì sao ghép cặp là O(2^n).\n\nBài này dùng lại lý thuyết của M3a: ma trận X, Y, Z, H, S, T, cổng quay và quy ước R_z của Qiskit."
+    },
+    {
+      "type": "palace",
+      "id": "on-m3a",
+      "mode": "recall",
+      "eyebrow": "Nhớ lại M3a",
+      "title": "Đi lại vòng quanh nhà của M3a",
+      "subtitle": "Bảy chỗ quen, bảy ý về cổng 1 qubit",
+      "stations": [
+        {
+          "place": "Cửa ra vào",
+          "item": "$|0\\rangle$ bắc, $|1\\rangle$ nam",
+          "hook": "Quả địa cầu cao bằng cửa: số 0 đứng trên đỉnh, số 1 treo dưới đáy",
+          "icon": "ph:door-open-duotone"
+        },
+        {
+          "place": "Kệ giày",
+          "item": "Nửa góc θ/2",
+          "hook": "Đôi giày chỉ bước nửa bước: cầu quay 180°, biên độ mới quay 90°",
+          "icon": "ph:sneaker-duotone"
+        },
+        {
+          "place": "Ghế sofa",
+          "item": "X lật bit, Z lật pha",
+          "hook": "Bạn lật ngược cái gối (X), rồi lộn vỏ gối từ trắng sang đen (Z)",
+          "icon": "ph:couch-duotone"
+        },
+        {
+          "place": "Tivi",
+          "item": "HXH = Z, HZH = X",
+          "hook": "Hai remote H kẹp hai bên tivi biến kênh lật bit thành kênh lật pha",
+          "icon": "ph:television-duotone"
+        },
+        {
+          "place": "Bàn ăn",
+          "item": "$T^2 = S$, $S^2 = Z$",
+          "hook": "Hai miếng bánh T chồng lên thành bánh S; hai bánh S chồng thành bánh Z",
+          "icon": "ph:cake-duotone"
+        },
+        {
+          "place": "Tủ lạnh",
+          "item": "$|+\\rangle$ cần $R_y(\\pi/2)$",
+          "hook": "Ngăn π/4 chỉ đưa bạn nửa đường; phải mở ngăn π/2 mới tới xích đạo",
+          "icon": "ph:snowflake-duotone"
+        },
+        {
+          "place": "Bếp",
+          "item": "$R_z$ lệch $P$ một pha",
+          "hook": "Nêm đều cả nồi thì không ai nếm ra; công tắc chỉ nêm nửa nồi thì lộ vị",
+          "icon": "ph:cooking-pot-duotone"
+        }
+      ],
+      "source": "Bài M3a · neo trí nhớ 'M3a: một vòng quanh nhà' (F13-F18)",
+      "notes": "Đi lại vòng quanh nhà đã dựng ở M3a. Ở mỗi chỗ, nói to ý được đặt ở đó rồi bấm → để kiểm, chấm Nhớ / Chưa nhớ cho thật.\n\nBảy ý: |0⟩ cực bắc, |1⟩ cực nam; góc trên cầu gấp đôi góc biên độ; X lật bit, Z lật pha; HXH = Z, HZH = X; T² = S, S² = Z; tạo |+⟩ cần R_y(π/2); R_z của Qiskit = e^{−iλ/2}·P(λ). Chỗ nào chưa nhớ, mở lại slide tương ứng của M3a trước khi làm qsim TODO 1.1-1.4, vì các ma trận đó là việc đầu tiên của bài này."
+    },
+    {
+      "type": "section",
+      "id": "phan-ghep-cap",
+      "title": "Ghép cặp biên độ",
+      "subtitle": "Ý chính của qsim Mốc 2",
+      "icon": "ph:link-duotone",
+      "notes": "Phần này trả lời một câu: áp một cổng 2×2 lên một qubit trong hệ n qubit thì những biên độ nào thay đổi, và thay đổi theo từng nhóm nào."
+    },
+    {
+      "type": "table",
+      "id": "little-endian",
+      "eyebrow": "Quy ước little-endian",
+      "title": "Qubit q là bit thứ q của chỉ số, đếm từ phải",
+      "headers": [
+        "i",
+        "nhị phân",
+        "q2",
+        "q1",
+        "q0"
+      ],
+      "rows": [
+        [
+          0,
+          "000",
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          "001",
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          "010",
+          0,
+          1,
+          0
+        ],
+        [
+          3,
+          "011",
+          0,
+          1,
+          1
+        ],
+        [
+          4,
+          "100",
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          "101",
+          1,
+          0,
+          1
+        ],
+        [
+          6,
+          "110",
+          1,
+          1,
+          0
+        ],
+        [
+          7,
+          "111",
+          1,
+          1,
+          1
+        ]
+      ],
+      "highlight": 3,
+      "source": "Khóa học · qsim/qsim.py dòng 11-21, 62-73 (F7, F28)",
+      "notes": "qsim lưu trạng thái n qubit thành mảng 2^n số phức; state[i] là biên độ của |i⟩ (F7). Qubit q là bit thứ q tính từ phải của i (F28), cùng quy ước với Qiskit.\n\nVí dụ trong docstring của qsim.py: chỉ số 6 = 110₂ nên q0 = 0, q1 = 1, q2 = 1. Docstring cũng ghi hai thao tác bit: kiểm tra qubit q của i bằng (i >> q) & 1, lật qubit q của i bằng i ^ (1 << q).\n\nCột q1 được tô: đó là bit bạn sẽ nhìn khi áp cổng lên qubit t = 1 ở bài tập phía sau. Nếu simulator của bạn ra '10' còn Qiskit ra '01', bạn không sai vật lý mà sai quy ước (qsim.py dòng 19-20)."
+    },
+    {
+      "type": "split",
+      "id": "ghep-cap",
+      "eyebrow": "Ý chính của Mốc 2",
+      "title": "Cổng trên qubit t chỉ trộn từng cặp",
+      "text": "Áp U lên qubit t: chỉ số $i$ có bit t bằng 0 bắt cặp với $j = i + 2^t$. Mỗi cặp biên độ nhân với U như một **vector 2 chiều**; các cặp không đụng nhau.",
+      "items": [
+        {
+          "text": "Xem động trên [Pairwise Lab](../../../slides/practice.html#pairwise)",
+          "detail": "Chọn số qubit N và qubit đích t"
+        }
+      ],
+      "image": {
+        "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 450' font-family='Segoe UI, Arial, sans-serif'><text x='280.0' y='34' font-size='24' font-weight='700' text-anchor='middle' fill='#e4e8ef'>t = 0: cặp (0,1), (2,3)</text><rect x='49.0' y='130' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='97.0' y='160' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan>0</tspan><tspan fill='#ff9f43' font-weight='800'>0</tspan></text><text x='97.0' y='218' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 0</text><rect x='171.0' y='130' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='219.0' y='160' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan>0</tspan><tspan fill='#ff9f43' font-weight='800'>1</tspan></text><text x='219.0' y='218' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 1</text><rect x='293.0' y='130' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='341.0' y='160' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan>1</tspan><tspan fill='#ff9f43' font-weight='800'>0</tspan></text><text x='341.0' y='218' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 2</text><rect x='415.0' y='130' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='463.0' y='160' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan>1</tspan><tspan fill='#ff9f43' font-weight='800'>1</tspan></text><text x='463.0' y='218' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 3</text><path d='M97.0,126 C97.0,88 219.0,88 219.0,126' fill='none' stroke='#ff9f43' stroke-width='3'/><path d='M341.0,126 C341.0,88 463.0,88 463.0,126' fill='none' stroke='#ff9f43' stroke-width='3'/><text x='280.0' y='268' font-size='24' font-weight='700' text-anchor='middle' fill='#e4e8ef'>t = 1: cặp (0,2), (1,3)</text><rect x='49.0' y='340' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='97.0' y='370' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan fill='#ff9f43' font-weight='800'>0</tspan><tspan>0</tspan></text><text x='97.0' y='428' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 0</text><rect x='171.0' y='340' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='219.0' y='370' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan fill='#ff9f43' font-weight='800'>0</tspan><tspan>1</tspan></text><text x='219.0' y='428' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 1</text><rect x='293.0' y='340' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='341.0' y='370' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan fill='#ff9f43' font-weight='800'>1</tspan><tspan>0</tspan></text><text x='341.0' y='428' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 2</text><rect x='415.0' y='340' width='96' height='64' rx='12' fill='#e4e8ef' fill-opacity='0.08' stroke='#e4e8ef' stroke-opacity='0.5' stroke-width='1.6'/><text x='463.0' y='370' font-size='26' text-anchor='middle' dominant-baseline='middle' fill='#e4e8ef' font-family='monospace'><tspan fill='#ff9f43' font-weight='800'>1</tspan><tspan>1</tspan></text><text x='463.0' y='428' font-size='20' text-anchor='middle' fill='#e4e8ef' fill-opacity='0.7'>i = 3</text><path d='M97.0,336 C97.0,298 341.0,298 341.0,336' fill='none' stroke='#ff9f43' stroke-width='3'/><path d='M219.0,336 C219.0,280 463.0,280 463.0,336' fill='none' stroke='#ff9f43' stroke-width='3'/></svg>",
+        "alt": "Hai hàng bốn ô chỉ số 0 đến 3 cho n = 2, mỗi ô ghi hai bit q1 q0 với bit t tô cam; hàng trên t = 0 nối cặp (0,1) và (2,3), hàng dưới t = 1 nối cặp (0,2) và (1,3)",
+        "frame": "none"
+      },
+      "source": "Khóa học · qsim/qsim.py dòng 78-92 (F20); ROADMAP M3 · Kiến thức cốt lõi",
+      "notes": "Vì sao chỉ trộn từng cặp: U tác động lên đúng một qubit, các qubit khác giữ nguyên. Cố định mọi bit trừ bit t, ta còn đúng hai trạng thái cơ sở: bit t = 0 (chỉ số i) và bit t = 1 (chỉ số j = i + 2^t). Hai biên độ đó đóng vai (α, β) của một qubit, và U biến đổi chúng như biến đổi một vector 2 chiều. Mọi biên độ khác không tham gia vào cặp này.\n\nTrong hình: mỗi ô ghi hai bit q1 q0 của chỉ số, bit t được tô cam. Với t = 0 hai ô của một cặp nằm sát nhau; với t = 1 chúng cách nhau 2.\n\nKết quả giống hệt phép nhân với ma trận đầy đủ I ⊗ U (khi t = 0) hay U ⊗ I (khi t = 1) theo quy ước little-endian, nhưng không cần dựng ma trận đó.",
+      "scene": "none"
+    },
+    {
+      "type": "stats",
+      "id": "con-so-15-qubit",
+      "eyebrow": "Vì sao không dựng ma trận đầy đủ",
+      "title": "Test 15 qubit qua ba con số",
+      "stats": [
+        {
+          "value": 32768,
+          "label": "biên độ trong QSim(15)",
+          "detail": "$2^{15}$",
+          "icon": "ph:list-numbers-duotone"
+        },
+        {
+          "value": 16384,
+          "label": "cặp được trộn mỗi cổng",
+          "detail": "$2^{n-1}$ cặp: chi phí $O(2^n)$",
+          "icon": "ph:link-duotone"
+        },
+        {
+          "value": 17.2,
+          "decimals": 1,
+          "prefix": "≈ ",
+          "suffix": " GB",
+          "label": "cho ma trận đầy đủ",
+          "detail": "$2^{30}$ số complex128 × 16 byte",
+          "icon": "ph:memory-duotone"
+        }
+      ],
+      "source": "Khóa học · qsim/test_qsim.py dòng 99-104 (F21); docs/faq-loi-hay-gap.md mục D; phép tính $2^{30} \\times 16$ byte",
+      "notes": "Ghép cặp: mỗi cổng duyệt 2^{n−1} cặp, mỗi cặp vài phép nhân, tổng cộng O(2^n). Với n = 15 là 16 384 cặp mỗi cổng.\n\nMa trận đầy đủ: 2^n × 2^n = 4^n phần tử. Với n = 15 là 2^30 ≈ 1,07 tỉ số complex128, mỗi số 16 byte, khoảng 17,2 GB; chưa kể nhân ma trận với vector tốn O(4^n) phép tính cho mỗi cổng. Test áp H lên cả 15 qubit, tức 15 cổng liền. docs/faq-loi-hay-gap.md mục D (dòng 169) ghi đúng con số 17 GB này; docstring của apply_1q (qsim.py dòng 81-82) nói cách dựng ma trận đầy đủ sẽ chết ở khoảng 12 qubit.\n\nQuy tắc nhẩm của bảng tra cổng (mục 7): thêm 10 qubit thì bộ nhớ nhân 1024.",
+      "scene": "none"
+    },
+    {
+      "type": "code",
+      "id": "khung-apply-1q",
+      "eyebrow": "qsim.py · TODO 2.1",
+      "title": "Khung `apply_1q`: đọc kỹ docstring",
+      "file": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/qsim.py",
+      "lines": "78-83,89-92",
+      "steps": [
+        {
+          "lines": "78",
+          "text": "Nhận ma trận 2×2 `U` và chỉ số qubit `t`; trả về chính simulator để gọi nối tiếp."
+        },
+        {
+          "lines": "81-82",
+          "text": "Không dựng ma trận $2^n \\times 2^n$: cách đó tốn $O(4^n)$."
+        },
+        {
+          "lines": "89-90",
+          "text": "Mục tiêu $O(2^n)$ mỗi cổng; đọc hai biên độ ra biến tạm trước khi ghi."
+        },
+        {
+          "lines": "92",
+          "text": "Chỗ bạn viết TODO 2.1. Các hàm `x`, `h`, `rz`… của QSim (dòng 95-103) đều gọi qua đây."
+        }
+      ],
+      "source": "Khóa học · qsim/qsim.py dòng 78-92 (F20)",
+      "notes": "Slide này bỏ qua dòng 84-88 (phần mô tả vòng lặp) để bạn tự nghĩ trước. Tự trả lời ba câu trước khi viết code:\n\n- Với n và t cho trước, những chỉ số i nào là đầu cặp? Bạn sinh ra chúng bằng cách nào?\n- Đối tác j của i là gì?\n- Sau khi đọc hai biên độ cũ, hai biên độ mới được tính từ hàng nào của U?\n\nThứ tự làm: TODO 1.1-1.4 (ma trận cổng) và TODO 1.5 (khởi tạo state) trước, rồi mới tới 2.1. Sau mỗi TODO chạy test một lần."
+    },
+    {
+      "type": "compare",
+      "id": "bay-ghi-de",
+      "eyebrow": "Bẫy số 1 của Mốc 2",
+      "title": "Ghi đè quá sớm làm hỏng chuẩn hóa",
+      "vs": true,
+      "columns": [
+        {
+          "title": "Ghi đè trước",
+          "subtitle": "Tính `state[j]` từ `state[i]` đã sửa",
+          "tone": "bad",
+          "items": [
+            "H trên cặp $(1, 0)$ cho $(\\tfrac{1}{\\sqrt2}, \\tfrac12)$",
+            "Tổng xác suất $\\tfrac12 + \\tfrac14 = \\tfrac34$",
+            "`test_moc2_giu_chuan_hoa` fail"
+          ]
+        },
+        {
+          "title": "Đọc trước, ghi sau",
+          "subtitle": "Giữ cả hai biên độ cũ trong biến tạm",
+          "tone": "good",
+          "items": [
+            "H trên cặp $(1, 0)$ cho $(\\tfrac{1}{\\sqrt2}, \\tfrac{1}{\\sqrt2})$",
+            "Tổng xác suất bằng 1",
+            "Test chuẩn hóa qua"
+          ]
+        }
+      ],
+      "source": "Khóa học · docs/faq-loi-hay-gap.md mục C, dòng 122-137; qsim/test_qsim.py dòng 90-96; phản ví dụ tính tay, kiểm bằng NumPy 2.2.6",
+      "notes": "Phản ví dụ nhỏ nhất: một cặp (a, b) = (1, 0) và cổng H.\n\n- Đúng: a' = (a + b)/√2 = 1/√2 và b' = (a − b)/√2 = 1/√2. Tổng xác suất 1/2 + 1/2 = 1.\n- Sai: ghi a' = 1/√2 vào chỗ của a trước, rồi tính b' từ giá trị đã sửa: b' = (1/√2 − 0)/√2 = 1/2. Tổng xác suất 1/2 + 1/4 = 3/4.\n\nFAQ mục C gọi đây là bug số 1 của Mốc 2. test_moc2_giu_chuan_hoa áp 30 cổng R_x ngẫu nhiên và 30 cổng H lên 4 qubit rồi kiểm tổng xác suất bằng 1; lỗi ghi đè làm tổng này lệch khỏi 1 như phản ví dụ trên. Test 15 qubit (dòng 104) cũng kiểm chuẩn hóa, nên bắt được cả lỗi này lẫn cách dựng ma trận đầy đủ."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-15-qubit",
+      "eyebrow": "Kiểm tra nhanh",
+      "question": "Vì sao `test_moc2_khong_dung_ma_tran_day_du` dùng tới 15 qubit?",
+      "code": {
+        "file": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/test_qsim.py",
+        "lines": "99-104"
+      },
+      "options": [
+        {
+          "text": "Để bắt cách dựng ma trận $2^n \\times 2^n$, cần khoảng 17 GB ở 15 qubit",
+          "correct": true,
+          "explain": "Ghép cặp chỉ chạm 32 768 biên độ mỗi cổng; ma trận đầy đủ có $2^{30}$ phần tử."
+        },
+        {
+          "text": "Để kiểm quy ước little-endian",
+          "explain": "Endian do `test_moc2_x_tren_qubit_1_kiem_tra_endian` kiểm, chỉ với 2 qubit."
+        },
+        {
+          "text": "Chỉ để bắt lỗi ghi đè `state[i]` quá sớm",
+          "explain": "Dòng 104 cũng bắt lỗi đó, nhưng `test_moc2_giu_chuan_hoa` đã bắt nó với 4 qubit. Lý do cần tới 15 qubit là chi phí."
+        },
+        {
+          "text": "Vì cần 15 qubit mới tạo được chồng chập đều",
+          "explain": "Một cổng H trên 1 qubit đã cho chồng chập đều; con số 15 là để đo chi phí."
+        }
+      ],
+      "explanation": "Docstring của test ghi rõ: 15 qubit là 32 768 biên độ, cách naive $2^n \\times 2^n$ sẽ treo hoặc hết RAM. Ghép cặp tốn $O(2^n)$ mỗi cổng nên chạy nhanh.",
+      "source": "Khóa học · qsim/test_qsim.py dòng 99-104 (F21); ROADMAP M3 · Hiểu lầm 4",
+      "notes": "Hiểu lầm 4 (ROADMAP M3): 'Trong apply_1q, ghi đè state[i] rồi mới tính state[j], hoặc dựng ma trận 2^n × 2^n'. Hai lỗi này bị hai test khác nhau nhắm tới: test giữ chuẩn hóa (4 qubit) cho lỗi ghi đè, test 15 qubit cho chi phí; dòng 104 của test 15 qubit cũng kiểm chuẩn hóa nên bắt được cả hai."
+    },
+    {
+      "type": "palace",
+      "id": "duong-toi-truong",
+      "eyebrow": "Neo trí nhớ",
+      "title": "M3b: trên đường tới trường",
+      "subtitle": "Sáu chặng, sáu ý về ghép cặp biên độ",
+      "stations": [
+        {
+          "place": "Cổng nhà",
+          "item": "Qubit q: bit q từ phải",
+          "hook": "Biển số nhà đọc từ phải sang: chữ số cuối cùng chính là qubit 0",
+          "icon": "ph:house-duotone"
+        },
+        {
+          "place": "Đèn đỏ ngã tư",
+          "item": "Cặp $(i,\\ i + 2^t)$",
+          "hook": "Xe có bit t bằng 0 dừng sát xe sinh đôi có bit t bằng 1",
+          "icon": "ph:traffic-signal-duotone"
+        },
+        {
+          "place": "Xe bánh mì",
+          "item": "Mỗi cặp nhân với U",
+          "hook": "Cô bán hàng kẹp từng cặp hai lát bánh bằng cùng một khuôn U",
+          "icon": "ph:bread-duotone"
+        },
+        {
+          "place": "Trạm xe buýt",
+          "item": "$2^{n-1}$ cặp, $O(2^n)$ mỗi cổng",
+          "hook": "Xe buýt chở theo cặp: số ghế đôi bằng nửa số học sinh",
+          "icon": "ph:bus-duotone"
+        },
+        {
+          "place": "Cổng trường",
+          "item": "Đọc a, b trước khi ghi",
+          "hook": "Bảo vệ chụp ảnh cả hai bạn trước khi cho đổi chỗ",
+          "icon": "ph:camera-duotone"
+        },
+        {
+          "place": "Lớp học",
+          "item": "15 qubit chặn ma trận đầy đủ",
+          "hook": "Ai khiêng tấm ma trận 17 GB vào lớp là kẹt cứng ở cửa",
+          "icon": "ph:student-duotone"
+        }
+      ],
+      "source": "Tổng hợp các slide ghép cặp (F7, F20, F21, F28)",
+      "notes": "Tuyến đường mới cho bài mới: đi từ nhà tới trường, dừng ở sáu chỗ.\n\n- Cổng nhà: little-endian, qubit q là bit q tính từ phải.\n- Đèn đỏ: cặp (i, i + 2^t), với bit t của i bằng 0.\n- Xe bánh mì: mỗi cặp biên độ nhân với cùng một ma trận U như một vector 2 chiều.\n- Trạm xe buýt: 2^{n−1} cặp nên mỗi cổng tốn O(2^n).\n- Cổng trường: đọc cả hai biên độ ra biến tạm trước khi ghi đè.\n- Lớp học: test 15 qubit bắt cách dựng ma trận đầy đủ (khoảng 17 GB).",
+      "scene": "none"
+    },
+    {
+      "type": "notebook",
+      "id": "vo-m3b",
+      "title": "Ghép cặp biên độ (qsim Mốc 2)",
+      "page": "M3b",
+      "lines": [
+        "Qubit q là bit thứ q của chỉ số, đếm từ phải (giống Qiskit)",
+        "Áp U lên qubit t: chỉ trộn cặp $(i,\\ i + 2^t)$ với bit t của $i$ bằng 0",
+        "n = 2: t = 0 → (0,1), (2,3); t = 1 → (0,2), (1,3)",
+        "= 2^{n-1} \\text{ cặp} \\;\\Rightarrow\\; O(2^n) \\text{ mỗi cổng, thay vì } O(4^n)",
+        "! Đọc cả hai biên độ ra biến tạm trước khi ghi đè",
+        "Kiểm: `-k \"moc1 or moc2\"` phải báo 15 passed",
+        "@ Cổng trường: chụp ảnh cả hai bạn trước khi đổi chỗ = đọc a, b trước khi ghi"
+      ],
+      "source": "ROADMAP M3 · Kiến thức cốt lõi; qsim/qsim.py (F7, F20, F28); qsim/test_qsim.py (F21)",
+      "notes": "Chép tay từng dòng. Lệnh kiểm đầy đủ, chạy từ thư mục Quantum_Computing: python -m pytest qsim/test_qsim.py -k \"moc1 or moc2\" -q. 15 test gồm 9 test Mốc 1 (test cổng quay chạy với 5 góc) và 6 test Mốc 2."
+    },
+    {
+      "type": "section",
+      "id": "thuc-hanh",
+      "title": "Thực hành",
+      "subtitle": "Từ giấy nháp tới 15 passed",
+      "icon": "ph:terminal-duotone",
+      "notes": "Thứ tự: dự đoán một test endian, hai bài chạy tay ghép cặp, nối test với lỗi, rồi hai tầng bài lớn của M3 (Cốt lõi và Thử thách). Làm trên giấy trước, chỗ nào lệch thì ghi vào sổ lỗi."
+    },
+    {
+      "type": "predict",
+      "id": "du-doan-x1",
+      "eyebrow": "Dự đoán trước",
+      "title": "`x(1)` trên 2 qubit",
+      "question": "Bắt đầu từ $|00\\rangle$, tức `state = [1, 0, 0, 0]`. Gọi `s.x(1)`, tức `apply_1q(X, 1)`. Biên độ 1 chuyển sang chỉ số nào? Cặp nào bị trộn?",
+      "file": "D:/02_Learning_Knowledge/Quantum_Computing/qsim/test_qsim.py",
+      "lines": "72-73",
+      "output": "state = [0, 0, 1, 0]\nchỉ số 2 = 10₂: q1 = 1, q0 = 0\ncặp bị trộn: (0, 2) và (1, 3)",
+      "explain": "Với t = 1, cặp là (0,2) và (1,3). X đổi chỗ hai biên độ trong mỗi cặp: cặp (0,2) đưa số 1 từ chỉ số 0 sang 2; cặp (1,3) toàn số 0 nên không đổi. Test đòi đúng `expect[2] = 1`; ra chỉ số 1 nghĩa là bạn đang đảo thứ tự qubit.",
+      "hints": [
+        "Viết 1 = 01₂ và 2 = 10₂. Qubit 1 là bit nào?"
+      ],
+      "source": "Đáp án suy từ test dòng 74-76 (expect[2] = 1), không phải đầu ra chạy thật vì qsim còn TODO. Khóa học · qsim/test_qsim.py (F28)",
+      "notes": "Test thật (qsim/test_qsim.py dòng 72-76) dựng expect = [0, 0, 1, 0] và báo lỗi 'x(1) phải cho chỉ số 2. Ra chỉ số 1 nghĩa là bạn đang đảo ngược thứ tự qubit.' Khi bạn cài xong apply_1q, chạy test này và so với dự đoán của bạn.\n\nHàm quyết định kết quả là apply_1q (qsim.py dòng 78-92), hiện còn là TODO 2.1, nên đáp án trên slide là suy luận từ quy tắc ghép cặp và từ test, không phải output chạy thật."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-cap-n3",
+      "eyebrow": "Khởi động",
+      "title": "Liệt kê cặp cho n = 3, t = 1",
+      "level": "easy",
+      "problem": "qsim có 3 qubit (8 chỉ số từ 0 đến 7). Áp một cổng lên qubit t = 1. Liệt kê mọi cặp chỉ số bị trộn với nhau. Có bao nhiêu cặp?",
+      "time": 120,
+      "hints": [
+        "Viết 0-7 ra 3 bit $q_2q_1q_0$. Chỉ số nào có bit giữa bằng 0?",
+        "Đối tác của $i$ là $i$ cộng thêm bao nhiêu?"
+      ],
+      "solution": [
+        "$q_1 = 0$ ở 0, 1, 4, 5; cộng $2^1 = 2$ được 2, 3, 6, 7",
+        "Số cặp $2^{n-1} = 4$"
+      ],
+      "answer": "(0,2), (1,3), (4,6), (5,7): 4 cặp",
+      "source": "ROADMAP M3 · Tự kiểm tra 4; qsim/qsim.py dòng 78-92 (F20)",
+      "notes": "Câu tự kiểm tra 4 của M3. Kiểm lại trên [Pairwise Lab](../../../slides/practice.html#pairwise): chọn N = 3, qubit đích q1.\n\nMở rộng cho tự luyện: cũng với n = 3, liệt kê cặp cho t = 0 và t = 2, rồi so với Pairwise Lab."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-tay-2-cong",
+      "eyebrow": "Cốt lõi",
+      "title": "Chạy tay hai cổng",
+      "level": "medium",
+      "problem": "Bắt đầu từ `state = [1, 0, 0, 0]` (2 qubit). Áp `x(1)` rồi `h(0)`. Viết `state` sau mỗi cổng, chỉ dùng ghép cặp, không dựng ma trận 4×4.",
+      "time": 240,
+      "hints": [
+        "Cổng sau tác động lên t = 0: cặp nào?",
+        "H biến vector $(a, b)$ thành gì?"
+      ],
+      "solution": [
+        "`x(1)`: cặp (0,2) đổi chỗ, được `[0, 0, 1, 0]`",
+        "`h(0)`: cặp (2,3) từ (1, 0) thành $(\\tfrac{1}{\\sqrt2}, \\tfrac{1}{\\sqrt2})$; cặp (0,1) vẫn là 0"
+      ],
+      "answer": "`[0, 0, 1/√2, 1/√2]`, tức $(|10\\rangle + |11\\rangle)/\\sqrt2$",
+      "source": "Tính tay, đã kiểm bằng NumPy 2.2.6 (so với ma trận đầy đủ); quy ước qsim/qsim.py dòng 14 (F28)",
+      "notes": "Bài này luyện đúng thao tác mà apply_1q phải làm, nhưng trên giấy. Khi cài xong qsim, bạn có thể tự chạy hai lệnh s.x(1) và s.h(0) rồi in s.state để so.\n\nKết quả viết theo ket: chỉ số 2 = |10⟩ và chỉ số 3 = |11⟩ (ký tự phải nhất là q0). Đo q1 chắc chắn ra 1; đo q0 ra 0 hoặc 1 với xác suất 1/2."
+    },
+    {
+      "type": "match",
+      "id": "noi-test-loi",
+      "eyebrow": "Đọc test để đoán bệnh",
+      "title": "Test nào bắt lỗi nào?",
+      "pairs": [
+        {
+          "left": "`test_moc1_cong_quay`",
+          "right": "Viết `rz` thành $\\mathrm{diag}(1, e^{i\\theta})$"
+        },
+        {
+          "left": "`test_moc1_khoi_tao_trang_thai`",
+          "right": "Quên TODO 1.5: `state` chưa ở $|000\\rangle$"
+        },
+        {
+          "left": "`test_moc2_x_tren_qubit_1_kiem_tra_endian`",
+          "right": "Đảo ngược thứ tự qubit"
+        },
+        {
+          "left": "`test_moc2_giu_chuan_hoa`",
+          "right": "Ghi đè `state[i]` trước khi tính `state[j]`"
+        },
+        {
+          "left": "`test_moc2_khong_dung_ma_tran_day_du`",
+          "right": "Dựng ma trận $2^n \\times 2^n$"
+        }
+      ],
+      "explanation": "Mỗi test nhắm một lỗi hay gặp: cổng quay kiểm `rz(pi) = -1j*Z`; khởi tạo kiểm `state` bắt đầu ở $|000\\rangle$; test endian đòi `x(1)` cho chỉ số 2; test chuẩn hóa bắt lỗi ghi đè; test 15 qubit bắt ma trận đầy đủ.",
+      "source": "Khóa học · qsim/test_qsim.py dòng 44-60, 72-104; docs/faq-loi-hay-gap.md mục C",
+      "notes": "Khi một test fail, đọc tên test và thông báo assert trước khi sửa code. Cờ -x của pytest dừng ở lỗi đầu tiên, nên bạn biết chính xác việc kế tiếp cần làm (docstring đầu file test_qsim.py).",
+      "scene": "none"
+    },
+    {
+      "type": "exercise",
+      "id": "bt-cot-loi",
+      "eyebrow": "Cốt lõi · rải trong 3 buổi",
+      "title": "13 kata và qsim Mốc 1-2",
+      "level": "medium",
+      "problem": "- Kata 007-010, 012, 014, 016-020, 022, 064: chấm bằng `python qk.py run <số>` trong `katas/`.\n- qsim TODO 1.1-1.5 và 2.1, rồi chạy `python -m pytest qsim/test_qsim.py -k \"moc1 or moc2\" -q`.\n\n**DoD:** 13 kata pass; pytest báo **15 passed**.",
+      "time": 600,
+      "hints": [
+        "Kata 012 và 019: viết $R_x(\\theta)|0\\rangle$ và $R_y(\\theta)|0\\rangle$ ra biên độ rồi so với đề. Góc θ phải bằng bao nhiêu theo α?",
+        "Test fail đầu tiên nói gì? Thêm `-x` để dừng ở lỗi đầu, sửa đúng một TODO rồi chạy lại.",
+        "`apply_1q` với n = 2, t = 1: vòng lặp của bạn có sinh đúng hai cặp (0,2), (1,3) không?"
+      ],
+      "answer": "Xong khi `qk.py` báo 13 kata pass và pytest in `15 passed`. Không có lời giải mẫu ở đây.",
+      "source": "ROADMAP M3 · Thực hành Cốt lõi; katas/README.md dòng 18, 41-42 (F70); qsim/test_qsim.py (F19-F21)",
+      "notes": "Tầng Cốt lõi của M3 (ROADMAP: khoảng 165 phút, kata rải trong 3 buổi). DoD: 13 kata pass và 15 test xanh.\n\nKata: chạy trong thư mục katas/, ví dụ python qk.py run 12 (qk.py nhận số thứ tự của bài). Quy tắc tự đặt trong katas/README.md: vật lộn ít nhất 10 phút rồi mới mở python qk.py hint <số>; nếu dùng solution thì đọc hiểu rồi tự gõ lại. Từ kata 005 trở đi, bộ kata chấm bằng Qiskit, mà máy hiện chưa cài qiskit: cài venv theo mục 'Cài môi trường' trong README.md của thư mục Quantum_Computing (bước Khởi động của M2) trước. qsim Mốc 1-2 chỉ cần NumPy và pytest.\n\nqsim: TODO 1.1 (X, Y, Z, H, S, T), 1.2-1.4 (rx, ry, rz theo quy ước Qiskit), 1.5 (khởi tạo state; test_moc1_khoi_tao_trang_thai và mọi test Mốc 2 đều cần nó), rồi 2.1 (apply_1q). ROADMAP chỉ ghi TODO 1.1-1.4 và 2.1, nhưng thiếu 1.5 thì không đủ 15 passed. Xem ghép cặp động trên [Pairwise Lab](../../../slides/practice.html#pairwise).\n\nNếu bí quá 10 phút ở apply_1q, quay lại bài 'Chạy tay hai cổng': những gì bạn làm trên giấy chính là việc vòng lặp phải làm."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-thu-thach",
+      "eyebrow": "Thử thách · 45 phút",
+      "title": "5 kata khó và trục quay của H",
+      "level": "hard",
+      "problem": "- Kata 011, 013, 015, 021, 065.\n- Từ $HXH = Z$ và $HYH = -Y$, tìm trục quay Bloch của H và nêu lập luận.\n\n**DoD:** 5 kata pass; trục quay của H có lập luận.",
+      "time": 600,
+      "hints": [
+        "$HXH = Z$ nghĩa là H đưa trục x tới đâu? Còn trục z, trục y?",
+        "Quay π quanh n giữ n và lật mọi hướng vuông góc với n. Hướng nào đứng yên dưới H?"
+      ],
+      "solution": [
+        "H đổi chỗ trục x và z, lật y thành $-y$",
+        "$(1, 0, 1)/\\sqrt2$ đứng yên; $y$ và $(1, 0, -1)/\\sqrt2$ đổi dấu: quay góc π"
+      ],
+      "answer": "Quay π quanh trục $(x + z)/\\sqrt2$",
+      "source": "ROADMAP M3 · Thực hành Thử thách; docs/bang-tra-cong.md mục 3 (HYH = −Y); Mở rộng (F17); kiểm bằng NumPy 2.2.6",
+      "notes": "Tầng Thử thách của M3. Phần kata không có lời giải ở đây; chấm bằng python qk.py run <số>.\n\nPhần trục quay: kiểm lại bằng đại số. Với n = (X + Z)/√2 (chính là ma trận H), R_n(π) = cos(π/2)·I − i·sin(π/2)·n = −iH, tức H = i·R_n(π): H là phép quay π quanh trục (x + z)/√2, khác một pha toàn cục i. Trên [Bloch Explorer](../../../slides/practice.html#bloch), bấm H lên |0⟩ và |+i⟩ để thấy z ↔ x và +y → −y."
+    },
+    {
+      "type": "palace",
+      "id": "on-duong-toi-truong",
+      "from": "duong-toi-truong",
+      "mode": "recall",
+      "title": "Đi lại đường tới trường",
+      "notes": "Ở mỗi chặng, nói to ý được đặt ở đó rồi bấm → để kiểm. Chấm Nhớ / Chưa nhớ cho thật: các chặng chưa nhớ sẽ vào lịch ôn tập giãn cách.",
+      "scene": "none"
+    },
+    {
+      "type": "summary",
+      "id": "tong-ket",
+      "title": "Ghi nhớ M3b",
+      "items": [
+        "Qubit q là bit thứ q của chỉ số, đếm từ phải (giống Qiskit)",
+        "Cổng trên qubit t chỉ trộn cặp $(i,\\ i + 2^t)$ với bit t của $i$ bằng 0",
+        "$2^{n-1}$ cặp mỗi cổng: $O(2^n)$, không dựng ma trận $2^n \\times 2^n$",
+        "Đọc cả hai biên độ ra biến tạm trước khi ghi đè",
+        "Checkpoint M3: 13 kata lõi pass; qsim Mốc 1-2 báo 15 passed",
+        "Bài sau (M4): hệ nhiều qubit và vướng víu"
+      ],
+      "source": "ROADMAP M3 · Checkpoint",
+      "notes": "Checkpoint M3 (ROADMAP): 13 kata lõi pass; qsim Mốc 1-2 báo 15 passed; giải thích miệng trong 2 phút vì sao ghép cặp là O(2^n). Thử nói to ngay bây giờ: có bao nhiêu cặp, mỗi cặp tốn bao nhiêu phép tính, và ma trận đầy đủ tốn bao nhiêu.\n\nÔn xen kẽ sau Checkpoint M3 (ROADMAP mục 5): 6 câu trộn M1-M3, tính tay HSH|0⟩ và một tích tensor, viết lại kata 010, 019 trong file nháp."
+    }
+  ]
+}

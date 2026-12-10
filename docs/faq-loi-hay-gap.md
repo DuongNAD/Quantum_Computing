@@ -205,7 +205,7 @@ Mở Console của trình duyệt (F12). Thường là:
 
 - Thiếu `<script src="assets/qlab.js"></script>` trong file HTML đó
 - Sai cú pháp `data-gates` — đúng dạng là `H0, CX0-1, RZ1:0.5` (xem
-  [`huong-dan-slide.md`](huong-dan-slide.md))
+  [`_legacy/docs/huong-dan-slide.md`](../_legacy/docs/huong-dan-slide.md))
 
 ### Bấm `→` mà slide không chuyển
 
