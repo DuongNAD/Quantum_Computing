@@ -11,7 +11,7 @@ Bộ tài liệu tự học điện toán lượng tử theo hướng **thực h
 
 ```
 ├── Roadmaps/ROADMAP.md   lộ trình v3: 11 module, 55 giờ, mỗi ý có nguồn
-├── 05_Slides/            khóa học Aurora: bài M1a-M3b (mở index.html)
+├── 05_Slides/            khóa học Aurora: Bài 0 và M1a-M3b (mở index.html)
 ├── polaris/              dữ liệu nguồn của lộ trình và đề cương bài M1-M11
 ├── slides/practice.html  phòng lab tương tác: 12 thử thách mạch, Bloch, Grover, QEC, CHSH
 ├── docs/                 4 trang tra cứu: thuật ngữ, bảng cổng, ký hiệu, FAQ
@@ -24,7 +24,7 @@ Bộ tài liệu tự học điện toán lượng tử theo hướng **thực h
 ## Bắt đầu
 
 1. Đọc mục 1-3 của [Roadmaps/ROADMAP.md](Roadmaps/ROADMAP.md): đầu ra, bản đồ module, kiến thức nền và 5 câu tự kiểm tra.
-2. Mở trang khóa học `05_Slides/quantum-computing-zero-to-hero/index.html` bằng trình duyệt và học bài M1a.
+2. Mở trang khóa học `05_Slides/quantum-computing-zero-to-hero/index.html` bằng trình duyệt. Chưa chắc lượng giác, số nhị phân, XOR hay NumPy thì học Bài 0 (Chuẩn bị) trước; đã chắc thì vào thẳng M1a.
 3. Làm bài thực hành của module theo đúng 3 tầng trong lộ trình: Khởi động, Cốt lõi, Thử thách.
 
 Kata 001-004 và qsim Mốc 1-4 chỉ cần NumPy. Từ kata 005 và qsim Mốc 5 trở đi cần Qiskit: cài theo mục "Cài môi trường" dưới đây.
@@ -63,7 +63,7 @@ Qiskit 2.x đã xóa `execute`, `BasicAer`, `c_if` và primitives V1. Tutorial n
 
 ## Khóa học và slide
 
-- **Khóa học mới:** `05_Slides/quantum-computing-zero-to-hero/index.html`. Hiện có 6 bài (M1a, M1b, M2a, M2b, M3a, M3b), mỗi bài 20-25 phút, có quiz, trang vở và lưu tiến độ trong trình duyệt. Bài M4-M11 đang ở dạng đề cương trong `polaris/lessons/` và sẽ được dựng khi mở lại môn.
+- **Khóa học mới:** `05_Slides/quantum-computing-zero-to-hero/index.html`. Hiện có 7 bài (Bài 0 Chuẩn bị, M1a, M1b, M2a, M2b, M3a, M3b), mỗi bài 20-25 phút, có quiz, trang vở và lưu tiến độ trong trình duyệt. Bài M4-M11 đang ở dạng đề cương trong `polaris/lessons/` và sẽ được dựng khi mở lại môn.
 - **Phòng lab tương tác:** `slides/practice.html`, chạy simulator state-vector bằng JavaScript thuần, không cần mạng.
   - 12 thử thách mạch, chấm theo độ trùng khớp trạng thái, có gợi ý 3 mức.
   - Quả cầu Bloch kéo xoay được.

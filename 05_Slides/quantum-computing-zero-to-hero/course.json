@@ -1,10 +1,19 @@
 {
   "title": "Quantum Computing từ số 0",
-  "subtitle": "Từ số phức tới thuật toán Grover, QFT và sửa lỗi lượng tử. Đã có bài M1-M3; các bài M4-M11 đang ở dạng đề cương trong polaris/lessons/ và sẽ được dựng khi mở lại môn.",
+  "subtitle": "Từ số phức tới thuật toán Grover, QFT và sửa lỗi lượng tử. Chưa chắc phần toán và Python nền thì bắt đầu từ Bài 0. Đã có Bài 0 và M1-M3; các bài M4-M11 đang ở dạng đề cương trong polaris/lessons/ và sẽ được dựng khi mở lại môn.",
   "lang": "vi",
   "theme": "midnight",
   "font": "vietnam",
   "lessons": [
+    {
+      "title": "Bài 0. Chuẩn bị: toán và Python tối thiểu",
+      "summary": "Góc và cos, số nhị phân và thứ tự bit, XOR, log cơ số 2, mảng NumPy và phép @. Không cần biết trước.",
+      "dir": "00-chuan-bi-toan-va-python-toi-thieu",
+      "icon": "ph:backpack-duotone",
+      "theme": "paper",
+      "scene": "code",
+      "minutes": 25
+    },
     {
       "title": "M1a. Số phức, vector và ma trận unitary",
       "summary": "Trạng thái là vector số phức có chuẩn 1; cổng là ma trận giữ nguyên chuẩn.",

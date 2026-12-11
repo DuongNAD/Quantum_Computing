@@ -32,7 +32,7 @@
     }
   ],
   "prerequisites": {
-    "summary": "Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos, radian), số nhị phân và phép XOR. Không cần vật lý. Kata 001-004 và test Mốc 1-4 của qsim chỉ cần NumPy; từ kata 005 và ở Mốc 5 cần qiskit và qiskit-aer: cài theo mục \"Cài môi trường\" trong README.md của thư mục này (venv đặt trên ổ C:, không đặt trên SSD exFAT).",
+    "summary": "Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos, radian), số nhị phân và phép XOR. Không cần vật lý. Chưa có các phần này thì học **Bài 0 (Chuẩn bị: toán và Python tối thiểu)** trong khóa học `05_Slides/quantum-computing-zero-to-hero/`: bài này dạy lại từ đầu cả năm công cụ, có code ví dụ chạy từng dòng. Kata 001-004 và test Mốc 1-4 của qsim chỉ cần NumPy; từ kata 005 và ở Mốc 5 cần qiskit và qiskit-aer: cài theo mục \"Cài môi trường\" trong README.md của thư mục này (venv đặt trên ổ C:, không đặt trên SSD exFAT).",
     "quickSelfTest": [
       {
         "q": "$\\cos(\\pi/4)$ bằng bao nhiêu?",
@@ -52,7 +52,7 @@
       },
       {
         "q": "$\\log_2 1024$ bằng mấy?",
-        "answer": "10. Sai từ hai câu trở lên thì dành 30 phút ôn lượng giác hoặc NumPy trước M1."
+        "answer": "10. Sai từ hai câu trở lên thì học Bài 0 (khoảng 25 phút) trước M1."
       }
     ]
   },

@@ -53,9 +53,9 @@ flowchart TD
 
 ### 2.3 Kiến thức nền cần có
 
-Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos, radian), số nhị phân và phép XOR. Không cần vật lý. Kata 001-004 và test Mốc 1-4 của qsim chỉ cần NumPy; từ kata 005 và ở Mốc 5 cần qiskit và qiskit-aer: cài theo mục "Cài môi trường" trong README.md của thư mục này (venv đặt trên ổ C:, không đặt trên SSD exFAT).
+Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos, radian), số nhị phân và phép XOR. Không cần vật lý. Chưa có các phần này thì học **Bài 0 (Chuẩn bị: toán và Python tối thiểu)** trong khóa học `05_Slides/quantum-computing-zero-to-hero/`: bài này dạy lại từ đầu cả năm công cụ, có code ví dụ chạy từng dòng. Kata 001-004 và test Mốc 1-4 của qsim chỉ cần NumPy; từ kata 005 và ở Mốc 5 cần qiskit và qiskit-aer: cài theo mục "Cài môi trường" trong README.md của thư mục này (venv đặt trên ổ C:, không đặt trên SSD exFAT).
 
-**Tự kiểm tra nhanh** (sai từ 2 câu thì ôn nền trước khi vào M1)
+**Tự kiểm tra nhanh** (sai từ 2 câu thì học Bài 0 trước khi vào M1; slide 2 của bài M1a hỏi lại đúng 5 câu này)
 1. $\cos(\pi/4)$ bằng bao nhiêu?
 2. Số 6 viết bằng 3 bit là gì? Bit số 1 (đếm từ phải, bắt đầu từ 0) bằng mấy?
 3. $1 \oplus 1 \oplus 0$ bằng mấy?
@@ -68,7 +68,7 @@ Python cơ bản (hàm, list, NumPy mức nhập môn), lượng giác (sin, cos
 2. `110`; bit số 1 bằng 1.
 3. 0.
 4. `array([0, 1])`.
-5. 10. Sai từ hai câu trở lên thì dành 30 phút ôn lượng giác hoặc NumPy trước M1.
+5. 10. Sai từ hai câu trở lên thì học Bài 0 (khoảng 25 phút) trước M1.
 
 </details>
 

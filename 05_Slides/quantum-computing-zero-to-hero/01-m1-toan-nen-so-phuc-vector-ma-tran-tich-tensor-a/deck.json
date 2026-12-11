@@ -15,37 +15,37 @@
     {
       "type": "flashcards",
       "id": "kiem-nen",
-      "eyebrow": "Trước khi bắt đầu",
-      "title": "Kiểm nền: tự trả lời rồi lật thẻ",
+      "eyebrow": "Ôn lại Bài 0",
+      "title": "Sẵn sàng chưa? Sai thẻ nào, quay lại Bài 0",
       "cards": [
         {
           "front": "$\\cos(\\pi/4)$ bằng bao nhiêu?",
-          "back": "$\\sqrt2/2 \\approx 0.7071$",
-          "icon": "ph:function-duotone"
+          "back": "$\\sqrt2/2 = 1/\\sqrt2 \\approx 0.7071$. Chưa nhớ: Bài 0, slide 5.",
+          "icon": "ph:angle-duotone"
         },
         {
           "front": "Số 6 viết bằng 3 bit? Bit số 1 (đếm từ phải, từ 0) bằng mấy?",
-          "back": "`110`; bit số 1 bằng 1.",
-          "icon": "ph:grid-four-duotone"
+          "back": "`110` (vì $6 = 4 + 2$); bit số 1 bằng 1. Chưa nhớ: Bài 0, slide 7-8.",
+          "icon": "ph:binary-duotone"
         },
         {
           "front": "$1 \\oplus 1 \\oplus 0$ bằng mấy?",
-          "back": "$0$",
-          "icon": "ph:puzzle-piece-duotone"
+          "back": "$0$: có hai bit 1, số chẵn. Chưa nhớ: Bài 0, slide 9.",
+          "icon": "ph:toggle-right-duotone"
         },
         {
           "front": "`np.array([[0,1],[1,0]]) @ np.array([1,0])` cho gì?",
-          "back": "`array([0, 1])`",
-          "icon": "ph:stack-duotone"
+          "back": "`array([0, 1])`: ma trận đổi chỗ hai phần tử. Chưa nhớ: Bài 0, slide 13.",
+          "icon": "ph:grid-four-duotone"
         },
         {
           "front": "$\\log_2 1024$ bằng mấy?",
-          "back": "$10$",
-          "icon": "ph:target-duotone"
+          "back": "$10$, vì $2^{10} = 1024$. Chưa nhớ: Bài 0, slide 10.",
+          "icon": "ph:chart-line-up-duotone"
         }
       ],
-      "source": "ROADMAP.md · mục 2.3 Kiến thức nền cần có, Tự kiểm tra nhanh",
-      "notes": "Đây là bài đầu tiên của khóa nên chưa có bài trước để ôn. Thay vào đó, kiểm nhanh phần nền mà khóa giả định bạn đã có: lượng giác, số nhị phân, XOR, phép `@` của NumPy và log cơ số 2.\n\nTự trả lời từng câu ra giấy rồi mới lật thẻ. Sai từ hai câu trở lên thì dành khoảng 30 phút ôn lượng giác hoặc NumPy trước khi học tiếp (theo ROADMAP mục 2.3).\n\nCâu 2 quan trọng cho cả khóa: Qiskit đếm bit từ phải sang, bit số 0 là ký tự phải nhất của chuỗi."
+      "source": "ROADMAP.md · mục 2.3 Kiến thức nền cần có, Tự kiểm tra nhanh; Bài 0 của khóa",
+      "notes": "Năm thẻ này ôn lại Bài 0 (Chuẩn bị: toán và Python tối thiểu). Các số cố ý khác ví dụ trong Bài 0 để bạn thật sự tính, không chỉ nhớ đáp số.\n\nTự trả lời từng câu ra giấy rồi mới lật thẻ. Không trả lời được cũng không sao: mặt sau mỗi thẻ ghi slide nào của Bài 0 dạy điều đó. Sai từ hai thẻ trở lên thì nên học lại Bài 0 trước khi đi tiếp.\n\nThẻ 2 quan trọng cho cả khóa: Qiskit đếm bit từ phải sang, bit số 0 là ký tự phải nhất của chuỗi."
     },
     {
       "type": "agenda",

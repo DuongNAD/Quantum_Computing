@@ -1,0 +1,469 @@
+{
+  "title": "Bài 0. Chuẩn bị: toán và Python tối thiểu",
+  "lang": "vi",
+  "scene": "code",
+  "slides": [
+    {
+      "type": "title",
+      "id": "mo-dau",
+      "title": "Chuẩn bị:\ntoán và ++Python++ tối thiểu",
+      "subtitle": "Năm công cụ dùng suốt khóa, dạy lại từ đầu. Nếu đã trả lời chắc cả năm thẻ ở slide 2 của bài M1a, bạn có thể bỏ qua bài này.",
+      "icon": "ph:backpack-duotone",
+      "source": "ROADMAP.md · mục 2.3 Kiến thức nền cần có",
+      "notes": "Khóa này bắt đầu từ số 0 về lượng tử: không cần vật lý. Nhưng nó dùng năm công cụ toán và Python ngay từ bài M1a. Bài 0 dạy lại năm công cụ đó (khoảng 25 phút):\n\n- Góc đo bằng radian và giá trị cos, sin của vài góc đặc biệt.\n- Số nhị phân, cách đánh số bit, và thứ tự bit trong Qiskit.\n- Phép XOR và log cơ số 2.\n- Mảng NumPy và phép `@` (nhân ma trận với vector).\n\nCách học: đọc từng slide, chép trang vở ra giấy, đoán trước ở slide dự đoán và ở trình dò code, rồi làm bài tập trước khi xem lời giải.\n\nCode của bài nằm cạnh bộ slide: `vi_du/nen_tang.py`. Muốn tự chạy: mở terminal ở thư mục đó và chạy `python nen_tang.py` bằng Python đã cài NumPy (cách cài venv của khóa: README.md, mục \"Cài môi trường\")."
+    },
+    {
+      "type": "agenda",
+      "title": "Lộ trình bài"
+    },
+    {
+      "type": "bento",
+      "id": "vi-sao",
+      "eyebrow": "Vì sao cần",
+      "title": "Năm công cụ, dùng ở đâu",
+      "subtitle": "Không cần vật lý. Chỉ cần năm thứ này, và bài này dạy lại từ đầu.",
+      "cards": [
+        {
+          "title": "Mảng NumPy và phép @",
+          "text": "Áp một cổng lên trạng thái là nhân ma trận với vector. Dùng ngay từ bài M1a.",
+          "icon": "ph:grid-four-duotone"
+        },
+        {
+          "title": "Góc và cos",
+          "text": "Biên độ $1/\\sqrt2$ của cổng H (M2), cổng quay và quả cầu Bloch (M3).",
+          "icon": "ph:angle-duotone"
+        },
+        {
+          "title": "Số nhị phân",
+          "text": "Tên trạng thái như $|101\\rangle$ và chuỗi counts mà Qiskit in ra (M2, M4).",
+          "icon": "ph:binary-duotone"
+        },
+        {
+          "title": "XOR",
+          "text": "CNOT biến $|c, t\\rangle$ thành $|c, t \\oplus c\\rangle$ (M4); oracle dùng $y \\oplus f(x)$ (M5, M7).",
+          "icon": "ph:toggle-right-duotone"
+        },
+        {
+          "title": "log cơ số 2",
+          "text": "n qubit cần $2^n$ biên độ (M1b, M4).",
+          "icon": "ph:chart-line-up-duotone"
+        }
+      ],
+      "source": "ROADMAP.md · mục 2.3; M1 (n qubit cần $2^n$ biên độ), M2 (counts), M4 (CNOT), M5 và M7 (oracle)",
+      "notes": "Mỗi ô là một công cụ và chỗ đầu tiên khóa học cần đến nó. Không cần hiểu CNOT hay oracle là gì lúc này: các bài sau sẽ dạy. Ở đây chỉ cần thấy rằng cả năm công cụ đều sẽ quay lại.\n\nÔ lớn nhất là phép `@`: gần như mọi phép tính trong khóa là nhân một ma trận nhỏ với một vector."
+    },
+    {
+      "type": "section",
+      "id": "phan-goc",
+      "title": "Góc và cos",
+      "subtitle": "Radian và năm góc đặc biệt",
+      "icon": "ph:angle-duotone"
+    },
+    {
+      "type": "table",
+      "id": "bang-goc",
+      "eyebrow": "Radian: $\\pi$ rad = 180°",
+      "title": "Năm góc gặp suốt khóa",
+      "headers": [
+        "Radian",
+        "Độ",
+        "cos",
+        "sin"
+      ],
+      "rows": [
+        [
+          "$0$",
+          "0°",
+          "$1$",
+          "$0$"
+        ],
+        [
+          "$\\pi/4$",
+          "45°",
+          "$\\sqrt2/2 \\approx 0.7071$",
+          "$\\sqrt2/2$"
+        ],
+        [
+          "$\\pi/3$",
+          "60°",
+          "$1/2$",
+          "$\\sqrt3/2 \\approx 0.866$"
+        ],
+        [
+          "$\\pi/2$",
+          "90°",
+          "$0$",
+          "$1$"
+        ],
+        [
+          "$\\pi$",
+          "180°",
+          "$-1$",
+          "$0$"
+        ]
+      ],
+      "highlight": 2,
+      "source": "Mở rộng · lượng giác phổ thông; giá trị số kiểm bằng `math` của Python 3.11",
+      "notes": "Đổi độ sang radian: nhân với $\\pi/180$. Ví dụ $45° = 45 \\cdot \\pi/180 = \\pi/4$.\n\nHàng $\\pi/4$ quan trọng nhất: $\\sqrt2/2$ chính là $1/\\sqrt2$ (nhân cả tử và mẫu với $\\sqrt2$). Con số $1/\\sqrt2 \\approx 0.7071$ sẽ xuất hiện liên tục từ bài M2, khi cổng H chia đều một qubit thành hai biên độ bằng nhau.\n\nBẫy trong Python: `math.cos` nhận radian. `math.cos(45)` cho `0.5253...`, là cos của 45 radian chứ không phải 45 độ. Muốn cos 45° thì viết `math.cos(math.pi / 4)`.\n\nMáy tính làm tròn số thực: `math.cos(math.pi / 3)` in ra `0.5000000000000001` chứ không đúng `0.5`. Độ lệch cỡ $10^{-16}$ như vậy là bình thường; khi so sánh hãy dùng `math.isclose` hoặc `np.allclose`."
+    },
+    {
+      "type": "section",
+      "id": "phan-bit",
+      "title": "Bit: nhị phân, XOR và log₂",
+      "subtitle": "Ba công cụ cùng xoay quanh lũy thừa của 2",
+      "icon": "ph:binary-duotone"
+    },
+    {
+      "type": "formula",
+      "id": "nhi-phan",
+      "eyebrow": "Số nhị phân",
+      "title": "Mỗi bit mang một lũy thừa của 2",
+      "formula": "10 = 1\\cdot 8 + 0\\cdot 4 + 1\\cdot 2 + 0\\cdot 1 = 1010_2",
+      "legend": [
+        {
+          "symbol": "2^3 = 8",
+          "meaning": "bit số 3, ký tự trái nhất: 1"
+        },
+        {
+          "symbol": "2^2 = 4",
+          "meaning": "bit số 2: 0"
+        },
+        {
+          "symbol": "2^1 = 2",
+          "meaning": "bit số 1: 1"
+        },
+        {
+          "symbol": "2^0 = 1",
+          "meaning": "bit số 0, ký tự phải nhất: 0"
+        }
+      ],
+      "text": "Bit số k mang giá trị $2^k$. Đếm từ **phải** sang, bắt đầu từ **0**.",
+      "source": "Mở rộng · số học nhị phân; hàm `bit_thu` trong vi_du/nen_tang.py dòng 15-17",
+      "notes": "Cách đổi một số sang nhị phân bằng tay: viết các lũy thừa của 2 từ lớn xuống (8, 4, 2, 1), rồi lần lượt lấy ra những lũy thừa vừa đủ. $10 = 8 + 2$, nên ghi 1 dưới 8 và dưới 2, ghi 0 dưới 4 và dưới 1: được `1010`.\n\nĐọc ngược lại: `1010` là $8 + 2 = 10$.\n\nTrong Python, bit số k của n là `(n >> k) & 1`: dịch n sang phải k bit rồi giữ lại bit cuối. Hàm `bit_thu` trong file ví dụ làm đúng việc này. Ví dụ `(10 >> 1) & 1` cho 1, vì bit số 1 của `1010` là 1.\n\nVới 3 bit ta đếm được từ 0 tới 7, tức $2^3 = 8$ giá trị. Với n bit là $2^n$ giá trị: đây là lý do n qubit cần $2^n$ biên độ."
+    },
+    {
+      "type": "table",
+      "id": "thu-tu-qiskit",
+      "eyebrow": "Thứ tự bit trong Qiskit",
+      "title": "Qubit 0 là ký tự phải nhất",
+      "headers": [
+        "Chỉ số",
+        "Nhị phân",
+        "q₂",
+        "q₁",
+        "q₀",
+        "Qiskit in ra"
+      ],
+      "rows": [
+        [
+          "0",
+          "000",
+          "0",
+          "0",
+          "0",
+          "`'000'`"
+        ],
+        [
+          "1",
+          "001",
+          "0",
+          "0",
+          "**1**",
+          "`'001'`"
+        ],
+        [
+          "2",
+          "010",
+          "0",
+          "**1**",
+          "0",
+          "`'010'`"
+        ],
+        [
+          "4",
+          "100",
+          "**1**",
+          "0",
+          "0",
+          "`'100'`"
+        ]
+      ],
+      "highlight": 4,
+      "source": "docs/ky-hieu-toan.md · mục 6 Endianness; F26 (S3: Bit ordering in the Qiskit SDK, lines 71, 153-193)",
+      "notes": "Qiskit đánh số giống hệt cách đếm bit ở slide trước: qubit $q$ mang giá trị $2^q$, nên chỉ số của trạng thái là $\\sum_q \\text{bit}_q \\cdot 2^q$ và qubit 0 là ký tự phải nhất của chuỗi. Quy ước này gọi là little-endian.\n\nVí dụ: chuỗi `'100'` nghĩa là $q_2 = 1$, còn $q_1 = q_0 = 0$.\n\nMột điểm dễ gây rối: khi vẽ mạch bằng `qc.draw()`, $q_0$ nằm ở dòng **trên cùng**, còn trong chuỗi kết quả $q_0$ lại ở **phải nhất**. Cả hai đều đúng theo quy ước của mình, chỉ cần biết trước.\n\nĐọc sai thứ tự bit là lỗi hay gặp nhất khi so kết quả của qsim với Qiskit (README của qsim có bảng đọc độ lệch cho lỗi này)."
+    },
+    {
+      "type": "formula",
+      "id": "xor",
+      "eyebrow": "Phép XOR",
+      "title": "Giống nhau ra 0, khác nhau ra 1",
+      "formula": "a \\oplus b = (a + b) \\bmod 2",
+      "legend": [
+        {
+          "symbol": "0 \\oplus 0 = 0,\\ \\ 1 \\oplus 1 = 0",
+          "meaning": "hai bit giống nhau"
+        },
+        {
+          "symbol": "0 \\oplus 1 = 1,\\ \\ 1 \\oplus 0 = 1",
+          "meaning": "hai bit khác nhau"
+        },
+        {
+          "symbol": "x \\oplus x = 0",
+          "meaning": "XOR hai lần cùng một bit thì xóa được nó"
+        },
+        {
+          "symbol": "b_1 \\oplus b_2 \\oplus \\dots \\oplus b_n",
+          "meaning": "bằng 1 khi số bit 1 là số lẻ"
+        }
+      ],
+      "text": "Python viết `a ^ b`. Gặp lại ở CNOT (M4) và ở oracle $|x\\rangle|y \\oplus f(x)\\rangle$ (M5, M7).",
+      "source": "docs/ky-hieu-toan.md · mục 7 (⊕ là XOR, cộng modulo 2); ROADMAP M4 (CNOT), M5 và M7 (oracle)",
+      "notes": "XOR là phép cộng rồi chỉ giữ phần dư khi chia cho 2: $1 + 1 = 2$, dư 0, nên $1 \\oplus 1 = 0$.\n\nXOR nhiều bit: làm lần lượt từ trái sang. Ví dụ $0 \\oplus 1 \\oplus 1 \\oplus 1$: $0 \\oplus 1 = 1$, rồi $1 \\oplus 1 = 0$, rồi $0 \\oplus 1 = 1$. Kết quả 1, khớp quy tắc: có ba bit 1, số lẻ.\n\nTính chất $x \\oplus x = 0$ là lý do oracle dạng $y \\oplus f(x)$ đảo ngược được: làm hai lần thì $y$ quay về như cũ. Bài M7 sẽ dùng đúng điều này.\n\nTrong Python, `^` trên hai số nguyên là XOR từng bit: `6 ^ 3` cho 5, vì `110` XOR `011` bằng `101`."
+    },
+    {
+      "type": "formula",
+      "id": "log2",
+      "eyebrow": "Log cơ số 2",
+      "title": "Thêm một qubit, số biên độ gấp đôi",
+      "formula": "\\log_2 N = k \\iff 2^k = N",
+      "legend": [
+        {
+          "symbol": "2^3 = 8",
+          "meaning": "nên $\\log_2 8 = 3$"
+        },
+        {
+          "symbol": "n \\text{ qubit}",
+          "meaning": "cần $2^n$ biên độ (M1b, M4)"
+        },
+        {
+          "symbol": "\\log_2(2^n) = n",
+          "meaning": "từ số biên độ suy ra số qubit"
+        },
+        {
+          "symbol": "2^{20} \\approx 10^6",
+          "meaning": "20 qubit đã cần khoảng một triệu biên độ"
+        }
+      ],
+      "text": "Trong Python: lũy thừa là `2 ** k`; còn `2 ^ k` là XOR. `math.log2(8)` cho `3.0`.",
+      "source": "Mở rộng · lũy thừa và logarit; ROADMAP M1 (n qubit cần $2^n$ biên độ)",
+      "notes": "$\\log_2 N$ trả lời câu hỏi: phải nhân 2 với chính nó bao nhiêu lần để được N? $2 \\cdot 2 \\cdot 2 = 8$, ba lần, nên $\\log_2 8 = 3$.\n\nĐiều này quan trọng vì số biên độ tăng gấp đôi mỗi khi thêm một qubit: 1 qubit có 2 biên độ, 2 qubit có 4, 3 qubit có 8. Ngược lại, nhìn mảng trạng thái dài 8 là biết đó là 3 qubit.\n\n$2^{20} = 1\\,048\\,576$, khoảng một triệu. Vì vậy mô phỏng nhiều qubit trên máy thường nhanh chóng tốn bộ nhớ, và qsim phải dùng cách ghép cặp biên độ (M3b) thay vì dựng ma trận đầy đủ."
+    },
+    {
+      "type": "predict",
+      "id": "du-doan-luy-thua",
+      "eyebrow": "Dự đoán rồi chạy",
+      "title": "`**` hay `^`?",
+      "question": "Ba dòng `print` in ra gì? Viết dự đoán ra giấy trước.",
+      "lang": "python",
+      "code": "import math\nprint(2 ** 3, 2 ^ 3)\nprint(math.log2(8))\nprint(math.cos(math.pi / 3))",
+      "output": "8 1\n3.0\n0.5000000000000001",
+      "explain": "`2 ** 3` là lũy thừa: 8. `2 ^ 3` là XOR của `10` và `11`: được `01`, tức 1. `math.log2` trả số thực `3.0`. Còn $\\cos(\\pi/3) = 1/2$, nhưng máy làm tròn nên in `0.5000000000000001`.",
+      "hints": [
+        "Viết 2 và 3 ở dạng nhị phân rồi XOR từng cột."
+      ],
+      "source": "Đoạn code ví dụ viết cho slide; đầu ra lấy từ lần chạy thật (Python 3.11.9)",
+      "notes": "Nhầm `^` với lũy thừa là lỗi rất hay gặp với người quen viết $2^3$ trên giấy hoặc trong Excel. Python không báo lỗi gì: nó chỉ lặng lẽ tính XOR. Ghi lỗi này vào sổ lỗi nếu bạn đoán sai.\n\nDòng cuối nhắc lại chuyện làm tròn ở slide góc: so sánh số thực thì dùng `math.isclose`, đừng dùng `==`.",
+      "scene": "none"
+    },
+    {
+      "type": "section",
+      "id": "phan-numpy",
+      "title": "Mảng NumPy và phép @",
+      "subtitle": "Nhân ma trận với vector, bằng tay rồi bằng NumPy",
+      "icon": "ph:grid-four-duotone"
+    },
+    {
+      "type": "code",
+      "id": "code-nhan",
+      "eyebrow": "Đọc code",
+      "title": "Ma trận nhân vector bằng vòng lặp",
+      "file": "vi_du/nen_tang.py",
+      "lines": "36-44",
+      "text": "Đây đúng là việc phép `@` làm: phần tử thứ i của kết quả là $\\sum_j M_{ij} v_j$.",
+      "steps": [
+        {
+          "lines": "39",
+          "text": "Đi qua từng hàng i của ma trận M."
+        },
+        {
+          "lines": "40-42",
+          "text": "Mỗi hàng: `tong` bắt đầu từ 0, rồi cộng dần `M[i][j] * v[j]`."
+        },
+        {
+          "lines": "43",
+          "text": "Hết một hàng: `tong` là phần tử thứ i của kết quả."
+        }
+      ],
+      "output": "[0, -1] [ 0 -1]",
+      "source": "vi_du/nen_tang.py dòng 36-44; đầu ra từ lần chạy thật `python nen_tang.py` (dòng thứ hai)",
+      "notes": "Hàm này nhận ma trận M là danh sách các hàng và vector v là danh sách số. Với $Z = \\begin{pmatrix}1 & 0\\\\ 0 & -1\\end{pmatrix}$ và $v = (0, 1)$:\n\n- Hàng 0: $1 \\cdot 0 + 0 \\cdot 1 = 0$.\n- Hàng 1: $0 \\cdot 0 + (-1) \\cdot 1 = -1$.\n\nNên kết quả là $(0, -1)$. Dòng output in hai lần: bên trái là hàm tự viết (danh sách Python), bên phải là `np.array(Z) @ np.array(v)` (mảng NumPy, in không có dấu phẩy). Hai kết quả khớp nhau.\n\nTrong NumPy: `np.array([[1, 0], [0, -1]])` tạo ma trận 2 hàng 2 cột, `np.array([0, 1])` tạo vector, và `@` nhân chúng. Từ bài M1a, phép `@` này chính là cách áp một cổng lên một trạng thái.",
+      "scene": "none"
+    },
+    {
+      "type": "trace",
+      "id": "trace-nen-tang",
+      "eyebrow": "Dò code",
+      "title": "Bốn công cụ nền chạy từng dòng",
+      "player": "vi_du/mira/nen-tang/index.html",
+      "caption": "6 điểm dừng: đoán chuỗi bit của 11, một bit của nó, hai bước XOR và hai hàng của phép nhân. Nhấn Esc để quay lại điều hướng slide.",
+      "source": "Mira, vết thật của demo() trong vi_du/nen_tang.py (Python 3.11.9)",
+      "notes": "Trình dò này chạy hàm `demo()` trong file ví dụ và ghi lại từng dòng thật. Ở mỗi điểm dừng, gõ dự đoán của bạn trước khi xem giá trị.\n\nCác số ở đây cố ý khác ví dụ trên slide: 11 thay vì 10, và bốn bit 1, 0, 1, 1 khi XOR. Dùng phím mũi tên để đi từng bước; nhấn Esc để trả bàn phím cho bộ slide."
+    },
+    {
+      "type": "palace",
+      "id": "cap-sach",
+      "title": "Một vòng quanh cặp sách",
+      "subtitle": "Sáu ý của bài 0, sáu chỗ trên chiếc cặp bạn mang đi học",
+      "stations": [
+        {
+          "place": "Quai đeo",
+          "item": "Góc: $\\pi$ = 180°, $\\cos(\\pi/4) = \\sqrt2/2 \\approx 0.7071$",
+          "hook": "Quai đeo vắt chéo đúng 45 độ, và sợi quai dài đúng 0,7071 mét",
+          "icon": "ph:angle-duotone"
+        },
+        {
+          "place": "Ngăn trước",
+          "item": "Nhị phân: bit số 0 đứng phải nhất",
+          "hook": "Dãy khóa kéo đánh số từ tay phải: khóa số 0 nằm sát mép phải",
+          "icon": "ph:binary-duotone"
+        },
+        {
+          "place": "Hộp bút",
+          "item": "XOR: khác nhau thì ra 1",
+          "hook": "Hai cây bút cùng màu chạm nhau là cùng biến mất (ra 0); khác màu thì còn lại một cây (ra 1)",
+          "icon": "ph:pencil-duotone"
+        },
+        {
+          "place": "Ngăn chính",
+          "item": "Thêm một qubit, số biên độ gấp đôi",
+          "hook": "Mỗi lần kéo mở thêm một ngăn, số sách bên trong nhân đôi",
+          "icon": "ph:books-duotone"
+        },
+        {
+          "place": "Móc chìa khóa",
+          "item": "Python: `**` là lũy thừa, `^` là XOR",
+          "hook": "Chiếc móc phải có hai ngôi sao mới mở được khóa lũy thừa; cái mũ nhọn chỉ mở được XOR",
+          "icon": "ph:key-duotone"
+        },
+        {
+          "place": "Đáy cặp",
+          "item": "Phép @: mỗi hàng nhân rồi cộng",
+          "hook": "Đáy cặp chia thành từng hàng ô; mỗi hàng nhân đồ của mình với vector rồi gom lại thành một con số",
+          "icon": "ph:grid-four-duotone"
+        }
+      ],
+      "source": "Neo trí nhớ cho các slide của bài 0",
+      "notes": "Đi chậm từng trạm. Ở mỗi trạm, nhắm mắt hình dung cảnh trong câu móc nối thật rõ, càng lạ càng dễ nhớ. Thứ tự các trạm đi theo thứ tự bài: góc, nhị phân, XOR, log, `**` và `^`, rồi phép `@`.\n\nCuối bài sẽ đi lại vòng này để tự kiểm."
+    },
+    {
+      "type": "notebook",
+      "id": "vo-bai0",
+      "title": "Năm công cụ nền",
+      "page": "Bài 0",
+      "lines": [
+        "= \\pi \\text{ rad} = 180^\\circ,\\quad \\cos\\tfrac{\\pi}{4} = \\tfrac{1}{\\sqrt2} \\approx 0.7071",
+        "`math.cos` nhận radian; so số thực bằng `math.isclose`, không dùng `==`.",
+        "Bit số k mang giá trị $2^k$; đếm từ phải sang, bắt đầu từ 0.",
+        "! Qiskit: qubit 0 là ký tự phải nhất của chuỗi kết quả.",
+        "= a \\oplus b = (a + b) \\bmod 2,\\quad x \\oplus x = 0",
+        "= n \\text{ qubit} \\to 2^n \\text{ biên độ},\\quad \\log_2 2^n = n",
+        "! Python: `2 ** 3` bằng 8, còn `2 ^ 3` là XOR, bằng 1.",
+        "@ Cặp sách: quai 45°, khóa kéo số 0 bên phải, bút cùng màu biến mất"
+      ],
+      "source": "Các slide 5-12 của bài 0",
+      "notes": "Chép từng dòng ra vở bằng tay khi nó hiện ra. Dòng có dấu chấm than là dòng phải thuộc; dòng cuối là móc nối trí nhớ, ghi ở lề.\n\nCông thức của phép `@` không chép ở đây vì bài M1a sẽ viết lại nó trong trang vở của M1a."
+    },
+    {
+      "type": "quiz",
+      "id": "quiz-counts",
+      "eyebrow": "Tự kiểm tra",
+      "question": "Mạch 2 qubit, Qiskit in ra counts `{'01': 1024}`. Qubit nào đang bằng 1?",
+      "options": [
+        {
+          "text": "$q_0$",
+          "explain": "Đúng. Qiskit đặt qubit 0 ở phải nhất: ký tự phải nhất của `'01'` là 1."
+        },
+        {
+          "text": "$q_1$",
+          "explain": "Đó là cách đọc từ trái sang như đọc chữ. Qiskit đếm từ phải: ký tự trái nhất là $q_1$, và nó bằng 0."
+        },
+        {
+          "text": "Cả hai",
+          "explain": "Chuỗi có một ký tự 0 và một ký tự 1, nên chỉ một qubit bằng 1."
+        },
+        {
+          "text": "Không biết được nếu không xem mạch",
+          "explain": "Chuỗi counts đủ để biết: quy ước qubit 0 ở phải nhất luôn cố định trong Qiskit."
+        }
+      ],
+      "answer": 0,
+      "explanation": "Chuỗi `'01'` đọc từ phải sang: $q_0 = 1$, $q_1 = 0$. Cả 1024 lần đo đều cho kết quả này.",
+      "icon": "ph:binary-duotone",
+      "source": "F26 (S3: Bit ordering in the Qiskit SDK); docs/ky-hieu-toan.md · mục 6",
+      "notes": "Nếu bạn chọn $q_1$, hãy viết lại bảng ở slide thứ tự bit trong Qiskit và đánh dấu cột $q_0$ ở bên phải. Từ bài M2b trở đi bạn sẽ đọc counts rất nhiều lần."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-bai0",
+      "eyebrow": "Bài tập 1",
+      "title": "Khởi động và cốt lõi",
+      "level": "easy",
+      "problem": "**Khởi động:** viết 13 bằng 4 bit; bit số 2 bằng mấy? **Cốt lõi:** tính $1 \\oplus 1 \\oplus 1 \\oplus 0$ và $\\log_2 64$.",
+      "time": 180,
+      "hints": [
+        "$13 = 8 + 4 + 1$.",
+        "Đếm số bit 1: lẻ thì XOR bằng 1. Còn $2^6$ bằng bao nhiêu?"
+      ],
+      "solution": [
+        "$13 = 8 + 4 + 1$ nên là `1101`; bit số 2 bằng **1**",
+        "Có ba bit 1, số lẻ, nên XOR bằng **1**",
+        "$2^6 = 64$ nên $\\log_2 64 = 6$"
+      ],
+      "answer": "`1101`, bit 2 = 1; XOR = 1; $\\log_2 64 = 6$",
+      "source": "Mở rộng · bài luyện cho các slide 7-10 của bài 0",
+      "notes": "Làm ra giấy trước khi mở gợi ý. Kiểm lại bằng Python nếu muốn: `format(13, '04b')` in chuỗi 4 bit, `(13 >> 2) & 1` cho bit số 2, `1 ^ 1 ^ 1 ^ 0` cho XOR và `math.log2(64)` cho log."
+    },
+    {
+      "type": "exercise",
+      "id": "bt-bai0-thu-thach",
+      "eyebrow": "Bài tập 2",
+      "title": "Thử thách: tính tay rồi kiểm bằng NumPy",
+      "level": "hard",
+      "problem": "Tính tay $Xv$ với $X = \\begin{pmatrix}0 & 1\\\\ 1 & 0\\end{pmatrix}$ và $v = (0.6,\\ 0.8)$. Sau đó kiểm bằng `np.array(X) @ np.array(v)`.",
+      "time": 240,
+      "hints": [
+        "Hàng 0 của X là $(0, 1)$: nhân từng cặp với $(0.6, 0.8)$ rồi cộng."
+      ],
+      "solution": [
+        "Hàng 0: $0 \\cdot 0.6 + 1 \\cdot 0.8 = 0.8$",
+        "Hàng 1: $1 \\cdot 0.6 + 0 \\cdot 0.8 = 0.6$",
+        "NumPy in ra `[0.8 0.6]`, khớp với tính tay"
+      ],
+      "answer": "$Xv = (0.8,\\ 0.6)$: X đổi chỗ hai phần tử của vector",
+      "source": "Mở rộng · bài luyện cho slide 13; đầu ra NumPy từ lần chạy thật (NumPy 2.2.6)",
+      "notes": "Chạy thật phần kiểm: mở Python, gõ `import numpy as np` rồi `np.array([[0, 1], [1, 0]]) @ np.array([0.6, 0.8])`.\n\nMa trận X này sẽ gặp lại ở bài M3a dưới tên cổng Pauli X: nó đổi chỗ hai biên độ của một qubit. Để ý $0.6^2 + 0.8^2 = 1$: đổi chỗ không làm đổi tổng bình phương, điều mà M1a sẽ gọi là giữ nguyên chuẩn."
+    },
+    {
+      "type": "palace",
+      "from": "cap-sach",
+      "mode": "recall",
+      "title": "Đi lại một vòng quanh cặp sách",
+      "notes": "Ở mỗi trạm, nói to ý cần nhớ trước khi bấm mũi tên để kiểm. Trạm nào chưa nhớ thì quay lại slide tương ứng và đọc phần ghi chú."
+    },
+    {
+      "type": "summary",
+      "id": "tong-ket-bai0",
+      "title": "Ghi nhớ",
+      "items": [
+        "Góc tính bằng radian: $\\pi$ = 180° và $\\cos(\\pi/4) = 1/\\sqrt2 \\approx 0.7071$",
+        "Bit số k mang giá trị $2^k$, đếm từ phải sang, bắt đầu từ 0",
+        "Qiskit: qubit 0 là ký tự phải nhất của chuỗi kết quả",
+        "XOR: giống nhau ra 0, khác nhau ra 1; $x \\oplus x = 0$",
+        "n qubit cần $2^n$ biên độ; Python viết lũy thừa là `**`, không phải `^`",
+        "`M @ v`: phần tử thứ i là tổng $M_{ij} v_j$ theo j"
+      ],
+      "source": "Các slide của bài 0",
+      "notes": "Bài tiếp theo (M1a) mở đầu bằng năm thẻ kiểm nền. Trả lời được cả năm là bạn đã sẵn sàng; sai thẻ nào thì quay lại phần tương ứng của bài này.\n\nTrước khi sang M1a, trả lời được không cần nhìn: Qiskit in `'100'` thì qubit nào bằng 1?"
+    }
+  ]
+}
